@@ -1,0 +1,17 @@
+id;sehir;kg;tip;uye;durum;gun
+K07;İstanbul;2;normal;gumus;tamam;Carsamba
+K02;Ankara;7,2;normal;yok;tamam;Sali
+K14;Van;9;normal;yok;iade;Pazar
+K01;Ankara;2;normal;yok;tamam;Sali
+TEST-1;Ankara;50;kirilgan;yok;tamam;Sali
+K12;Ankara;25;kirilgan;yok;tamam;Cuma
+K03;İstanbul;3;normal;yok;tamam;Pazartesi
+K09;Kars;3;kirilgan;altin;tamam;Sali
+K04;Van;3;normal;yok;tamam;Persembe
+K15;Ankara;4;normal;yok;iptal;Sali
+K05;Ankara;3;kirilgan;yok;tamam;Sali
+K11;Ankara;2;normal;yok;tamam;Pazar
+K06;Ankara;8;normal;altin;tamam;Cuma
+K08;Ankara;3;normal;gumus;tamam;Sali
+K13;Ankara;25;normal;yok;tamam;Sali
+K10;Ankara;;normal;yok;tamam;Sali

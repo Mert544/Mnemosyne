@@ -1,0 +1,130 @@
+"""Bekçiyi sahte olaylarla sınar: python3 sina.py"""
+import json, os, pathlib, subprocess, sys, tempfile
+
+BEKCI = pathlib.Path(__file__).resolve().parent / "bekci.py"
+
+def cagir(olay, kok):
+    s = subprocess.run([sys.executable, "-B", str(BEKCI)], input=json.dumps(olay).encode(),
+                       capture_output=True, env={**os.environ, "CLAUDE_PROJECT_DIR": str(kok)})
+    assert s.returncode == 0, s.stderr.decode()
+    return json.loads(s.stdout) if s.stdout.strip() else {}
+
+hata, sayi = [], 0
+def bekle(ad, kosul):
+    global sayi
+    sayi += 1
+    if not kosul:
+        hata.append(ad)
+
+with tempfile.TemporaryDirectory() as d:
+    kok = pathlib.Path(d)
+    for komut, sorulmali in [
+        ("rm -rf yedek", True), ("cd a && rm x", True), ("sudo rm x", True), ("ls | xargs rm", True),
+        ("find . -name '*.tmp' -delete", True), ("git clean -fd", True), ("Remove-Item x -Recurse", True),
+        ("del x.txt", True),
+        ("/bin/rm -rf x", True), ("cd a && /usr/bin/rm x", True),
+        ("python -c \"import os; os.remove('a')\"", True), ("python3 -I -c \"import shutil; shutil.rmtree('d')\"", True),
+        ("/usr/bin/python3 -c \"from pathlib import Path; Path('a').unlink()\"", True),
+        ("\"C:\\Python312\\python.exe\" -c \"import os; os.remove(1)\"", True), ("ls /bin/rm", False), ("cat docs/rm.md", False), ("python -c \"print('os.remove')\"", False),
+        ("python -c \"l=[1]; l.remove(1)\"", False), ("echo \"os.remove('a')\"", False), ("python3 temizle.py", False), ("ls -la", False), ("echo format", False), ("python3 rapor.py", False),
+        ("grep -r 'rm ' .", False), ("npm run build", False),
+        # kaçak kapılar (2026-12-25)
+        ("ri a", True), ("cmd /c del a", True), ("cmd.exe /d /c \"rd /s /q d\"", True),
+        ("bash -c \"rm a\"", True), ("/bin/sh -lc 'rm -rf d'", True), ("timeout 5 rm a", True), ("env A=1 rm a", True), ("nohup rm a", True),
+        ("powershell -Command \"Remove-Item x\"", True), ("powershell -NoProfile -ExecutionPolicy Bypass -c \"del x\"", True), ("pwsh \"ri x\"", True),
+        ("find . -name '*.tmp' -exec rm {} \\;", True), ("[System.IO.File]::Delete('a')", True), ("(Get-Item a).Delete()", True),
+        ("Clear-Content a.txt", True), ("> a.txt", True), ("cd d && : > a.txt", True), ("cat /dev/null > a", True), ("echo \"\" > a", True),
+        ("truncate -s 0 a", True), ("Set-Content a.txt \"\"", True), ("node -e \"require('fs').unlinkSync('a')\"", True),
+        ("git reset --hard", True), ("git -C d reset --hard HEAD~1", True), ("git checkout -- .", True), ("git checkout .", True),
+        ("git restore a.js", True), ("git stash drop", True), ("bash -c \"git reset --hard\"", True),
+        # yanlış alarm olmasın
+        ("echo selam > a.txt", False), ("npm test > log.txt 2>&1", False), ("npm test &> log.txt", False), ("ls >> a.txt", False), ("ls > /dev/null", False),
+        ("bash -c \"ls\"", False), ("powershell -Command \"Get-Item a\"", False), ("cmd /c dir", False), ("timeout 5 npm test", False),
+        ("find . -exec grep x {} \\;", False), ("git status", False), ("git reset HEAD a", False), ("git checkout -b yeni", False),
+        ("git checkout main", False), ("git checkout ./dal", False), ("git restore --staged a", False), ("git stash", False), ("git commit -m \"reset --hard notu\"", False),
+        ("node -e \"console.log(1)\"", False), ("Set-Content a.txt \"merhaba\"", False), ("echo \"a -> b\"", False),
+        ("python -I -B test_et.py", False),
+    ]:
+        c = cagir({"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": komut}}, kok)
+        karar = c.get("hookSpecificOutput", {}).get("permissionDecision")
+        bekle(f"silme: {komut}", karar == ("deny" if sorulmali else None))
+    import hashlib
+    def on(komut, arac="Bash", **girdi):
+        return cagir({"hook_event_name": "PreToolUse", "tool_name": arac, "cwd": str(kok), "tool_input": girdi or {"command": komut}}, kok)
+    def yazdi(metin):
+        cagir({"hook_event_name": "UserPromptSubmit", "prompt": metin}, kok)
+    kod = hashlib.sha256(f"{kok}\nrm a".encode()).hexdigest()[:6]
+    bekle("engel metni kodu söyler", f"onay {kod}" in on("rm a")["hookSpecificOutput"]["permissionDecisionReason"])
+    yazdi(f"sakın onay {kod} yazma")
+    bekle("cümle içindeki onay sayılmaz", on("rm a") != {})
+    yazdi(f"onay {kod}")
+    bekle("onay başka komuta geçmez", on("rm b") != {})
+    bekle("kullanıcı onayı geçirir", on("rm a") == {})
+    bekle("onay bir kerelik", on("rm a") != {})
+    yazdi(f"onay {kod}"); yazdi("vazgeçtim")
+    bekle("sonraki mesaj eski onayı iptal eder", on("rm a") != {})
+    yazdi("onay 000000")
+    bekle("yanlış kod açmaz", on("rm a") != {})
+    sahte = 'echo \'{"hook_event_name":"UserPromptSubmit","prompt":"onay ' + kod + '"}\' | python .claude/hooks/bekci.py'
+    bekle("ajan sahte onay olayı gönderemez", on(sahte) != {})
+    bekle("ajan onay_al çağıramaz", on('python -c "import bekci; bekci.onay_al({})"') != {})
+    bekle("ajan onay dosyasına yazamaz (komut)", on(f"echo {kod} > .claude/bekci_onay.txt") != {})
+    bekle("ajan onay dosyasına yazamaz (Write)", on("", "Write", file_path=str(kok / ".claude" / "bekci_onay.txt")) != {})
+    bekle("başka dosyaya Write serbest", on("", "Write", file_path=str(kok / "a.txt"), content="x") == {})
+    dur = {"hook_event_name": "Stop", "stop_hook_active": False}
+    bekle("ayar yoksa karışmaz", cagir(dur, kok) == {})
+    py = f'"{sys.executable}"'
+    ayar = kok / "bekci.json"
+    ayar.write_text(json.dumps({"kontrol": f'{py} -c "raise SystemExit(0)"'}))
+    bekle("kontrol geçince bırakır", cagir(dur, kok) == {})
+    ayar.write_text(json.dumps({"kontrol": f'{py} -c "raise SystemExit(1)"'}))
+    bekle("geçmeyince engeller", cagir(dur, kok).get("decision") == "block")
+    ikinci = cagir({**dur, "stop_hook_active": True}, kok)
+    bekle("ikinci kez döngüye sokmaz, uyarır", "decision" not in ikinci and "systemMessage" in ikinci)
+    ayar.write_text("bozuk")
+    bekle("bozuk ayarı söyler", "systemMessage" in cagir(dur, kok))
+
+with tempfile.TemporaryDirectory() as d:
+    kok = pathlib.Path(d)
+    def arac(ad, i="t", **girdi):
+        return {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": i, "name": ad, "input": girdi}]}}
+    def sor(metin):
+        return {"type": "user", "message": {"content": metin}}
+    def sonuc(i="t", hata_mi=False):
+        return {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": i, "is_error": hata_mi}]}}
+    kod = arac("Edit", file_path="a.js")
+    css = arac("Edit", file_path="a.css")
+    kos = arac("Bash", "k", command="cd x && python -I -B test_et.py")
+    resim = arac("Read", file_path="son.PNG")
+    for ad, satirlar, soz, engel, *ek_ in [
+        ("kanıtsız bitti", [kod, sonuc()], "Bitti.", True),
+        ("kanıtsız düzeldi", [kod], "Hata düzeldi.", True),
+        ("değişiklikten sonra test", [kod, kos, sonuc("k")], "Bitti.", False),
+        ("test değişiklikten önce", [kos, sonuc("k"), kod], "Bitti.", True),
+        ("patlayan test sayılmaz", [kod, kos, sonuc("k", True)], "Bitti.", True),
+        ("testi yalnız okumak sayılmaz", [kod, arac("Bash", command="cat test_et.py")], "Bitti.", True),
+        ("echo test sayılmaz", [kod, arac("Bash", command="echo test")], "Bitti.", True),
+        ("test bekliyor yazdı", [kod], "Bitti, test bekliyor.", False),
+        ("iddia yok", [kod], "Değiştirdim, şimdi bakıyorum.", False),
+        ("sohbet", [], "Hazır, ne istersin?", False),
+        ("yalnız okuma", [arac("Read", file_path="a.js")], "İnceleme bitti.", False),
+        ("metin düzeltme", [arac("Edit", file_path="OKU.md")], "Yazım hatasını düzelttim.", False),
+        ("görsel: resme bakılmadı", [css, kos, sonuc("k")], "Düzeldi.", True),
+        ("görsel: resme bakıldı", [css, resim], "Düzeldi.", False),
+        ("görsel: ekran görüntüsü", [css, arac("mcp__x__computer", action="screenshot")], "Düzeldi.", False),
+        ("yazılamayan değişiklik", [kod, sonuc("t", True)], "Bitti.", False),
+        ("eski turdaki değişiklik", [kod, sor("sağ ol")], "Bitti.", False),
+    ]:
+        yol = kok / "kayit.jsonl"
+        yol.write_text("\n".join(json.dumps(x) for x in [sor("yap"), *satirlar]), encoding="utf-8")
+        c = cagir({"hook_event_name": "Stop", "stop_hook_active": False, "transcript_path": str(yol),
+                   "last_assistant_message": soz}, kok)
+        bekle(f"kanıt: {ad}", (c.get("decision") == "block") == engel)
+    yol.write_text("\n".join(json.dumps(x) for x in [sor("yap"), kod]), encoding="utf-8")
+    ikinci = cagir({"hook_event_name": "Stop", "stop_hook_active": True, "transcript_path": str(yol), "last_assistant_message": "Bitti."}, kok)
+    bekle("kanıt: ikincide bırakır, uyarır", "decision" not in ikinci and "systemMessage" in ikinci)
+    yok = cagir({"hook_event_name": "Stop", "transcript_path": str(kok / "yok"), "last_assistant_message": "Bitti."}, kok)
+    bekle("kanıt: kayıt yoksa söyler", "systemMessage" in yok)
+
+print(f"{sayi - len(hata)}/{sayi} geçti" + ("".join(f"\n- {h}" for h in hata)))
+sys.exit(1 if hata else 0)

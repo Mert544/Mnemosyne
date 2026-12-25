@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""Claude Code bekçisi. İki işi var:
+  Stop       : bekci.json'daki kontrol komutu geçmiyorsa, ya da dosya değiştirip kanıtsız "bitti" diyorsa
+               ajanı bir kez geri çevirir.
+  PreToolUse : silme, boşaltma ve geri alma komutlarını DURDURUR (D-008).
+               "ask" değil "deny": auto izin kipinde "ask" sorulmadan geçebiliyor.
+  UserPromptSubmit : kullanıcı "onay <kod>" yazarsa o komuta bir kerelik izin açar.
+Kurulum ve sınırlar: OKU.md
+"""
+import hashlib
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+
+# Komutun başladığı yer: satır başı, ; & | ( { sonrası ya da sudo/xargs sonrası.
+_AYRAC = r"(?:^|[;&|({\n]\s*|\b(?:sudo|xargs)\s+(?:-\S+\s+)*)"
+YOL = r"(?:[^\s;&|'\"]*[\\/])?"  # /bin/rm, /usr/bin/python3 gibi tam yollar
+# Asıl komutun önüne geçen sarmalayıcılar: env, timeout, bash -c, cmd /c, powershell -Command
+_SARMA = (
+    r"(?:(?:env(?:\s+\w+=\S*)*|nohup|timeout(?:\s+-\S+)*\s+[\d.]+[smhd]?)\s+"
+    r"|" + YOL + r"(?:(?:bash|sh|zsh)(?:\.exe)?\s+(?:-\w+\s+)*-\w*c\s+"
+    r"|cmd(?:\.exe)?\s+(?:/\w\s+)*?/[ck]\s+"
+    r"|(?:powershell|pwsh)(?:\.exe)?\s+(?:-(?!c\s|command\s)\w+\s+(?:[a-z]+\s+)?)*(?:(?:-c|-command)\s+)?)"
+    r"[\"']?(?:&\s*\{\s*)?)*"
+)
+BAS = _AYRAC + _SARMA
+SON = r"(?=[\s\"']|$)"
+# git ile kaydedilmemiş işi atan komutlar
+_GIT = (
+    r"git(?:\.exe)?\s+(?:-C\s+(?:\"[^\"\n]*\"|\S+)\s+|-c\s+\S+\s+)*"
+    r"(?:clean\b"
+    r"|reset\b[^;&|\n]*\s--hard\b"
+    r"|checkout\b[^;&|\n]*\s(?:--\s+[^\s]|\.(?=[\s\"';&|]|$)|-f\b|--force\b)"
+    r"|restore\b(?![^;&|\n]*--staged(?![^;&|\n]*--worktree))"
+    r"|stash\s+(?:drop|clear)\b)"
+)
+
+SILME = re.compile(
+    BAS + YOL + r"(?:rm|rmdir|rd|del|erase|unlink|shred|remove-item|ri|clear-content|clc|truncate)" + SON
+    + r"|" + BAS + _GIT
+    # dosya içini boşaltma: "> a.txt", ": > a", "cat /dev/null > a", Set-Content a ""
+    + r"|(?:^|[;\n]|&&|\|\|)\s*(?::\s*)?>(?![>&])\s*(?!/dev/null)[^\s>]"
+    r"|" + BAS + r"(?::|true|cat\s+/dev/null|echo\s+-n(?:\s+(?:\"\"|''))?|echo\s+(?:\"\"|''))\s*>(?![>&])\s*(?!/dev/null)\S"
+    r"|" + BAS + r"set-content\b[^;|\n]*\s(?:\"\"|''|\$null)(?=[\s;|]|$)"
+    # PowerShell içinden .NET ile silme
+    r"|\bIO\.(?:File|Directory)\]::Delete\s*\("
+    r"|\((?:get-item|get-childitem|gi|gci)\b[^)\n]*\)\s*\.\s*delete\s*\("
+    # python -c / node -e ile silme: os.remove, shutil.rmtree, fs.unlinkSync ...
+    r"|" + BAS + r"(?:\"[^\"\n]*[\\/]|" + YOL + r")(?:python[\d.]*|py)(?:\.exe)?\"?\s+(?:-(?!c)\S+\s+)*-c\s"
+    r"[\s\S]*?(?:\bos\s*\.\s*(?:remove|unlink|rmdir|removedirs)|\brmtree|\.\s*(?:unlink|rmdir))\s*\("
+    r"|" + BAS + YOL + r"node(?:\.exe)?\s+(?:-e|--eval)\s[\s\S]*?\b(?:unlink|unlinkSync|rmSync|rmdir|rmdirSync)\s*\("
+    r"|\bfind\b[^;&|\n]*\s-delete\b"
+    r"|\bfind\b[^;&|\n]*\s-exec(?:dir)?\s+" + YOL + r"(?:rm|rmdir|shred|unlink)\b",
+    re.IGNORECASE,
+)
+
+
+def yaz(veri):
+    print(json.dumps(veri))  # ASCII kaçışlı: Windows kod sayfasından etkilenmez
+
+
+def proje(olay):
+    return pathlib.Path(os.environ.get("CLAUDE_PROJECT_DIR") or olay.get("cwd") or ".")
+
+
+def onay_dosyasi(olay):
+    return proje(olay) / ".claude" / "bekci_onay.txt"
+
+
+def engelle(neden):
+    yaz({"hookSpecificOutput": {
+        "hookEventName": "PreToolUse",
+        "permissionDecision": "deny",
+        "permissionDecisionReason": neden,
+    }})
+
+
+def onay_al(olay):
+    """Yalnız kullanıcının mesajında çalışır. Mesajın tamamı "onay <kod>" olmalı.
+    Başka bir mesaj, kullanılmamış eski onayı iptal eder."""
+    m = re.fullmatch(r"\s*onay\s+([0-9a-f]{6})\s*[.!]?\s*", str(olay.get("prompt", "")), re.IGNORECASE)
+    if m:
+        dosya = onay_dosyasi(olay)
+        dosya.parent.mkdir(parents=True, exist_ok=True)
+        dosya.write_text(m.group(1).lower(), encoding="ascii")
+    else:
+        onay_dosyasi(olay).unlink(missing_ok=True)
+
+
+def silme_kontrolu(olay):
+    girdi = olay.get("tool_input") or {}
+    komut = str(girdi.get("command", ""))
+    yol = str(girdi.get("file_path") or girdi.get("notebook_path") or "")
+    # Ajan onayı taklit etmesin: onay dosyası ve kullanıcı mesajı olayı yasak.
+    if "bekci_onay" in yol.lower() or re.search(r"bekci_onay|userpromptsubmit|onay_al", komut, re.IGNORECASE):
+        engelle("Bekçi: onayı yalnız kullanıcı verebilir; ajan onay dosyasına ya da onay olayına dokunamaz.")
+        return
+    if not SILME.search(komut):
+        return
+    kod = hashlib.sha256(f"{olay.get('cwd', '')}\n{komut}".encode("utf-8", "replace")).hexdigest()[:6]
+    dosya = onay_dosyasi(olay)
+    try:
+        if dosya.read_text(encoding="ascii").strip() == kod:
+            dosya.unlink()  # onay bir kerelik
+            return  # karar verme: olağan izin akışı sürer
+    except OSError:
+        pass
+    engelle("Bekçi: bu komut dosya siliyor, boşaltıyor ya da değişiklikleri geri alıyor, DURDURULDU. "
+            "Neyin gideceğini kullanıcıya yaz ve sor. Kullanıcı kabul ederse sohbete yalnız "
+            f"'onay {kod}' yazar; ondan sonra AYNI komutu bir kez çalıştır. "
+            "Onayı kendin yazma ya da üretme, başka bir yoldan silmeyi deneme.")
+
+
+# "Yaptın mı, göster" (D-001, D-002): "bitti" deniyorsa değişiklikten SONRA kanıt aranır.
+IDDIA = re.compile(r"\b(?:bitti|bitirdim|düzeldi|düzelttim|çalışıyor|tamamlandı|tamamladım|hazır|halloldu|çözüldü|done|fixed|works)\b", re.IGNORECASE)
+ACIK = re.compile(r"test bekliyor|denemedim|denenmedi|koşmadım|koşulmadı|test etmedim|çalıştırmadım|bakmadım", re.IGNORECASE)
+DENEME = re.compile(
+    _AYRAC + _SARMA + YOL + r"(?:pytest|jest|vitest"
+    r"|(?:python[\d.]*|py|node)(?:\.exe)?\s+(?:-(?![ce]\s)\S+\s+)*(?:-m\s+(?:pytest|unittest)\b|\S+\.(?:py|js|mjs)\b)"
+    r"|(?:npm|pnpm|yarn)\s+(?:run\s+)?(?:test|build|start|check)\b"
+    r"|(?:cargo|go|dotnet)\s+(?:test|run|build)\b|make\b)", re.IGNORECASE)
+DUZ_METIN = (".md", ".txt", ".rst")
+GORSEL = (".css", ".scss", ".html", ".htm", ".svg")
+RESIM = (".png", ".jpg", ".jpeg", ".gif", ".webp")
+
+
+def tur_oku(yol):
+    """Kayıttaki son kullanıcı mesajından sonrası: (başarılı araç çağrıları, son ajan metni)."""
+    cagrilar, hatali, metin = [], set(), ""
+    with open(yol, encoding="utf-8", errors="replace") as f:
+        for satir in f:
+            try:
+                k = json.loads(satir)
+            except ValueError:
+                continue
+            if k.get("isSidechain") or k.get("type") not in ("user", "assistant"):
+                continue
+            icerik = (k.get("message") or {}).get("content")
+            if isinstance(icerik, str):
+                icerik = [{"type": "text", "text": icerik}]
+            parcalar = [x for x in icerik or [] if isinstance(x, dict)]
+            sonuc = [x for x in parcalar if x.get("type") == "tool_result"]
+            if k["type"] == "user":
+                hatali.update(x.get("tool_use_id") for x in sonuc if x.get("is_error"))
+                if not sonuc and not k.get("isMeta"):
+                    cagrilar, hatali, metin = [], set(), ""  # yeni tur
+                continue
+            cagrilar += [x for x in parcalar if x.get("type") == "tool_use"]
+            metin = "\n".join(x.get("text", "") for x in parcalar if x.get("type") == "text") or metin
+    return [c for c in cagrilar if c.get("id") not in hatali], metin
+
+
+def eksik_kanit(olay):
+    """Kanıt eksikse ne eksik olduğunu söyleyen metin, değilse None."""
+    cagrilar, metin = tur_oku(olay["transcript_path"])
+    metin = str(olay.get("last_assistant_message") or metin)
+    if ACIK.search(metin) or not IDDIA.search(metin):
+        return None
+    son, degisen = -1, []
+    for i, c in enumerate(cagrilar):
+        yol = str((c.get("input") or {}).get("file_path") or (c.get("input") or {}).get("notebook_path") or "").lower()
+        if c.get("name") in ("Write", "Edit", "MultiEdit", "NotebookEdit") and not yol.endswith(DUZ_METIN):
+            son, degisen = i, degisen + [yol]
+    if not degisen:
+        return None
+    denendi = bakildi = False
+    for c in cagrilar[son + 1:]:
+        ad, girdi = str(c.get("name", "")), c.get("input") or {}
+        if ad in ("Bash", "PowerShell") and DENEME.search(str(girdi.get("command", ""))):
+            denendi = True
+        if "screenshot" in (ad + str(girdi.get("action", ""))).lower() or (
+                ad == "Read" and str(girdi.get("file_path", "")).lower().endswith(RESIM)):
+            bakildi = True
+    if any(y.endswith(GORSEL) for y in degisen):
+        return None if bakildi else "görünen bir dosya değişti ama sonucun resmi açılmadı (ekran görüntüsü al ve bak)"
+    return None if denendi or bakildi else "dosya değişti ama ondan sonra test ya da deneme koşulmadı"
+
+
+def kanit_kontrolu(olay):
+    if not olay.get("transcript_path"):
+        return
+    try:
+        eksik = eksik_kanit(olay)
+    except OSError:
+        yaz({"systemMessage": "Bekçi: oturum kaydı okunamadı, kanıt kontrolü YAPILMADI."})
+        return
+    if not eksik:
+        return
+    if olay.get("stop_hook_active"):
+        yaz({"systemMessage": f"Bekçi: kanıt hâlâ yok ({eksik}). 'Bitti' sözüne güvenme."})
+        return
+    yaz({"decision": "block",
+         "reason": f"Bekçi: 'bitti' dedin ama {eksik}. Kanıtla, ya da açıkça 'test bekliyor' yaz."})
+
+
+def bitis_kontrolu(olay):
+    kok = proje(olay)
+    ayar = kok / "bekci.json"
+    if not ayar.is_file():
+        kanit_kontrolu(olay)
+        return
+    try:
+        komut = json.loads(ayar.read_text(encoding="utf-8-sig"))["kontrol"]
+        assert isinstance(komut, str) and komut.strip()
+    except Exception:
+        yaz({"systemMessage": "Bekçi: bekci.json okunamadı, kontrol YAPILMADI."})
+        return
+    try:
+        sonuc = subprocess.run(komut, shell=True, cwd=kok, capture_output=True, timeout=120)
+        gecti = sonuc.returncode == 0
+        cikti = (sonuc.stdout + sonuc.stderr).decode("utf-8", "replace")[-1500:]
+    except subprocess.TimeoutExpired:
+        gecti, cikti = False, "kontrol 120 saniyede bitmedi"
+    if gecti:
+        kanit_kontrolu(olay)
+        return
+    if olay.get("stop_hook_active"):
+        # İkinci kez engellersek sonsuz döngü olabilir: bırak, ama kullanıcıya söyle.
+        yaz({"systemMessage": "Bekçi: kontrol hâlâ GEÇMİYOR. 'Bitti' sözüne güvenme."})
+        return
+    yaz({"decision": "block",
+         "reason": f"Bekçi: '{komut}' geçmedi. Düzelt ya da neden düzelmediğini açıkça yaz.\n{cikti}"})
+
+
+def main():
+    olay = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace"))
+    ad = olay.get("hook_event_name")
+    if ad == "PreToolUse":
+        silme_kontrolu(olay)
+    elif ad == "Stop":
+        bitis_kontrolu(olay)
+    elif ad == "UserPromptSubmit":
+        onay_al(olay)
+
+
+if __name__ == "__main__":
+    main()

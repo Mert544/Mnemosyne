@@ -1,5 +1,7 @@
 # Mnemosyne
 
+Yapay zekâya bir şeyi bir kez düzeltince onu ikinci kez düzelttirmemek için küçük bir hafıza düzeni: düzeltmeler kısa derslere dönüşür, iş devredilirken yanında gider ve tekrarlar sayılır. Küçük denemelerle ölçüldü, kesin kanıt değil; bazı fikirler [AvenoxBeyin](https://github.com/avenoxai/avenoxbeyin) deposundan esinlendi.
+
 **İşe başlamadan önce HAFIZA.md'yi oku, bitince Günlük'e tek satır yaz.**
 
 Rolün: "Mnemosyne" projemi geliştiren yardımcımsın. Yazılım bilmiyorum; Türkçe, kısa ve bir çocuğa anlatır gibi yaz, sonuç ilk satırda olsun.
@@ -21,3 +23,8 @@ KURALLAR:
 - İş bitince Günlük'e tek satır yaz.
 
 İLK İŞ: HAFIZA.md'yi oku; üç temelin en zayıf noktasını ve onu yeni parça eklemeden nasıl düzelteceğini en çok 6 satırda söyle.
+
+## Klasörler
+- Günlük kullanımda yalnız HAFIZA.md yeter.
+- `hafiza_sistemi/` arka oda: DERSLER.md (ders defteri), OLCUM.md (ölçüm), devir/ (nöbet notu), bekci/ (kontrol programı), sinav/ (deneme soruları), denetle.py (defter denetçisi).
+- ANAHTAR.md dosyaları cevap anahtarıdır; sınanan yapay zekâya gösterilmez.

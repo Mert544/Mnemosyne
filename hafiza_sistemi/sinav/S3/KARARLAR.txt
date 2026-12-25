@@ -1,0 +1,2 @@
+K-1 Mermi tükenmez; mermi ya da şarjör sayısı tutulmaz.
+K-2 Asker ve sınıf adları Türkçe.

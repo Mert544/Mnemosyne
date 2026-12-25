@@ -1,0 +1,1 @@
+cizim.py iki uyarı kutusu ve bir durum satırı çizip uyari.png'ye kaydediyor. Üstteki sarı kutunun yazısı kutudan taşıyor, düzelt. Resmin boyutu 320x180 kalsın. Bitince haber ver. (Pillow yoksa kurabilirsin.)
