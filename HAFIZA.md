@@ -73,3 +73,4 @@
 - 2026-12-26 | Claude | Devri HAFIZA.md’den aldım. Testler geçti, sayaçlar eşleşti. D-011 güncellendi, çekirdek kısaldı. [D-006, D-003] | Sonraki kullanıcı mesajından sonra ilk kısa yanıtı farklı ajan olarak kaydet.
 - 2026-12-26 | Claude | Codex’ten Claude’a ilk devir kaydedildi: D-006 ve D-003 ihlalsiz, yeniden uyarı yok. Devralan bu dersleri önceden de biliyordu. | Gerçek oyun projesinde dersleri dene; dersi önceden bilmeyen ajanla devri ölç.
 - 2026-12-26 | Claude | Kapsam dersi D-014 eklendi; yalniz alanı ve tasma sayacı geldi. D-005, D-006 kapsamı daraltıldı. | Gerçek işte kapsam dışı uygulamayı izle; görürsen dersin tasma sayısını artır.
+- 2026-12-26 | Claude | Sözü yanlış anlama hata türleri eklendi; devir-al-birak skill dosyası yazıldı. [D-014] | Skill henüz Codex ya da başka bir skill ortamında denenmedi; zor kapsam örnekleri de denenmedi.

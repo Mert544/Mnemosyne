@@ -41,6 +41,8 @@ Pano yalnız bu bilgisayarda çalışır. Kapatmak için `Ctrl+C` kullan. Pano G
 
 ## Mnemosyne’yi çalıştır
 
+Codex gibi skill okuyan ajanlar için aynı akışın kısa hali: [devir-al-birak](.agents/skills/devir-al-birak/SKILL.md). Henüz bir skill ortamında denenmedi.
+
 **Go, Mnemosyne’nin programlama dilidir.** Hazır pakette programı ve yanındaki notları aynı klasörde tut. Programın çalışması için Go ya da Python kurmak gerekmez. Komutlar dosyaları yerelde okur. Haritayı görmek için `METRO.html` dosyasını açman yeterli.
 
 | İhtiyacın | Klasörde çalıştır |
