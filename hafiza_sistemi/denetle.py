@@ -88,7 +88,7 @@ def dersleri_ayir(metin):
         ders = {"no": baslik[1], "durum": baslik[2]}
         for satir in satirlar[1:]:
             ad, ayrac, deger = satir.partition(":")
-            if ayrac and ad.strip() in (*ALANLAR, *KARAR_ALANLARI, "kanit"):
+            if ayrac and ad.strip() in (*ALANLAR, *KARAR_ALANLARI, "kanit", "turler"):
                 if ad.strip() in ders:
                     hatalar.append(f"{ders['no']}: '{ad.strip()}' iki kez yazılmış")
                 ders[ad.strip()] = deger.strip()
