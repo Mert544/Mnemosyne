@@ -74,7 +74,7 @@ kapsam: ayrıntı ya da tam liste istenirse sınır yok.
 kaynak: kullanıcı düzeltmesi, 2026-12-23.
 tekrar: 0
 yakaladi: 0
-denk: 8
+denk: 9
 son: 2026-12-26
 
 ## D-007 | aktif

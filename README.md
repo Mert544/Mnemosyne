@@ -4,6 +4,16 @@ Yapay zekâya bir şeyi bir kez düzeltince onu ikinci kez düzelttirmemek için
 
 **İşe başlamadan önce HAFIZA.md'yi oku, bitince Günlük'e tek satır yaz.**
 
+## Başka bir ortamda devam et
+
+[Güncel proje ve hafıza · main](https://github.com/Mert544/Mnemosyne/tree/main) · [Son hâli ZIP olarak indir](https://github.com/Mert544/Mnemosyne/archive/refs/heads/main.zip) · [Son iş ve sıradaki adım](https://github.com/Mert544/Mnemosyne/blob/main/HAFIZA.md)
+
+Yeni ajana şu cümle yeterli.
+
+> https://github.com/Mert544/Mnemosyne deposunun güncel main dalını kullan. Önce HAFIZA.md’yi, sonra README.md’yi oku. Günlük’ün son satırından devam et.
+
+Mevcut kopyada önce `git status` ile yerel çalışmayı kontrol et. Temiz bir `main` dalında `git pull --ff-only origin main` ile güncelle. İki yerde ayrı değişiklikler varsa ikisini de koru. Bitirirken yapılan işi ve sıradaki adımı Günlük’e yaz. Kodla birlikte gönder ve GitHub’da son kaydı doğrula.
+
 ## İş takibi ve devir · v0.1.0
 
 [**Hazır paketi indir · Linux ve Windows x64**](https://raw.githubusercontent.com/Mert544/Mnemosyne/8b4b02224f35e029fff3545fa35c907feda7c6a0/Mnemosyne-v0.1.0.zip) · [Sürüm notları](https://github.com/Mert544/Mnemosyne/releases/tag/v0.1.0)

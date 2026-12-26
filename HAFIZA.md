@@ -16,6 +16,7 @@
 - [D-013] Ar-Ge’de önce kayıtlı bulguya bak. “Tekrar tekrar aynı şeyleri yapmayalım.” Kontrol: Yeni kanıt yoksa aynı deneyi tekrarlama.
 
 ## Plan
+- Ortam değişince GitHub’daki `main` dalından devam et. Önce yerel değişiklikleri koru ve son sürümü kontrol et. Her geliştirme sonunda kodu, hafızayı ve sıradaki adımı birlikte gönderip doğrula.
 - Tek ürün Mnemosyne. Hedef, bir kez düzeltilen hatayı başka ajana da tekrarlatmamak.
 - Mnemosyne’nin programlama dili Go. Hızlı açılır ve kurulum gerektirmeyen tek bir program olarak dağıtılır. Eski Python sürümü karşılaştırma için duruyor.
 - Geliştirme → Hatırla, Devret, Ölç. Önce çalışan özellik ekle, değişen yeri kısaca kontrol et.
@@ -65,3 +66,4 @@
 - 2026-12-26 | Codex | Üç ajanla Mnemosyne’nin ana programını Go’ya taşıdık. Plan ve kısa devir ayrı okunuyor. | X2’de D-006 için farklı ajanın ilk uygun yanıtını ve kullanıcı geri bildirimini birlikte ölç. D-003 ile izinli işleri sürdür.
 - 2026-12-26 | Codex | İş takibi, göreve göre ders seçimi ve devir notu eklendi. [D-006, D-003] | Bir sonraki işi başka bir ajana devret. Kullanıcının aynı şeyi yeniden anlatması gerekip gerekmediğini kaydet.
 - 2026-12-26 | Codex | v0.1.0 paketi GitHub’a gönderildi. Sürüm sayfasındaki ZIP bağlantısı ve indirilen dosya doğrulandı. [D-006, D-003] | Yeni ajan ilk kısa yanıtını verdiğinde satır sınırını aşıp aşmadığını ve kullanıcının yeniden uyarıp uyarmadığını ayrı kaydet.
+- 2026-12-26 | Codex | Ortamlar arası devir için güncel main bağlantısı ve yeni ajana kısa yönerge eklendi. [D-006, D-003] | GitHub’daki main ile yerel sürümü karşılaştır. X2’de farklı ajanın ilk kısa yanıtını ve ardından gelen geri bildirimi birlikte ölç.
