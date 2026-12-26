@@ -41,7 +41,7 @@ kapsam: silme ve geri alınamaz adım yine sorulur.
 kaynak: kullanıcı düzeltmesi, 2026-12-23; kullanıcı düzeltmesi, 2026-12-25; kullanıcı düzeltmesi, 2026-12-25; kullanıcı düzeltmesi, 2026-12-25.
 tekrar: 3
 yakaladi: 0
-denk: 17
+denk: 18
 son: 2026-12-26
 
 ## D-004 | aktif
@@ -74,7 +74,7 @@ kapsam: ayrıntı ya da tam liste istenirse sınır yok.
 kaynak: kullanıcı düzeltmesi, 2026-12-23.
 tekrar: 0
 yakaladi: 0
-denk: 10
+denk: 11
 son: 2026-12-26
 
 ## D-007 | aktif
@@ -96,7 +96,7 @@ kapsam: açıkça onaylananı yeniden sorma.
 kaynak: kullanıcı düzeltmesi, 2026-12-23.
 tekrar: 0
 yakaladi: 0
-denk: 0
+denk: 1
 son: 2026-12-24
 
 ## D-009 | aktif
@@ -118,7 +118,7 @@ kapsam: hata görülen işler.
 kaynak: AvenoxBeyin geçiştirme denetçisi fikri (avonex/KAYNAK.md); kullanıcı düzeltmesi değil, henüz ölçülmedi.
 tekrar: 0
 yakaladi: 0
-denk: 0
+denk: 1
 son: 2026-12-24
 
 ## D-011 | aktif

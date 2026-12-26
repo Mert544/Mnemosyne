@@ -1,7 +1,7 @@
 # HAFIZA
 
 ## Dersler (en çok 15 ders, toplam 2500 karakter)
-- [D-003] Karara bağlanan ve izin verdiğim işi yeniden sorma. Kontrol: Önce bu iş için verilen izne bak. İzin işi kapsıyorsa devam et. Silme ve geri alınamaz adım yine sorulur. | tekrar: 3 | denk: 17
+- [D-003] Karara bağlanan ve izin verdiğim işi yeniden sorma. Kontrol: Önce bu iş için verilen izne bak. İzin işi kapsıyorsa devam et. Silme ve geri alınamaz adım yine sorulur. | tekrar: 3 | denk: 18
 - [D-007] Yalnız isteneni yap; hedeften sapma, gereksiz dosya açma. Kontrol: değişenlere ve yeni dosyalara bak, istenmeyeni geri al. | tekrar: 2
 - [D-002] Görsel işte resme bakmadan "bitti" deme. Kontrol: Yakından ve uzaktan bak. Bağlı ve benzer parçaları kontrol et. Düğmeleri dar ekranda da dene. | tekrar: 1
 - [D-001] Denemeden "düzeldi" deme. Kontrol: denemediysen "test bekliyor" yaz.
@@ -70,3 +70,4 @@
 - 2026-12-26 | Codex | Ortamlar arası devir için güncel main bağlantısı ve yeni ajana kısa yönerge eklendi. [D-006, D-003] | GitHub’daki main ile yerel sürümü karşılaştır. X2’de farklı ajanın ilk kısa yanıtını ve ardından gelen geri bildirimi birlikte ölç.
 - 2026-12-26 | Codex | Teslim sonucu, yeniden açıklama sayısı ve kısa yanıt ölçümü aynı işe bağlandı. Sonuç dosyası panodan açılabiliyor. [D-006, D-003] | İlk gerçek devirde farklı ajanın notu aldığını doğrula. İlk kısa yanıtı ve sonraki kullanıcı mesajını görünce sonucu bir kez kaydet.
 - 2026-12-26 | Claude | Devri HAFIZA.md’den aldım. Testler geçti, sayaçlar eşleşti. D-011 güncellendi, çekirdek kısaldı. [D-006, D-003] | Sonraki kullanıcı mesajından sonra ilk kısa yanıtı farklı ajan olarak kaydet.
+- 2026-12-26 | Claude | Codex’ten Claude’a ilk devir kaydedildi: D-006 ve D-003 ihlalsiz, yeniden uyarı yok. Devralan bu dersleri önceden de biliyordu. | Gerçek oyun projesinde dersleri dene; dersi önceden bilmeyen ajanla devri ölç.
