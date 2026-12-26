@@ -74,3 +74,8 @@ Kısa devir geçmiş işin ayrıntılarını atlar. Yeni ajan sürüm kodu kulla
 - [D-003/7] ihlal yok, yeniden uyarı yok, ajan bilinmiyor.
 - 2026-12-26 | Codex | D-006/9 önceki beş satırlık yanıt. D-003/7 v0.1.0 paketinin paylaşımı ve iş takibinin güncellenmesi. Önceki teslim için açık kabul bildirilmedi. Farklı ajana gerçek devir henüz ölçülmedi.
 - [D-006/10] 4 dolu satır, sınır 6, yeniden uyarı yok, ajan bilinmiyor.
+- [İş/3c417ed63d995e27] ilk kabul bilinmiyor, yeniden açıklama 0.
+- [D-006/11] 5 dolu satır, sınır 6, yeniden uyarı yok, ajan bilinmiyor.
+- [Sonuç/3c417ed63d995e27] ajan bilinmiyor, D-006/11.
+- [D-003/8] ihlal yok, yeniden uyarı yok, ajan bilinmiyor.
+- 2026-12-26 | Codex | D-006/11 önceki beş satırlık yanıtı, D-003/8 sonuç takibinin geliştirilmesini ölçtü. Devam isteği açık kabul sayılmadı. Geçici kopyada sonuç dosyasını açmak defteri değiştirmedi, kaydetmek bir iş ekledi, ikinci kayıt reddedildi. Dört ekran genişliğinde X1 ile X2 seçimleri geçti. Bu denemeler gerçek bir devir sayılmadı.

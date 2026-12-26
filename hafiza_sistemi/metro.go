@@ -66,7 +66,7 @@ func gelistirme(a ayar) (veri, string, int, error) {
 	hafiza, hafizaHatasi := oku(hafizaYolu)
 	durum := map[string]string{}
 	kararlar := map[string]string{}
-	incele := []string{}
+
 	rapor := veri{"durum": durum}
 	var metin strings.Builder
 	ilk := ""
@@ -206,6 +206,9 @@ func gelistirme(a ayar) (veri, string, int, error) {
 			if err != nil {
 				return err
 			}
+			if _, hata := sonucBaglari(veri); hata != nil {
+				return hata
+			}
 			e, e1 := emekOku(veri)
 			if e1 != nil {
 				return e1
@@ -284,25 +287,7 @@ func gelistirme(a ayar) (veri, string, int, error) {
 		if durum["H3"] == "geçti" {
 			rapor["sinir"] = n
 		}
-		rapor["kisa"], rapor["devir"] = nil, nil
-		durum["X2"] = "bekle"
-		if gruplar != nil {
-			var toplam sayac
-			for _, no := range slices.Sorted(maps.Keys(gruplar)) {
-				o := gruplar[no]
-				toplam.Toplam += o.Farkli.Toplam
-				toplam.Ihlal += o.Farkli.Ihlal
-				toplam.Uyari += o.Farkli.Uyari
-				if o.incele {
-					incele = append(incele, no)
-				}
-			}
-			if toplam.Toplam > 0 {
-				durum["X2"] = "gözlem"
-			}
-			rapor["kisa"], rapor["devir"] = gruplar["D-006"].sayac, toplam
-		}
-		rapor["incele"] = incele
+		incele := devirSayilari(rapor, durum, gruplar)
 		rapor["siradaki"] = "X2"
 		fmt.Fprintln(&metin, "X2", durum["X2"])
 		if len(incele) > 0 {
@@ -453,6 +438,14 @@ func (f defter) takip(hafiza, olcumMetni string, gruplar olcumler, metinle bool)
 			sonuclar[a[1]] = veri{"kabul": a[2], "aciklama": a[3]}
 		}
 	}
+	baglar, err := sonucBaglari(olcumMetni)
+	if err != nil {
+		return nil, err
+	}
+	karsilastir, err := ajanEmek(satirlar, baglar, sonuclar)
+	if err != nil {
+		return nil, err
+	}
 	sonIsler := []veri{}
 	for i := len(satirlar) - 1; i >= 0 && len(sonIsler) < 5; i-- {
 		p, err := isiAyir(satirlar[i])
@@ -460,7 +453,10 @@ func (f defter) takip(hafiza, olcumMetni string, gruplar olcumler, metinle bool)
 			return nil, errors.New("Takipte gösterilecek günlük satırını kontrol et.")
 		}
 		kodu := iz(satirlar[i])
-		satir := veri{"tarih": p.Tarih, "kod": kodu, "sonuc": sonuclar[kodu]}
+		satir := veri{"tarih": p.Tarih, "kod": kodu, "sonuc": sonuclar[kodu], "bag": baglar[kodu]}
+		if d, err := f.devirSatiri(satirlar[i]); err == nil {
+			satir["kisa_uygun"] = slices.ContainsFunc(d.Dersler, func(x ders) bool { return x.No == "D-006" })
+		}
 		if metinle {
 			satir["yapilan"], satir["kalan"] = p.Yapilan, p.Kalan
 			dersler := []string{}
@@ -475,5 +471,139 @@ func (f defter) takip(hafiza, olcumMetni string, gruplar olcumler, metinle bool)
 		}
 		sonIsler = append(sonIsler, satir)
 	}
-	return veri{"dersler": dersler, "isler": sonIsler, "surum": programSurumu}, nil
+	return veri{"dersler": dersler, "isler": sonIsler, "surum": programSurumu, "karsilastir": karsilastir}, nil
+}
+
+func devirSayilari(rapor veri, durum map[string]string, gruplar olcumler) []string {
+	incele := []string{}
+	rapor["kisa"], rapor["devir"] = nil, nil
+	durum["X2"] = "bekle"
+	if gruplar != nil {
+		var toplam sayac
+		for _, no := range slices.Sorted(maps.Keys(gruplar)) {
+			o := gruplar[no]
+			toplam.Toplam += o.Farkli.Toplam
+			toplam.Ihlal += o.Farkli.Ihlal
+			toplam.Uyari += o.Farkli.Uyari
+			if o.incele {
+				incele = append(incele, no)
+			}
+		}
+		if toplam.Toplam > 0 {
+			durum["X2"] = "gözlem"
+		}
+		rapor["kisa"], rapor["devir"] = gruplar["D-006"].sayac, toplam
+	}
+	rapor["incele"] = incele
+
+	return incele
+}
+
+type isOzeti struct {
+	Is       int `json:"is"`
+	Tekrar   int `json:"tekrar"`
+	Aciklama int `json:"aciklama"`
+}
+
+// Her işin son teslimini bir defa al. Ajanı belirtilmeyen eski kayıtları
+// "aynı ajan" sınıfına sokmak karşılaştırmayı yanıltır.
+func ajanEmek(gunluk []string, baglar, sonuclar map[string]veri) (map[string]isOzeti, error) {
+	adet := map[string]int{}
+	for _, satir := range gunluk {
+		adet[iz(satir)]++
+	}
+	gruplar := map[string]isOzeti{"aynı": {}, "farklı": {}, "bilinmiyor": {}}
+	for k, bag := range baglar {
+		if adet[k] != 1 || sonuclar[k] == nil {
+			return nil, errors.New("Devir sonucu tek bir iş ve teslimle eşleşmeli.")
+		}
+		if _, ok := gruplar[fmt.Sprint(bag["ajan"])]; !ok {
+			return nil, errors.New("Geçersiz ajan bilgisi.")
+		}
+	}
+	for kod, sonuc := range sonuclar {
+		ajan := "bilinmiyor"
+		if bag, ok := baglar[kod]; ok {
+			ajan = fmt.Sprint(bag["ajan"])
+		}
+		n, err := dogal(fmt.Sprint(sonuc["aciklama"]))
+		if err != nil {
+			return nil, err
+		}
+		o := gruplar[ajan]
+		o.Is++
+		if n > 0 {
+			o.Tekrar++
+		}
+		o.Aciklama += n
+		gruplar[ajan] = o
+	}
+	return gruplar, nil
+}
+
+// Yerel sayfayı kayıtlardan bellekte hazırla. Her açılışta bütün teknik
+// denemeleri koşma ve günlük metinlerini kalıcı HTML'e kopyalama.
+func panoHTML(gunlukMetni bool) (string, error) {
+	m, err := oku(haritaYolu)
+	if err != nil {
+		return "", err
+	}
+	once, sonra, err := veriAlani(m, "veri")
+	if err != nil {
+		return "", err
+	}
+	var son struct {
+		Durum    map[string]string `json:"durum"`
+		Siradaki string            `json:"siradaki"`
+	}
+	if json.Unmarshal([]byte(m[len(once):len(m)-len(sonra)]), &son) != nil || son.Durum == nil || son.Durum[son.Siradaki] == "" {
+		return "", errors.New("Önce --modul gelistirme --guncelle çalıştır.")
+	}
+	r, err := raporHazirla(ayar{kisa: true})
+	if err != nil {
+		return "", err
+	}
+	kararlar := map[string]string{}
+	for _, d := range r.kaynak.liste {
+		if d.Karar != nil {
+			kararlar[d.No] = d.Karar.Durum
+		}
+	}
+	if kararlar["D-002"] != "aynı" {
+		return "", errors.New("METRO.html sürümü doğrulanamadı. D-002 kararını incele.")
+	}
+	limit, err := sinir(r.kaynak.indeks["D-006"].Kontrol)
+	if err != nil {
+		return "", err
+	}
+	hafiza, err := oku(hafizaYolu)
+	if err != nil {
+		return "", err
+	}
+	if err = r.kaynak.karsilastir(hafiza); err != nil {
+		return "", err
+	}
+	olcum, err := oku(olcumYolu)
+	if err != nil {
+		return "", err
+	}
+	gruplar, err := olcumOku(olcum)
+	if err != nil {
+		return "", err
+	}
+	e, err := emekOku(olcum)
+	if err != nil {
+		return "", err
+	}
+	takip, err := r.kaynak.takip(hafiza, olcum, gruplar, gunlukMetni)
+	if err != nil {
+		return "", err
+	}
+	rapor := veri{"takip": takip, "durum": son.Durum, "siradaki": son.Siradaki, "kararlar": kararlar, "sinir": limit, "emek": e}
+	devirSayilari(rapor, son.Durum, gruplar)
+	j, err := jsonMetni(rapor)
+	if err != nil {
+		return "", err
+	}
+	return once + j + sonra, nil
 }

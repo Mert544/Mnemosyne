@@ -33,7 +33,7 @@ var (
 	kanit       = regexp.MustCompile(`"[^"]+"|kullanıcı düzeltmesi`)
 	dayanaklar  = []string{
 		haritaYolu, klasor + "main.go", klasor + "defter.go", klasor + "devir.go",
-		klasor + "olcum.go", klasor + "metro.go", klasor + "performans.go",
+		klasor + "olcum.go", klasor + "metro.go", klasor + "pano.go", klasor + "performans.go",
 		klasor + "kilit_unix.go", klasor + "kilit_windows.go",
 		klasor + "denetle.py", klasor + "metro.py", klasor + "gelistirme.py", klasor + "performans.py",
 	}

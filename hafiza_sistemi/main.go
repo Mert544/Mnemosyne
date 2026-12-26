@@ -1,4 +1,4 @@
-// Mnemosyne komutları depo kökünde, ağ ve model çağrısı olmadan çalışır.
+// Mnemosyne yerelde çalışır. Yalnız --pano bu bilgisayarda bir dinleme noktası açar.
 package main
 
 import (
@@ -21,9 +21,11 @@ type veri map[string]any
 
 func jsonMetni(v any) (string, error) { b, e := json.Marshal(v); return string(b), e }
 
-const programSurumu = "v0.1.0"
+const programSurumu = "v0.2.0"
 
 type ayar struct {
+	pano                                                                          bool
+	sonuc                                                                         string
 	gorev, birak                                                                  string
 	gunluk, versiyon                                                              bool
 	plan, akis                                                                    bool
@@ -47,9 +49,11 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 			return nil
 		})
 	}
+	f.BoolVar(&a.pano, "pano", false, "Yerel takip ve sonuç kaydı ekranını başlat")
+	f.StringVar(&a.sonuc, "sonuc", "", "Teslim sonucu dosyasını kaydet (- ile girdiden oku)")
 	f.StringVar(&a.gorev, "gorev", "", "Göreve uygun kısa devir notu hazırla (- ile girdiden oku)")
 	f.StringVar(&a.birak, "birak", "", "Son iş kodunu doğrula ve girdideki paylaşılabilir JSON kaydını Günlük'e ekle")
-	f.BoolVar(&a.gunluk, "gunluk", false, "Haritayı yenilerken son beş işin metnini de paylaş")
+	f.BoolVar(&a.gunluk, "gunluk", false, "Panoda veya güncellenen haritada son beş işin metnini de göster")
 	f.BoolVar(&a.versiyon, "versiyon", false, "Mnemosyne sürümünü göster")
 	f.BoolVar(&a.plan, "plan", false, "Dil kararı ve çalışma dalları")
 	f.BoolVar(&a.akis, "akis", false, "Satır başına bir JSON isteğiyle kısa not veya plan oku")
@@ -96,6 +100,13 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 	}
 	varYok := func(s string) bool { return s == "var" || s == "yok" }
 	switch {
+	case a.pano:
+		return a, izin("pano", "gunluk")
+	case varlar["sonuc"]:
+		if strings.TrimSpace(a.sonuc) == "" {
+			return a, errors.New("Sonuç dosyası veya - gerekli.")
+		}
+		return a, izin("sonuc", "json")
 	case a.versiyon:
 		return a, izin("versiyon")
 	case varlar["birak"]:
@@ -173,6 +184,25 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 }
 
 func calis(a ayar, in io.Reader) (string, int, error) {
+	if a.sonuc != "" {
+		if a.sonuc != "-" {
+			dosya, err := os.Open(a.sonuc)
+			if err != nil {
+				return "", 1, errors.New("Sonuç dosyası açılamadı.")
+			}
+			defer dosya.Close()
+			in = dosya
+		}
+		kayit, err := sonucKaydet(in)
+		if err != nil {
+			return "", 1, err
+		}
+		if a.json {
+			j, err := jsonMetni(kayit)
+			return j, 0, err
+		}
+		return fmt.Sprintf("İş %s için sonuç kaydedildi.", kayit["is"]), 0, nil
+	}
 	if a.yanit || a.kaydet > 0 {
 		return yanit(a, in)
 	}
@@ -216,6 +246,14 @@ func baslat() int {
 		fmt.Fprintln(os.Stderr, err)
 		return 2
 	}
+	// --kok ile depo değişse de içe aktarma yolu çağrının yapıldığı klasöre aittir.
+	if a.sonuc != "" && a.sonuc != "-" {
+		a.sonuc, err = filepath.Abs(a.sonuc)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "Sonuç dosyasının yolu okunamadı.")
+			return 2
+		}
+	}
 	if a.kok == "" {
 		if _, err := os.Stat(hafizaYolu); os.IsNotExist(err) {
 			if exe, e := os.Executable(); e == nil {
@@ -228,6 +266,13 @@ func baslat() int {
 			fmt.Fprintln(os.Stderr, err)
 			return 2
 		}
+	}
+	if a.pano {
+		if err := panoBaslat(a.gunluk, os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 1
+		}
+		return 0
 	}
 	if a.akis {
 		if err := akisOku(os.Stdin, os.Stdout); err != nil {

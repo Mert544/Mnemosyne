@@ -22,6 +22,12 @@ Diğer ürün fikirleri beklemede. Yeni bir dala ancak gerçek bir sorunu göste
 
 Göreve göre ders önerisi, etiket ve ders kodlarını kullanır. Sahip olduğumuz on üç ders arasında arama yapar. Yeni ajanın eksik bir bilgiyi tekrar sormak zorunda kalıp kalmadığını gerçek işlerde takip edeceğiz. Hazırlanan taslakları, program içi denemeleri veya olumlu bir yorumu kendi başına kabul kanıtı saymayız.
 
+### İşi yeniden anlatmak gerekti mi?
+
+Takip ekranı aynı ajanın sürdürdüğü işleri, notu alan başka bir ajanın sürdürdüğü işlerle karşılaştırır. Örneğin bir iş için iki kez açıklama yapıldıysa bir iş ve iki açıklama sayılır. Ajanı bilinmeyen işler ayrı kalır. Dosyayı indirmek, açmak veya not hazırlamak sayıları değiştirmez.
+
+İlk gerçek devirde notun ulaştığını doğrula. İlk uygun kısa yanıtı ve ardından gelen kullanıcı mesajını gördüğünde ikisini aynı işin sonucuna bağla. Ajan sınırı aşmış olabilir, kullanıcı tekrar uyarmamış olabilir. İkisini ayrı izle. Tek örnekle fayda kararı verme.
+
 ### İki ayrı çalışma alanı
 
 **Geliştirme** üç temeli sınar. **Performans ve verimlilik** aynı iş için dönen metni, değişmeyen notun tekrarını ve yerel hazırlama süresini ölçer. Bir bölümün başarılı olması ötekinin başarılı olduğu anlamına gelmez.

@@ -1,7 +1,7 @@
 # HAFIZA
 
 ## Dersler (en çok 15 ders, toplam 2500 karakter)
-- [D-003] Karara bağlanan ve izin verdiğim işi yeniden sorma. Kontrol: Önce bu iş için verilen izne bak. İzin işi kapsıyorsa devam et. Silme ve geri alınamaz adım yine sorulur. | tekrar: 3 | denk: 16
+- [D-003] Karara bağlanan ve izin verdiğim işi yeniden sorma. Kontrol: Önce bu iş için verilen izne bak. İzin işi kapsıyorsa devam et. Silme ve geri alınamaz adım yine sorulur. | tekrar: 3 | denk: 17
 - [D-007] Yalnız isteneni yap; hedeften sapma, gereksiz dosya açma. Kontrol: değişenlere ve yeni dosyalara bak, istenmeyeni geri al. | tekrar: 2
 - [D-002] Görsel işte resme bakmadan "bitti" deme. Kontrol: Yakından ve uzaktan bak. Bağlı ve benzer parçaları kontrol et. Düğmeleri dar ekranda da dene. | tekrar: 1
 - [D-001] Denemeden "düzeldi" deme. Kontrol: denemediysen "test bekliyor" yaz.
@@ -27,7 +27,8 @@
 - İlk okumadan sonra yalnız plan gerekiyorsa `./mnemosyne --plan`, sıradaki iş ve dersleri için `./mnemosyne --kisa --olcum` kullan. Güncel not elindeyse tekrar çağırma. Değişmiş olabilir diye kontrol ederken aynı komuta `--surum KOD` ekle. Yeni ajan sürümsüz başlar.
 - [Takip ve devir ekranını](METRO.html) yenilemek için `./mnemosyne --modul gelistirme --guncelle` çalıştır. Son beş işin özeti paylaşılabilirse `--gunluk` ekle. İlk aksayan durağı düzelt. [Plandaki](URUN.md#mnemosyne-merkez) izinli adımları yeni komut beklemeden sürdür. Performansı ayrıca `./mnemosyne --modul performans --guncelle` ile ölç.
 - Yeni işte `--gorev "işi anlat"` ilgili dersleri önerir. İşe başlarken `--emek` ile son kodu al. Bitirirken `--birak KOD` ile Günlük’e bir kez yaz. [Örnek](README.md#ajanın-bir-işi-devralması-ve-bırakması).
-- Karar dayanağı değişirse H3’te ilgili kontrolü tekrarla. Son iş kodunu `./mnemosyne --emek` ile gör. Denemeyi gerçek devir, devam isteğini açık kabul sayma. Diğer ürün fikirleri beklemede.
+- Karar dayanağı değişirse H3’te ilgili kontrolü tekrarla. Denemeyi gerçek devir, devam isteğini açık kabul sayma. Diğer ürün fikirleri beklemede.
+- Teslim sonucunu `./mnemosyne --pano` ile açılan takip ekranından veya `--sonuc DOSYA` ile bir kez kaydet. Ajanın notu aldığını doğrulamadan “farklı” seçme. D-006’yı aynı sonuçta ölçtüysen `--kaydet` ile tekrarlama.
 - Tek yanıta özel sınır verildiyse D-006 için hem kontrolde hem kayıtta `--bu-kez` ile belirt.
 - D-006 için göndermeden önce taslağı `--yanit` ile kontrol et. Sonraki mesaj gelince yalnız gönderilmiş uygun yanıtı bir kez say. Sınır aşımı ve yeniden uyarı ayrı sayılır. Ayrıntı veya tam liste istendiyse ölçme.
 - Sayaçları güncelledikten sonra depo kökünde `./mnemosyne --hafiza` çalıştır. Fark varsa son olayı kontrol et.
@@ -67,3 +68,4 @@
 - 2026-12-26 | Codex | İş takibi, göreve göre ders seçimi ve devir notu eklendi. [D-006, D-003] | Bir sonraki işi başka bir ajana devret. Kullanıcının aynı şeyi yeniden anlatması gerekip gerekmediğini kaydet.
 - 2026-12-26 | Codex | v0.1.0 paketi GitHub’a gönderildi. Sürüm sayfasındaki ZIP bağlantısı ve indirilen dosya doğrulandı. [D-006, D-003] | Yeni ajan ilk kısa yanıtını verdiğinde satır sınırını aşıp aşmadığını ve kullanıcının yeniden uyarıp uyarmadığını ayrı kaydet.
 - 2026-12-26 | Codex | Ortamlar arası devir için güncel main bağlantısı ve yeni ajana kısa yönerge eklendi. [D-006, D-003] | GitHub’daki main ile yerel sürümü karşılaştır. X2’de farklı ajanın ilk kısa yanıtını ve ardından gelen geri bildirimi birlikte ölç.
+- 2026-12-26 | Codex | Teslim sonucu, yeniden açıklama sayısı ve kısa yanıt ölçümü aynı işe bağlandı. Sonuç dosyası panodan açılabiliyor. [D-006, D-003] | İlk gerçek devirde farklı ajanın notu aldığını doğrula. İlk kısa yanıtı ve sonraki kullanıcı mesajını görünce sonucu bir kez kaydet.

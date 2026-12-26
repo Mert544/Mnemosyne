@@ -21,7 +21,7 @@ ALANLAR = ("kural", "kontrol", "kapsam", "kaynak", "tekrar", "yakaladi", "denk",
 KARAR_ALANLARI = ("karar", "gerekce", "dayanak", "iz")
 DAYANAKLAR = {"METRO.html"} | {
     "hafiza_sistemi/" + ad for ad in (
-        "main.go", "defter.go", "devir.go", "olcum.go", "metro.go", "performans.go",
+        "main.go", "defter.go", "devir.go", "olcum.go", "metro.go", "pano.go", "performans.go",
         "kilit_unix.go", "kilit_windows.go", "denetle.py", "metro.py", "gelistirme.py", "performans.py"
     )
 }

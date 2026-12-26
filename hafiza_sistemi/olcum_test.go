@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -155,5 +157,110 @@ func TestOlcumEszamanli(t *testing.T) {
 	grup, err := olcumOku(m)
 	if err != nil || basari != 2 || grup["D-003"].Toplam != 1 || grup["D-004"].Toplam != 1 {
 		t.Fatalf("Her ders bir kez kaydolmalı • %d başarılı, %s, %v", basari, m, err)
+	}
+}
+
+func TestSonucTekIs(t *testing.T) {
+	geciciDefter(t)
+	const satir = "- 2026-01-01 | Ajan | Gizli D-006 | Devret."
+	kod := iz(satir)
+	if err := os.WriteFile(hafizaYolu, []byte("## Günlük\n"+satir), 0600); err != nil {
+		t.Fatal(err)
+	}
+	ilk := fmt.Sprintf("- [İş/%s] ilk kabul bilinmiyor, yeniden açıklama 0.", kod)
+	if err := os.WriteFile(olcumYolu, []byte(ilk), 0600); err != nil {
+		t.Fatal(err)
+	}
+	girdi := fmt.Sprintf(`{"is":"%s","kabul":"bilinmiyor","aciklama":0,"ajan":"farklı","satir":5,"sinir":4,"uyari":"yok"}`, kod)
+	if v, err := sonucKaydet(strings.NewReader(girdi)); err != nil || v["is"] != kod || v["kaydedildi"] != true {
+		t.Fatal(v, err)
+	}
+	if _, err := sonucKaydet(strings.NewReader(girdi)); err == nil {
+		t.Fatal("Aynı sonuç iki kez yazıldı.")
+	}
+	if _, err := sonucKaydet(strings.NewReader(fmt.Sprintf(`{"is":"%s","kabul":"hayır","aciklama":1,"ajan":"farklı"}`, kod))); err != nil {
+		t.Fatal(err)
+	}
+	m, err := oku(olcumYolu)
+	if err != nil || strings.Contains(m, "Gizli") || strings.Count(m, "[Sonuç/") != 1 {
+		t.Fatal(m, err)
+	}
+	if e, err := emekOku(m); err != nil || e != (emek{1, 0, 0, 1, 1}) {
+		t.Fatal(e, err)
+	}
+	if g, err := olcumOku(m); err != nil || g["D-006"].Farkli != (sayac{1, 1, 0}) {
+		t.Fatal(g, err)
+	}
+	if b, err := sonucBaglari(m); err != nil || b[kod]["satir"] != 5 || b[kod]["uyari"] != "yok" || b[kod]["sira"] != 1 {
+		t.Fatal(b, err)
+	}
+	if _, err := sonucBaglari(strings.Replace(m, "ajan farklı,", "ajan aynı,", 1)); err == nil {
+		t.Fatal("Yanlış ajanla bağlantı kuruldu.")
+	}
+}
+
+func TestSonucGirdi(t *testing.T) {
+	geciciDefter(t)
+	const satir = "- 2026-01-01 | Ajan | ÖD-006 | Son iş."
+	if err := os.WriteFile(hafizaYolu, []byte("## Günlük\n"+satir), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(olcumYolu, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	bas := fmt.Sprintf(`{"is":"%s","kabul":"evet","ajan":"aynı"`, iz(satir))
+	for _, son := range []string{`}`, `,"aciklama":null}`, `,"aciklama":0,"ajan":"farklı"}`, `,"aciklama":0,"metin":"Gizli"}`, `,"aciklama":0}{}`, `,"aciklama":0,"satir":1}`, `,"aciklama":0,"satir":1,"sinir":6,"uyari":"var"}`, strings.Repeat(" ", 4096) + `,"aciklama":0}`} {
+		if _, err := sonucKaydet(strings.NewReader(bas + son)); err == nil || strings.Contains(err.Error(), "Gizli") {
+			t.Fatalf("Hatalı giriş kabul edildi veya açıklandı • %v", err)
+		}
+	}
+	if m, err := oku(olcumYolu); err != nil || m != "" {
+		t.Fatal("Geçersiz kayıt defteri değiştirdi.")
+	}
+	if _, err := sonucKaydet(strings.NewReader(bas + `,"aciklama":0}`)); err != nil {
+		t.Fatal(err)
+	}
+	if m, err := oku(olcumYolu); err != nil || strings.Contains(m, "[D-006/") || !strings.Contains(m, "D-006/yok.") {
+		t.Fatal(m, err)
+	}
+}
+
+func TestPanoOnizleme(t *testing.T) {
+	geciciDefter(t)
+	const satir = "- 2026-01-01 | Ajan | Teslim | Devret."
+	if err := os.WriteFile(hafizaYolu, []byte("## Günlük\n"+satir), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(olcumYolu, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	const host, oturum = "127.0.0.1:43210", "oturum"
+	const adres = "http://" + host
+	pano := panoIsleyici(host, oturum, false)
+	veri := fmt.Sprintf(`{"is":"%s","kabul":"evet","ajan":"aynı","aciklama":0}`, iz(satir))
+	gonder := func(yol, kaynak, anahtar, govde string, beklenen int) {
+		t.Helper()
+		r := httptest.NewRequest(http.MethodPost, adres+yol, strings.NewReader(govde))
+		r.Header.Set("Origin", kaynak)
+		r.Header.Set("X-Mnemosyne", anahtar)
+		r.Header.Set("Content-Type", "application/json")
+		w := httptest.NewRecorder()
+		pano.ServeHTTP(w, r)
+		if w.Code != beklenen || strings.Contains(w.Body.String(), "gizli") {
+			t.Fatalf("%s için durum %d • %s", yol, w.Code, w.Body)
+		}
+	}
+	gonder("/sonuc", "http://example.org", oturum, veri, 403)
+	gonder("/sonuc", adres, "", veri, 403)
+	gonder("/onizle", adres, oturum, `{"metin":"gizli"}`, 400)
+	gonder("/sonuc", adres, oturum, strings.Repeat(" ", 4097), 413)
+	gonder("/onizle", adres, oturum, veri, 200)
+	if m, err := oku(olcumYolu); err != nil || m != "" {
+		t.Fatal("Kayıt onaylanmadan defter değişti.")
+	}
+	gonder("/sonuc", adres, oturum, veri, 200)
+	gonder("/sonuc", adres, oturum, veri, 400)
+	if m, err := oku(olcumYolu); err != nil || strings.Count(m, "[Sonuç/") != 1 {
+		t.Fatal("Sonuç bir kez kaydedilmeli.")
 	}
 }

@@ -25,7 +25,7 @@ kapsam: görsel çıktılı işler.
 karar: X1 ve X2’de simge ve yazının dokunma alanını birleştir.
 gerekce: Telefonda yazıya dokununca durak seçilemiyordu. Dört ekran boyutunda seçim geçti.
 dayanak: METRO.html
-iz: dc2fb1f0322c56c9
+iz: 934b2247278623e2
 kaynak: kullanıcı düzeltmesi, 2026-12-24; kullanıcı düzeltmesi, 2026-12-25.
 tekrar: 1
 yakaladi: 2
@@ -41,7 +41,7 @@ kapsam: silme ve geri alınamaz adım yine sorulur.
 kaynak: kullanıcı düzeltmesi, 2026-12-23; kullanıcı düzeltmesi, 2026-12-25; kullanıcı düzeltmesi, 2026-12-25; kullanıcı düzeltmesi, 2026-12-25.
 tekrar: 3
 yakaladi: 0
-denk: 16
+denk: 17
 son: 2026-12-26
 
 ## D-004 | aktif
@@ -74,7 +74,7 @@ kapsam: ayrıntı ya da tam liste istenirse sınır yok.
 kaynak: kullanıcı düzeltmesi, 2026-12-23.
 tekrar: 0
 yakaladi: 0
-denk: 9
+denk: 10
 son: 2026-12-26
 
 ## D-007 | aktif

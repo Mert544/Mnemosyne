@@ -195,6 +195,9 @@ func birak(onceki string, in io.Reader, makine bool) (string, error) {
 		if _, err := emekOku(olcum); err != nil {
 			return "", err
 		}
+		if _, err := sonucBaglari(olcum); err != nil {
+			return "", err
+		}
 		return iz(yeni), nil
 	})
 	if err != nil {

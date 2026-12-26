@@ -2,11 +2,15 @@ package main
 
 import (
 	"bufio"
+	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"math"
 	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -40,6 +44,8 @@ var (
 	gozlem           = regexp.MustCompile(`^- \[(D-[0-9]{3})/([1-9][0-9]*)\] (?:([1-9][0-9]*) dolu satır, sınır ([1-9][0-9]*)|ihlal (var|yok)), yeniden uyarı (var|yok)(?:, ajan (aynı|farklı|bilinmiyor))?\.$`)
 	teslimBaslangici = regexp.MustCompile(`^\s*-\s*\[İş/`)
 	teslimSatiri     = regexp.MustCompile(`^- \[İş/([0-9a-f]{16})\] ilk kabul (evet|hayır|bilinmiyor), yeniden açıklama (0|[1-9][0-9]*)\.$`)
+	bagBaslangici    = regexp.MustCompile(`^\s*-\s*\[Sonuç/`)
+	bagSatiri        = regexp.MustCompile(`^- \[Sonuç/([0-9a-f]{16})\] ajan (aynı|farklı|bilinmiyor), D-006/(yok|[1-9][0-9]*)\.$`)
 )
 
 // Önerilen kaydı eski satırlarla birlikte doğrula, dosyayı değiştirme.
@@ -188,6 +194,15 @@ func ekle[T any](yol, satir string, say func(string, string) (T, error)) (T, err
 	if satir == "" || strings.ContainsAny(satir, "\r\n") {
 		return bos, errors.New("Tek satır gerekli.")
 	}
+	return kilitliEkle(yol, func(m string) (string, T, error) {
+		sonuc, err := say(m, satir)
+		return satir, sonuc, err
+	})
+}
+
+// İlgili satırları aynı güncel defterden üretip tek yazmada ekle.
+func kilitliEkle[T any](yol string, hazirla func(string) (string, T, error)) (T, error) {
+	var bos T
 	f, err := kilitliAc(yol)
 	if err != nil {
 		return bos, err
@@ -201,7 +216,7 @@ func ekle[T any](yol, satir string, say func(string, string) (T, error)) (T, err
 	if err != nil {
 		return bos, err
 	}
-	sonuc, err := say(m, satir)
+	satir, sonuc, err := hazirla(m)
 	if err != nil {
 		return bos, err
 	}
@@ -343,4 +358,161 @@ func teslimRaporu(a ayar, m, yol string) (string, error) {
 		return jsonMetni(veri{"emek": e, "son_is": iz(son)})
 	}
 	return fmt.Sprintf("Son iş %s • %d iş, %d ilk kabul, %d belirsiz. %d işte %d yeniden açıklama.", iz(son), e.Toplam, e.Kabul, e.Belirsiz, e.Tekrar, e.Aciklama), nil
+}
+
+// Serbest metin, kimlik veya yanıt gövdesi kabul edilmez.
+type sonucGirdisi struct {
+	is, kabul, ajan, uyari string
+	aciklama, satir, sinir int
+}
+
+func sonucOku(in io.Reader) (sonucGirdisi, error) {
+	var s sonucGirdisi
+	const enCok = 4096
+	b, err := io.ReadAll(io.LimitReader(in, enCok+1))
+	if err != nil || len(b) > enCok || !utf8.Valid(b) {
+		return s, errors.New("Sonuç en çok 4096 baytlık UTF-8 metni olmalı.")
+	}
+	bozuk := errors.New("Tek JSON nesnesinde is, kabul, aciklama ve ajan gerekli. Ek veya yinelenen alan kullanma.")
+	d := json.NewDecoder(bytes.NewReader(b))
+	if t, err := d.Token(); err != nil || t != json.Delim('{') {
+		return s, bozuk
+	}
+	alan := map[string]any{
+		"is": &s.is, "kabul": &s.kabul, "aciklama": &s.aciklama, "ajan": &s.ajan,
+		"satir": &s.satir, "sinir": &s.sinir, "uyari": &s.uyari,
+	}
+	for d.More() {
+		k, err := d.Token()
+		ad, ok := k.(string)
+		var v json.RawMessage
+		if err != nil || !ok || alan[ad] == nil || d.Decode(&v) != nil || string(v) == "null" || json.Unmarshal(v, alan[ad]) != nil {
+			return s, bozuk
+		}
+		delete(alan, ad)
+	}
+	if t, err := d.Token(); err != nil || t != json.Delim('}') || d.Decode(new(any)) != io.EOF ||
+		alan["aciklama"] != nil || !surumKodu.MatchString(s.is) || s.aciklama < 0 ||
+		!slices.Contains([]string{"evet", "hayır", "bilinmiyor"}, s.kabul) ||
+		!slices.Contains([]string{"aynı", "farklı", "bilinmiyor"}, s.ajan) {
+		return s, bozuk
+	}
+	if len(alan) != 3 && (s.satir <= 0 || s.sinir <= 0 || s.uyari != "var" && s.uyari != "yok") {
+		return s, errors.New("D-006 için pozitif satir ve sinir sayılarıyla uyari (var veya yok) birlikte gerekli.")
+	}
+	return s, nil
+}
+
+// Her sonuç önceden yazılmış tek bir teslimi ve varsa hemen önündeki
+// D-006 gözlemini işaretler. Eski, bağsız kayıtlar olduğu gibi kalır.
+func sonucBaglari(m string) (map[string]veri, error) {
+	baglar := map[string]veri{}
+	teslimler := map[string]bool{}
+	satirlar := strings.Split(m, "\n")
+	for i, satir := range satirlar {
+		if a := teslimSatiri.FindStringSubmatch(satir); a != nil {
+			teslimler[a[1]] = true
+		}
+		if !bagBaslangici.MatchString(satir) {
+			continue
+		}
+		bag := bagSatiri.FindStringSubmatch(satir)
+		if bag == nil || !teslimler[bag[1]] || baglar[bag[1]] != nil {
+			return nil, fmt.Errorf("OLCUM.md satır %d için sonuç yinelenmiş veya teslimle eşleşmiyor.", i+1)
+		}
+		v := veri{"ajan": bag[2]}
+		if bag[3] != "yok" {
+			g := gozlem.FindStringSubmatch(satirlar[i-1])
+			if g == nil || g[1] != "D-006" || g[2] != bag[3] || g[7] != bag[2] || g[3] == "" {
+				return nil, fmt.Errorf("OLCUM.md satır %d ile D-006 gözlemi eşleşmiyor.", i+1)
+			}
+			for ad, sayi := range map[string]string{"sira": g[2], "satir": g[3], "sinir": g[4]} {
+				n, err := dogal(sayi)
+				if err != nil {
+					return nil, errors.New("D-006 gözlemindeki sayı geçersiz.")
+				}
+				v[ad] = n
+			}
+			v["uyari"] = g[6]
+		}
+		baglar[bag[1]] = v
+	}
+	return baglar, nil
+}
+
+func sonucKaydet(in io.Reader) (veri, error) {
+	s, err := sonucOku(in)
+	if err != nil {
+		return nil, err
+	}
+	return kilitliEkle(olcumYolu, s.hazirla)
+}
+
+func (s sonucGirdisi) hazirla(m string) (string, veri, error) {
+	h, err := oku(hafizaYolu)
+	if err != nil {
+		return "", nil, err
+	}
+	satirlar, err := gunluk(h)
+	if err != nil {
+		return "", nil, err
+	}
+	var isSatiri string
+	for _, satir := range satirlar {
+		if iz(satir) != s.is {
+			continue
+		}
+		if isSatiri != "" {
+			return "", nil, errors.New("Günlükte aynı iş iki kez yazılmış.")
+		}
+		isSatiri = satir
+	}
+	p, err := isiAyir(isSatiri)
+	if err != nil {
+		return "", nil, errors.New("İş kodu tam bir Günlük satırıyla eşleşmiyor.")
+	}
+	if s.satir > 0 {
+		metin := p.Yapilan + " " + p.Kalan
+		if !slices.ContainsFunc(tamEslesmeler(kod, metin), func(e []int) bool { return metin[e[0]:e[1]] == "D-006" }) {
+			return "", nil, errors.New("Bu işin notuyla D-006 devredilmemiş.")
+		}
+	}
+	baglar, err := sonucBaglari(m)
+	if err != nil {
+		return "", nil, err
+	}
+	grup, err := olcumOku(m)
+	if err != nil {
+		return "", nil, err
+	}
+	var eski string
+	for _, satir := range strings.Split(m, "\n") {
+		if a := teslimSatiri.FindStringSubmatch(satir); a != nil && a[1] == s.is {
+			eski = satir
+		}
+	}
+	teslim := fmt.Sprintf("- [İş/%s] ilk kabul %s, yeniden açıklama %d.", s.is, s.kabul, s.aciklama)
+	if teslim == eski {
+		teslim = ""
+	}
+	if _, err := teslimleriSay(m, teslim); err != nil {
+		return "", nil, err
+	}
+	var satir []string
+	if teslim != "" {
+		satir = append(satir, teslim)
+	}
+	if bag := baglar[s.is]; bag != nil {
+		if teslim == "" || bag["ajan"] != s.ajan || s.satir > 0 && (bag["satir"] != s.satir || bag["sinir"] != s.sinir || bag["uyari"] != s.uyari) {
+			return "", nil, errors.New("Bu işin sonucu zaten kayıtlı. Yalnız belirsiz kabul netleştirilebilir.")
+		}
+	} else {
+		sira := "yok"
+		if s.satir > 0 {
+			sira = strconv.Itoa(grup["D-006"].Toplam + 1)
+			satir = append(satir, fmt.Sprintf("- [D-006/%s] %d dolu satır, sınır %d, yeniden uyarı %s, ajan %s.", sira, s.satir, s.sinir, s.uyari, s.ajan))
+		}
+		satir = append(satir, fmt.Sprintf("- [Sonuç/%s] ajan %s, D-006/%s.", s.is, s.ajan, sira))
+	}
+	return strings.Join(satir, "\n"), veri{"is": s.is, "kaydedildi": true}, nil
 }

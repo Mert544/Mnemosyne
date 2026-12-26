@@ -14,11 +14,11 @@ Yeni ajana şu cümle yeterli.
 
 Mevcut kopyada önce `git status` ile yerel çalışmayı kontrol et. Temiz bir `main` dalında `git pull --ff-only origin main` ile güncelle. İki yerde ayrı değişiklikler varsa ikisini de koru. Bitirirken yapılan işi ve sıradaki adımı Günlük’e yaz. Kodla birlikte gönder ve GitHub’da son kaydı doğrula.
 
-## İş takibi ve devir · v0.1.0
+## İş takibi ve devir · v0.2.0
 
-[**Hazır paketi indir · Linux ve Windows x64**](https://raw.githubusercontent.com/Mert544/Mnemosyne/8b4b02224f35e029fff3545fa35c907feda7c6a0/Mnemosyne-v0.1.0.zip) · [Sürüm notları](https://github.com/Mert544/Mnemosyne/releases/tag/v0.1.0)
+[**Hazır paketi indir · Linux ve Windows x64**](https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-v0.2.0.zip) · [Sürüm notları](https://github.com/Mert544/Mnemosyne/releases/tag/v0.2.0)
 
-Paket, v0.1.0 yayımlandığı günün kayıtlarını içerir. En son işleri görmek için aşağıdaki güncel takip ekranını kullan.
+Paket, v0.2.0 yayımlandığı günün kayıtlarını içerir. En son işleri görmek için aşağıdaki güncel takip ekranını kullan.
 
 [**METRO.html dosyasını indir**](https://raw.githubusercontent.com/Mert544/Mnemosyne/main/METRO.html) ve tarayıcıda aç. Dosya tek başına, internetsiz çalışır. [Üç hattın planı](URUN.md#mnemosyne-merkez) aynı depoda.
 
@@ -28,12 +28,24 @@ Paket, v0.1.0 yayımlandığı günün kayıtlarını içerir. En son işleri g�
 
 Ekran her yenilendiğinde günlük metinleri varsayılan olarak gizlenir. Yalnız iş kodları, tarihler, teslim sonuçları ve paylaşılabilir ders bilgileri görünür. Son beş işin **yapılan** ve **kalan** alanlarını da paylaşmak için içeriklerini kontrol edip `./mnemosyne --modul gelistirme --guncelle --gunluk` çalıştır. Tekrar açtığında güncel verileri görürsün. Derslerin kaynak ve kanıt alanları ekrana aktarılmaz.
 
+### Teslim sonucunu panodan kaydet
+
+1. Paketi aç. Klasöründe `./mnemosyne --pano` çalıştır. Windows’ta `.\mnemosyne.exe --pano` yaz. Ekrana gelen adresi aynı bilgisayarda tarayıcıya yapıştır. İşlerin açıklamalarını da görmek için başlatırken `--gunluk` ekle.
+2. **Takip → Sonuç ekle** ile işi seç. İlk teslim kabul edildi mi, kaç kez tekrar anlattın, kim devam etti? Kabul belli değilse **Henüz belli değil** seç. **Farklı ajan** için devir notunun ona ulaştığını doğrula.
+3. İşte D-006 dersi varsa **İlk kısa yanıtı da ölç** seçeneğini kullanabilirsin. İlk uygun yanıtı ve sonraki kullanıcı mesajını görmüş olmalısın. Daha önce sayılan yanıtı tekrar ekleme.
+4. **Sonucu kaydet** seçilince sonuç `hafiza_sistemi/OLCUM.md` dosyasına yazılır. Pano aynı ajanın ve notu alan farklı ajanın işlerini ayrı gösterir. Ajanı bilinmeyen işler karşılaştırmaya girmez. Sonucu belirsiz bir teslimi sonra netleştirebilirsin.
+
+Pano yalnız bu bilgisayarda çalışır. Kapatmak için `Ctrl+C` kullan. Pano GitHub’a veri göndermez. Tek başına açılan HTML dosyasının sayılarını yenilemek için `./mnemosyne --modul gelistirme --guncelle` çalıştır.
+
+**İki ortam arasında taşıma** için tek başına açtığın `METRO.html` içinde **Sonuç dosyasını indir** seç. Diğer bilgisayardaki yerel panoda **Dosyadan aç** ile son beş işten birinin sonucunu kontrol et. Dosyayı açmak kaydı değiştirmez. Kaydetmeden kapatabilirsin.
+
 ## Mnemosyne’yi çalıştır
 
 **Go, Mnemosyne’nin programlama dilidir.** Hazır pakette programı ve yanındaki notları aynı klasörde tut. Programın çalışması için Go ya da Python kurmak gerekmez. Komutlar dosyaları yerelde okur. Haritayı görmek için `METRO.html` dosyasını açman yeterli.
 
 | İhtiyacın | Klasörde çalıştır |
 |---|---|
+| Sonuç kaydı için yerel pano | `./mnemosyne --pano` |
 | Neden Go seçtik, hangi dallarda çalışıyoruz? | `./mnemosyne --plan` |
 | Hangi işe devam edeceğiz? | `./mnemosyne --kisa --olcum` |
 | Defterle kısa hafıza uyuşuyor mu? | `./mnemosyne --hafiza` |
@@ -105,6 +117,16 @@ Bir örnek için `./mnemosyne --bul "dokunma"` çalıştır. Son günlük satır
 `DERSLER.md` içinde kararı olan derslerin dört ek alanı vardır. `karar` seçimi, `gerekce` nedenini, `dayanak` incelenen ürün dosyasını, `iz` dosyanın denenen sürümünü gösterir. İlk örnek METRO.html dosyasıdır. Sayaçların yenilenmesi izi değiştirmez. Dosyanın diğer kısımları değişirse veya dosyaya erişilemezse H3 yeniden inceleme ister. Eski karar uyarıyla aktarılır. İlgili kontrolü gerçekten yaptıktan sonra `--durum` ile görünen yeni izi derse yaz. İzinler bu işlemle genişlemez.
 
 ## Bir işte kullanıcı kaç kez yeniden anlattı?
+
+**Ajanın kullanacağı tek kayıt** için `./mnemosyne --sonuc DOSYA` çalıştır. Daha eski işler de kendi koduyla aktarılabilir. Doğrudan girdiden okumak için `./mnemosyne --sonuc - --json` kullan. Gerçek iş kodunu ve gözlenen değerleri yaz.
+
+```json
+{"is":"0123456789abcdef","kabul":"bilinmiyor","aciklama":0,"ajan":"farklı","satir":5,"sinir":6,"uyari":"yok"}
+```
+
+`ajan` için `aynı`, `farklı` veya `bilinmiyor` kullan. Kısa yanıtı ölçmeyeceksen `satir`, `sinir` ve `uyari` alanlarının üçünü birden çıkar. Önceden ayrı ölçülmüş yanıtlarda da bu üç alanı çıkar. Eski tekil ölçümlerin iş kodu yoktur. Aynı yanıtı `--kaydet` ile tekrar ekleme. Sonuç kaydı yanıt metni veya kişi adı içermez.
+
+**Yalnız teslimi kaydetmek için** aşağıdaki yolu kullanabilirsin.
 
 1. Teslimin Günlük satırını yazdıktan sonra `./mnemosyne --emek` ile son iş kodunu gör. Kod, satırın içeriğinden üretilir. Günlüğe yeni satır ekle, eski satırı değiştirme.
 2. Geri bildirim gelince aynı işin kodunu kullan. Örneğin `./mnemosyne --teslim KOD --ilk-kabul hayır --aciklama 2` bir işte iki yeniden açıklama kaydeder. İki ders aynı işe aitse iş yine bir kez sayılır.
