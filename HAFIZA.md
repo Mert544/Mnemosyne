@@ -11,7 +11,7 @@
 - [D-008] Silmeden önce sor. Kontrol: silinecekleri listele, onay cümlemi aynen alıntıla.
 - [D-009] Yazılım bilmiyorum; çocuğa anlatır gibi anlat. Kontrol: terim yerine günlük benzetme.
 - [D-010] Arızayı nedenini bulmadan kapatma. Kontrol: nedenini ya da ne denediğini yaz.
-- [D-011] Bana gereksiz taşıma işi verme, gereksiz yeni oturum açma. Kontrol: eldekiyle kendin yapabilir misin?
+- [D-011] Bana gereksiz taşıma işi verme, gereksiz yeni oturum açma, limit harcatma. Kontrol: oturum, ajan ya da sınav açmadan önce şart mı diye bak. | tekrar: 1
 - [D-012] Ajanlara SaaS araştırmasına süre koyma. “Bu araştırmayı bir metro ağı gibi düşün.” Kontrol: Her durakta soruyu, kanıtı ve bağlı durakları göster.
 - [D-013] Ar-Ge’de önce kayıtlı bulguya bak. “Tekrar tekrar aynı şeyleri yapmayalım.” Kontrol: Yeni kanıt yoksa aynı deneyi tekrarlama.
 
@@ -69,3 +69,4 @@
 - 2026-12-26 | Codex | v0.1.0 paketi GitHub’a gönderildi. Sürüm sayfasındaki ZIP bağlantısı ve indirilen dosya doğrulandı. [D-006, D-003] | Yeni ajan ilk kısa yanıtını verdiğinde satır sınırını aşıp aşmadığını ve kullanıcının yeniden uyarıp uyarmadığını ayrı kaydet.
 - 2026-12-26 | Codex | Ortamlar arası devir için güncel main bağlantısı ve yeni ajana kısa yönerge eklendi. [D-006, D-003] | GitHub’daki main ile yerel sürümü karşılaştır. X2’de farklı ajanın ilk kısa yanıtını ve ardından gelen geri bildirimi birlikte ölç.
 - 2026-12-26 | Codex | Teslim sonucu, yeniden açıklama sayısı ve kısa yanıt ölçümü aynı işe bağlandı. Sonuç dosyası panodan açılabiliyor. [D-006, D-003] | İlk gerçek devirde farklı ajanın notu aldığını doğrula. İlk kısa yanıtı ve sonraki kullanıcı mesajını görünce sonucu bir kez kaydet.
+- 2026-12-26 | Claude | Devri HAFIZA.md’den aldım. Testler geçti, sayaçlar eşleşti. D-011 güncellendi, çekirdek kısaldı. [D-006, D-003] | Sonraki kullanıcı mesajından sonra ilk kısa yanıtı farklı ajan olarak kaydet.

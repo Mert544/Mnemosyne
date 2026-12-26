@@ -10,7 +10,7 @@ Karar aktarılacaksa karar, gerekce, dayanak ve iz birlikte yazılır. Gerekçey
 etiket: test dene sına doğrula çalıştır
 kural: Denemeden "düzeldi" deme.
 kontrol: Koşmadıysan "değiştirdim, test bekliyor" yaz.
-kapsam: koşup geçtiğini gördüysen açıkça "çalışıyor" de.
+kapsam: koşup geçtiyse "çalışıyor" de.
 kaynak: 2026-12-23 ekip dersi: "düzeldi" denen iş testte düzelmemiş çıktı.
 tekrar: 0
 yakaladi: 0
@@ -47,8 +47,8 @@ son: 2026-12-26
 ## D-004 | aktif
 etiket: kopya sürüm test
 kural: Test ettiğin kopya, değişen kopya olsun.
-kontrol: Testin hangi dosyayı yüklediğine bak; sonuca o yolu yaz.
-kapsam: dosyanın birden çok kopyası olabilen testler.
+kontrol: Testin yüklediği dosyanın yolunu yaz.
+kapsam: kopyalı dosya testleri.
 kaynak: 2026-12-23 ekip dersi: test edilen kopya ile eldeki dosya farklıydı.
 tekrar: 0
 yakaladi: 0
@@ -91,8 +91,8 @@ son: 2026-12-25
 ## D-008 | aktif
 etiket: sil kaldır temizle sıfırla
 kural: Silmeden önce sor.
-kontrol: Silinecekleri listele, onay cümlesini aynen alıntıla; hedef onun dışındaysa sor.
-kapsam: neyin silineceğini söyleyip onayladıysa yeniden sorma.
+kontrol: Listele, onay cümlesini alıntıla; dışındaysa sor.
+kapsam: açıkça onaylananı yeniden sorma.
 kaynak: kullanıcı düzeltmesi, 2026-12-23.
 tekrar: 0
 yakaladi: 0
@@ -124,18 +124,18 @@ son: 2026-12-24
 ## D-011 | aktif
 etiket: oturum taşı yapıştır
 kural: İşi tek yerden yürüt; kullanıcıya taşıma işi verme, gereksiz yeni oturum açıp limit harcatma.
-kontrol: Kopyala-yapıştır istiyor ya da yeni oturum açıyorsan dur: var olanla kendin yapabilir misin?
+kontrol: Kopyalatıyor ya da oturum/ajan/sınav açıyorsan: şart mı?
 kapsam: oturum ve projeler arası işler.
-kaynak: kullanıcı düzeltmesi, 2026-12-25.
-tekrar: 0
+kaynak: kullanıcı düzeltmesi, 2026-12-25; kullanıcı düzeltmesi, 2026-12-25 (çok token tüketimi).
+tekrar: 1
 yakaladi: 0
 denk: 0
 son: 2026-12-25
 
 ## D-012 | aktif
 etiket: saas metro durak
-kural: Ajanlara SaaS araştırmasına süre koyma. Durakları bulgularla bağla.
-kontrol: Her durakta soruyu, kanıtı ve bağlı durakları göster.
+kural: SaaS araştırmasına süre koyma; durakları bulguyla bağla.
+kontrol: Her durakta soru, kanıt, bağlantı.
 kapsam: Ajanlara SaaS araştırması.
 kaynak: kullanıcı düzeltmesi, 2026-12-25, "bu araştırmayı bir metro ağı gibi düşün".
 tekrar: 0
