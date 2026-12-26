@@ -4,7 +4,7 @@ Alanlar: kural, kontrol, kapsam (ne zaman geçerli; her yerde geçerliyse "her z
 yakaladi 0'dan büyükse bir de kanit satırı ister: neyle görüldü (diff, ekran görüntüsü, test çıktısı).
 Durum: aktif | emekli.
 Kapsam dar başlar: söz hangi iş, ekran ya da parça için söylendiyse o. Kuralı kapsamı dışında uygulamak da hatadır ve unutmaktan ayrı sayılır: turler alanına "ad=sayı" yazılır, denk 0 olur.
-Hata türleri (turler): yaydi (fazla yaydı), daraltti (fazla daralttı), gecici (geçici sözü kalıcı sandı), eski (yeni söz varken eskide kaldı), emir (fikri emir sandı), amac (kelimeye takılıp amacı kaçırdı), uydurdu (söylenmeyeni kural yaptı), cakisti (iki sözden birini sormadan seçti). Unutmak ayrı yazılmaz, tekrar sayacıdır. Yeni tür için bu satıra adını eklemek yeter.
+Hata türleri (turler): yaydi (fazla yaydı), daraltti (fazla daralttı), gecici (geçici sözü kalıcı sandı), eski (yeni söz varken eskide kaldı), emir (fikri emir sandı), amac (kelimeye takılıp amacı kaçırdı), uydurdu (söylenmeyeni kural yaptı), cakisti (iki sözden birini sormadan seçti), tasidi (bir işe verilen izni başka işe taşıdı), sustu (susmayı onay saydı). Unutmak ayrı yazılmaz, tekrar sayacıdır. Yeni tür için bu satıra adını eklemek yeter.
 İki söz çakışırsa yenisi geçer; yalnız gerçekten bağdaşmıyorlarsa sor. yalniz (isteğe bağlı kökler) doluysa ders yalnız o kök geçen göreve önerilir.
 İsteğe bağlı etiket satırına görevi anlatan sözcük köklerini boşlukla ayırarak yaz. Her kök bir kez sayılır.
 Karar aktarılacaksa karar, gerekce, dayanak ve iz birlikte yazılır. Gerekçeye yalnızca paylaşılabilir kısa bulguyu yaz. Dosyanın güncel izini ancak kontrolü gerçekten yaptıktan sonra kaydet.
