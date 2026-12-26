@@ -84,3 +84,4 @@ Kısa devir geçmiş işin ayrıntılarını atlar. Yeni ajan sürüm kodu kulla
 - [Sonuç/5cd687e27da5787b] ajan farklı, D-006/12.
 - [D-003/9] ihlal yok, yeniden uyarı yok, ajan farklı.
 - 2026-12-26 | Claude | Kapsam denemesi (Haiku, 1 kurallı + 1 kuralsız koşu). İkisi de menüde maviden kaçındı, nehirde serbest bıraktı. Fark görülmedi; kuralsız koşu da kullanıcının hata tanımını görmüş olabilir.
+- 2026-12-26 | Saha gözlemi (başka bir ajanın kendi beyanı, doğrulanmadı): ilk seferde kabul edilmeyen işlerde sık nedenler, hiçbir şey denemeyen test ve yandaki işi bozan düzeltme. Sayaçlara katılmadı.

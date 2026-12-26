@@ -4,7 +4,7 @@
 - [D-003] Karara bağlanan ve izin verdiğim işi yeniden sorma. Kontrol: Önce bu iş için verilen izne bak. İzin işi kapsıyorsa devam et. Silme ve geri alınamaz adım yine sorulur. | tekrar: 3 | denk: 18
 - [D-007] Yalnız isteneni yap; hedeften sapma, gereksiz dosya açma. Kontrol: değişenlere ve yeni dosyalara bak, istenmeyeni geri al. | tekrar: 2
 - [D-002] Görsel işte resme bakmadan "bitti" deme. Kontrol: Yakından ve uzaktan bak. Bağlı ve benzer parçaları kontrol et. Düğmeleri dar ekranda da dene. | tekrar: 1
-- [D-001] Denemeden "düzeldi" deme. Kontrol: denemediysen "test bekliyor" yaz.
+- [D-001] Denemeden "düzeldi" deme. Kontrol: denemediysen "test bekliyor" yaz. Testin hata varken kaldığını da gör.
 - [D-004] Test ettiğin dosya, değiştirdiğin dosya olsun. Kontrol: testin hangi dosyayı yüklediğini yaz.
 - [D-005] Sahnedeki nesneler birbirine ve yere gerçekten otursun. Kontrol: yükseklikleri sayıyla karşılaştır.
 - [D-006] Türkçe, kısa yaz; sonuç ilk satırda. Kontrol: en çok 6 satır. Ayrıntı istersem sınır yok.

@@ -12,7 +12,7 @@ Karar aktarılacaksa karar, gerekce, dayanak ve iz birlikte yazılır. Gerekçey
 ## D-001 | aktif
 etiket: test dene sına doğrula çalıştır
 kural: Denemeden "düzeldi" deme.
-kontrol: Koşmadıysan "değiştirdim, test bekliyor" yaz.
+kontrol: Koşmadıysan "değiştirdim, test bekliyor" yaz. Test, hata varken kalıyor mu?
 kapsam: koşup geçtiyse "çalışıyor" de.
 kaynak: 2026-12-23 ekip dersi: "düzeldi" denen iş testte düzelmemiş çıktı.
 tekrar: 0

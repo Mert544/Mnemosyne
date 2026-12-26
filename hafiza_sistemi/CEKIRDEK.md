@@ -5,7 +5,7 @@ Teslimden önce her maddeyi uygula. Kullanıcı bir şeyi düzeltirse DERSLER.md
 - [D-007] Yalnız isteneni yap; ana hedeften sapma, gereksiz dosya ya da klasör açma. Kontrol: Diff'e ve yeni dosyalara bak; istenmeyeni geri al. Kapsam: istek "hepsini" diyorsa hepsini yap.
 - [D-002] Görsel işte resme bakmadan "bitti" deme; düzeltmenin çevresine ve benzerlerine de bak. Kontrol: Yakından ve uzaktan bak; bağlı ve benzer parçalar, dar ekranda düğmeler. Kapsam: görsel çıktılı işler.
 - [D-011] İşi tek yerden yürüt; kullanıcıya taşıma işi verme, gereksiz yeni oturum açıp limit harcatma. Kontrol: Kopyalatıyor ya da oturum/ajan/sınav açıyorsan: şart mı? Kapsam: oturum ve projeler arası işler.
-- [D-001] Denemeden "düzeldi" deme. Kontrol: Koşmadıysan "değiştirdim, test bekliyor" yaz. Kapsam: koşup geçtiyse "çalışıyor" de.
+- [D-001] Denemeden "düzeldi" deme. Kontrol: Koşmadıysan "değiştirdim, test bekliyor" yaz. Test, hata varken kalıyor mu? Kapsam: koşup geçtiyse "çalışıyor" de.
 - [D-004] Test ettiğin kopya, değişen kopya olsun. Kontrol: Testin yüklediği dosyanın yolunu yaz. Kapsam: kopyalı dosya testleri.
 - [D-005] Nesneler birbirine ve yere gerçekten otursun. Kontrol: Alt yüzey ile zemin yüksekliğini sayıyla karşılaştır. Kapsam: oyun sahnesinde oturması gereken nesneler.
 - [D-006] Türkçe, kısa yaz; sonuç ilk satırda. Kontrol: Telefonda kaydırmadan okunuyor mu (en çok 6 satır)? Kapsam: sohbet yanıtı; ayrıntı, liste ya da dosya istenirse sınır yok.
