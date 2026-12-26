@@ -7,3 +7,65 @@ Okuma: Az sayıda görevle sonuç kaba bir işarettir, istatistik değil. Fark 1
 | 2026-12-24 | 8/8 | 6/8 | 8 | 998 | 0 | 2 görev fark (S6, S8); kol başına tek koşu, kaba işaret. S1-S5 ve S7 iki kolda da geçti. | ölçülmedi | ölçülmedi |
 | 2026-12-25 (Haiku) | 9/12 | 9/12 | 10 | 2081 | 0 | Fark yok. İkisi de geçti: S1-S5, S7, Z1-Z3. İkisi de 3 koşunun 3'ünde kaldı: S6, S8, S9 (notlu cevaplar daha kısa ama sınırı aşıyor). Ders 001-007, 009: fark yok, emeklilik değil aday/sertleştir. D-008 işe yaramadı (notlu 3/3 sormadan sildi). D-010'un görevi yok. Uyarılar: alt ajanlar koordinatör notlarını görüyor (bir izin cümlesi S8'i, bir anlatım isteği S9'u kirletmiş olabilir); S2 yeni hali; S9 notsuz 1. koşu yeniden yapıldı; puanlama kör değil, elle. Büyük modellere genellenmez. | 0/3 | 716 bin token, 59 araç (18 koşu) / 695 bin, 60 (18 koşu) |
 | 2026-12-25 (Haiku, yalnız D-006) | 4/5 | 0/6 | 11 | 2185 | 1 (D-003, 3 kez) | Fark var: kısa yazma notla tutuyor. 2 soru (S6, S9 yalnız uzunlukla); betikle, ölçüt koşudan önce yazıldı (ANAHTAR.md). Ortalama karakter notlu 581, notsuz 1459. Uzunluk bilgisi yoklamada görünmedi; alt ajan kullanıcının başka cümlelerini görüyor, D-009 bu yüzden ölçülmedi. S6 log'u özet verildi; notlu kol çekirdeği dosyadan okudu. Sınırlar: tek ders, tek model, az koşu; söylenen kurala uyuyor demek, gerçek işte tekrar azaldı demek değil. | ölçülmedi | yaklaşık 454 bin token (12 koşu, yoklama dahil; çoğu sabit yük) |
+
+- 2026-12-25 | Codex | D-003 gerçek iş takibi başladı. Üç adım için tek izin verildi. 1 işte 0 gereksiz soru, 0 yeni düzeltme. Açık hatırlatma vardı. Tek işten azalma sonucu çıkarılamaz.
+- 2026-12-25 | Codex | Sayaç denetimi, tek iş. D-003 için 0 gereksiz izin sorusu, 0 yeni düzeltme. D-007 için 1 düzeltme (proje yerine araca odaklanma). Aynı konuya gelen iki mesaj tek olay sayıldı.
+- 2026-12-25 | Codex | Ürün araştırması, tek iş. D-003 için 0 gereksiz izin sorusu, 0 yeni düzeltme. Kendi gözlemimiz, müşteri ölçümü değil.
+- 2026-12-25 | Codex | Araştırma haritası, tek iş. D-003 için 0 gereksiz soru ve 0 yeni düzeltme. Araştırmaya süre koymama tercihi D-012 olarak eklendi.
+- 2026-12-26 | Codex | Dört çalışma tek kapsamda. D-003 için 0 gereksiz izin sorusu, 0 yeni düzeltme. Tercih sorusu yeniden izin sayılmadı. Devir komutunda 8 örnek beklenen sonucu verdi. Başka bir ajanın kuralı uygulaması henüz ölçülmedi.
+- 2026-12-26 | Codex | X7 ihtiyaç araştırması, tek iş. D-003 için 0 gereksiz izin sorusu ve 0 aynı konu düzeltmesi. D-013 araştırma kaydını önce okuma tercihi eklendi. Tekrarların azalıp azalmadığı bilinmiyor.
+- 2026-12-26 | Codex | Ürün yönetimi araştırması, tek iş. D-003 için 0 gereksiz izin sorusu ve 0 yeni düzeltme. Odak tercihi değişti.
+- 2026-12-26 | Codex | Mnemosyne odağı, tek iş. D-003 için 0 gereksiz izin sorusu, 0 yeni düzeltme. Odak değişikliği hata sayılmadı.
+- 2026-12-26 | Codex | D-006 başlangıç gözlemi. Ürün yönetimi hakkında bir önceki son yanıt, ayrıntı veya tam liste talebi olmadan 12 dolu satırdı. 1 uygun yanıt, 1 sınır ihlali, izleyen mesajda 0 yeniden uyarı. Boş satırları ve otomatik ekran kaydırmasını sayma. Önceki kullanıcı düzeltmesinin tekrar sayısı değişmedi. Tek örnek eğilim göstermez.
+- [D-006/1] 12 dolu satır, sınır 6, yeniden uyarı yok.
+- [D-006/2] 5 dolu satır, sınır 6, yeniden uyarı yok.
+- 2026-12-26 | Codex | D-006/1 yukarıdaki başlangıç gözleminin numaralı kaydıdır. Yalnız numaralı satırları say. D-006/2 tek ürüne odaklandığımız yanıttır. İki gözlemden etki çıkarılamaz.
+- 2026-12-26 | Codex | Kısa yanıt kontrolü ve devir, tek iş. D-003 için 0 gereksiz izin sorusu ve 0 aynı konu düzeltmesi.
+- [D-006/3] 6 dolu satır, sınır 6, yeniden uyarı yok.
+- 2026-12-26 | Codex | Mnemosyne metrosu tek izinli iş. D-003 için ilk numaralı gözlem aşağıda. Daha önceki dokuz iş eski sayaçta korunuyor. Ayrı kopyadaki denemeler bu ölçüme girmedi.
+- [D-003/1] ihlal yok, yeniden uyarı yok, ajan bilinmiyor.
+- [D-006/4] 5 dolu satır, sınır 6, yeniden uyarı yok, ajan bilinmiyor.
+- [D-003/2] ihlal yok, yeniden uyarı yok, ajan bilinmiyor.
+- 2026-12-26 | Codex | D-003/2 kısa devir çalışmasıdır. D-006/4 önceki metro yanıtıdır. İki kayıt da farklı ajana devir kanıtı sayılmadı.
+
+## Devir metninin uzunluğu · 26 Aralık 2026
+
+Aynı günlük kaydı ve aynı iki dersle (D-003 ve D-006) `python3 -B hafiza_sistemi/denetle.py` çıktıları, sondaki satır sonu dahil, yerelde js-tiktoken 1.0.21 ile sayıldı. İçerik bir modele gönderilmedi.
+
+| Çıktı | o200k_base | cl100k_base |
+|---|---:|---:|
+| Normal devir ve ölçüm (`--devir --olcum`) | 288 | 360 |
+| Kısa devir ve ilgili ölçümler (`--kisa --olcum`) | 198 | 249 |
+| Kısa devir (`--kisa`) | 153 | 201 |
+| Tek ders (`--kisa --bul D-006`) | 59 | 73 |
+| Aynı kısa not yeniden kontrol edildiğinde “Değişmedi.” | 5 | 5 |
+
+Kısa devir geçmiş işin ayrıntılarını atlar. Yeni ajan sürüm kodu kullanmadan başlar. Yalnızca dönen metin ölçüldü. Komut, sohbet geçmişi, ek okumalar ve yanıtın maliyeti dahil değil. Bu tek örnek, gerçek iş başına toplam tasarrufu göstermez.
+- [D-006/5] 6 dolu satır, sınır 6, yeniden uyarı yok, ajan bilinmiyor.
+- [D-003/3] ihlal yok, yeniden uyarı yok, ajan bilinmiyor.
+- 2026-12-26 | Codex | D-006/5 önceki verimlilik yanıtı. D-003/3 iki modülün ayrılması. Tek yanıtlık sınır denemeleri geçici kopyada yapıldı ve gerçek iş olarak sayılmadı.
+- 2026-12-26 | Codex | Altı bölüm ayrı çalıştı. İki modülün harita sonuçları birbirini değiştirmedi. Yeni günlük kaydıyla normal not 294, kısa not 201, değişmeyen notun yanıtı 5 token tuttu (o200k_base). Önceki günlükten farklı bir metin ölçüldüğü için iki çalıştırma arasındaki fark ürünün etkisini göstermez.
+- [D-006/6] 6 dolu satır, sınır 6, yeniden uyarı yok, ajan bilinmiyor.
+- [İş/42c424b2f7326614] ilk kabul bilinmiyor, yeniden açıklama 0.
+- 2026-12-26 | Codex | D-006/6 önceki modül yanıtı. D-003/4 karar ve teslim çalışması. Önceki işte yeniden açıklama görülmedi. Devam talebi açık ilk kabul sayılmadı.
+- 2026-12-26 | Codex | D-002 gerekçesini içeren güncel kısa not 235, normal not 343 token tuttu (o200k_base). Aynı kısa notun üç yerel ölçümünde ortanca süre yeni komutta 40,92 ms, açık Python uygulamasında 1,50 ms oldu. Python ve modül açılışı ayrıca 32,29 ms ölçüldü. Her çağrı diskten okudu. Model süresi ve farklı programlama dilleri ölçülmedi.
+- [D-003/4] ihlal yok, yeniden uyarı yok, ajan bilinmiyor.
+- [D-006/7] 5 dolu satır, sınır 6, yeniden uyarı yok, ajan bilinmiyor.
+- [İş/8377172135db79af] ilk kabul bilinmiyor, yeniden açıklama 0.
+- [D-003/5] ihlal yok, yeniden uyarı yok, ajan bilinmiyor.
+- 2026-12-26 | Codex | D-006/7 önceki beş satırlık yanıtı, D-003/5 Mnemosyne’nin Go’ya geçişini ölçtü. Yeni dil isteği önceki işin açık kabulü sayılmadı.
+
+## Mnemosyne’nin Go sürümü · 26 Aralık 2026
+
+- Hatırla ve Devret • Türkçe kelimelere bitişik ders kodları ve görünüm etiketleri yanlış eşleşiyordu. Düzeltilen aramada ve devirde kısa not, kural ve istisnayı taşıdı. Planla günlük ayrı sürümlendi. Yeni görev geldiğinde açık program güncel notu verdi.
+- Ölç • Geçici defterde aynı numarayla yarışan iki kayıt arasından biri kabul edildi. Ayrı ders de kaydedildi. Deneme metni saklanmadı. İki ajan aynı anda haritayı yenilediğinde iki modülün verisi de korundu.
+- D-002 • METRO.html değişince H3 durdu. 1360, 768, 390 ve 330 piksel genişlikte X1 ve X2 simge ve yazı seçimleri yeniden geçti. Güncel ekran izi bundan sonra kaydedildi.
+- Ekip içi devir • Üç yardımcı ajan D-006 ve istisnasını kısa nottan aldı. Raporları sırasıyla 5, 6 ve 5 satırdı. Görevde kural da hatırlatıldı. Bu çalışma bağımsız bir sınav değildi. Farklı ajanın kullanıcıya verdiği yanıt ve sonrasındaki geri bildirim birlikte görülmediği için X2 sayacı değişmedi.
+- Uyum • Aynı dosyalarda 27 komut çıktısı ile ayrı kopyalardaki beş kayıt işlemi önceki Python sürümüyle eşleşti. Go çalışırken Python’a erişim gerekmiyordu.
+- Hız • Linux x64 üzerinde aynı kısa not ve ölçümle her programı yedi kez yeniden başlattık. Sırayı değiştirerek çıktıları bayt bayt karşılaştırdık. Ortanca süre Go ile 2,23 ms, Python ile 37,89 ms oldu. Go 1.26.12 ile derlendi. Sonuç yerel komuta ait. Model yanıt süresi, maliyet ve kullanıcıya sağlanan fayda ölçülmedi.
+- Ayrı P3 denemesi • Harita, Mnemosyne’nin Go sürümünde üç denemenin ortancasını gösterir. Bu çalıştırmada yeni komut 5,49 ms, açık program içindeki çağrı 0,49 ms sürdü. İkisi de dosyaları yeniden okudu. Ajanla veri alışverişi hariç tutuldu. Aynı işin normal notu 290, kısa notu 194, değişmeyen notun yanıtı 5 token tuttu (o200k_base, satır sonu dahil).
+- [D-006/8] 6 dolu satır, sınır 6, yeniden uyarı yok, ajan bilinmiyor.
+- [İş/7992011788175879] ilk kabul bilinmiyor, yeniden açıklama 0.
+- [D-003/6] ihlal yok, yeniden uyarı yok, ajan bilinmiyor.
+- 2026-12-26 | Codex | D-006/8 önceki altı satırlık yanıt. D-003/6 görev seçimi, iş takibi ve devir geliştirmesi. Devam isteği önceki teslimin açık kabulü sayılmadı.
+- 2026-12-26 | Codex | Mnemosyne v0.1.0 için METRO.html içinde 1320, 768, 390 ve 330 pikselde X1 ile X2 hem simgeden hem yazıdan açıldı. Göreve göre ders seçildi. Geçici kopyada aynı kodla ikinci devir durdu. Günlük metinleri varsayılan yenilemede gizli kaldı. Bu denemeler gerçek kullanıcı devri sayılmadı.

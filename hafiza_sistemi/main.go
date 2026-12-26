@@ -1,0 +1,327 @@
+// Mnemosyne komutları depo kökünde, ağ ve model çağrısı olmadan çalışır.
+package main
+
+import (
+	"bufio"
+	"bytes"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"unicode/utf8"
+)
+
+type veri map[string]any
+
+func jsonMetni(v any) (string, error) { b, e := json.Marshal(v); return string(b), e }
+
+const programSurumu = "v0.1.0"
+
+type ayar struct {
+	gorev, birak                                                                  string
+	gunluk, versiyon                                                              bool
+	plan, akis                                                                    bool
+	hafiza, uret, devir, durum, olcum, emek, kisa, json, yanit, ayrinti, guncelle bool
+	teslim, kabul, bul, surum, ders, ihlal, ajan, uyari, modul, alt, kok          string
+	kaydet, buKez, aciklama                                                       int
+}
+
+func secenekler(args []string, cikti io.Writer) (ayar, error) {
+	var a ayar
+	f := flag.NewFlagSet("mnemosyne", flag.ContinueOnError)
+	f.SetOutput(cikti)
+	// Sıra numarası 010 yazılsa bile onluk tabanda 10'dur.
+	tamSayi := func(hedef *int, ad, bilgi string) {
+		f.Func(ad, bilgi, func(s string) error {
+			n, err := strconv.Atoi(s)
+			if err != nil {
+				return errors.New("ondalık tam sayı gerekli")
+			}
+			*hedef = n
+			return nil
+		})
+	}
+	f.StringVar(&a.gorev, "gorev", "", "Göreve uygun kısa devir notu hazırla (- ile girdiden oku)")
+	f.StringVar(&a.birak, "birak", "", "Son iş kodunu doğrula ve girdideki paylaşılabilir JSON kaydını Günlük'e ekle")
+	f.BoolVar(&a.gunluk, "gunluk", false, "Haritayı yenilerken son beş işin metnini de paylaş")
+	f.BoolVar(&a.versiyon, "versiyon", false, "Mnemosyne sürümünü göster")
+	f.BoolVar(&a.plan, "plan", false, "Dil kararı ve çalışma dalları")
+	f.BoolVar(&a.akis, "akis", false, "Satır başına bir JSON isteğiyle kısa not veya plan oku")
+	f.BoolVar(&a.hafiza, "hafiza", false, "Dersler ile kısa notu karşılaştır")
+	f.BoolVar(&a.uret, "uret", false, "Denetlenmiş çekirdeği yenile")
+	f.BoolVar(&a.devir, "devir", false, "Son iş ve ilgili dersler")
+	f.BoolVar(&a.durum, "durum", false, "Ders bakımı ve karar izleri")
+	f.BoolVar(&a.olcum, "olcum", false, "Ders ölçümleri")
+	f.BoolVar(&a.emek, "emek", false, "Kullanıcı emeği ve son iş kodu")
+	f.StringVar(&a.teslim, "teslim", "", "Günlükteki işin kodu")
+	f.StringVar(&a.kabul, "ilk-kabul", "", "evet, hayır veya bilinmiyor")
+	tamSayi(&a.aciklama, "aciklama", "Yeniden açıklama sayısı")
+	f.StringVar(&a.bul, "bul", "", "Ders kodu veya kelimeler")
+	f.BoolVar(&a.kisa, "kisa", false, "Kısa devir veya arama notu")
+	f.StringVar(&a.surum, "surum", "", "Eldeki kısa notun sürümü")
+	f.BoolVar(&a.json, "json", false, "Makineye okunabilir sonuç")
+	f.BoolVar(&a.yanit, "yanit", false, "Standart girdideki taslağı kontrol et")
+	f.BoolVar(&a.ayrinti, "ayrinti", false, "Ayrıntı istendi, ölçme")
+	tamSayi(&a.buKez, "bu-kez", "Sadece bu yanıta özel satır sınırı")
+	tamSayi(&a.kaydet, "kaydet", "Gözlemin sıra numarası")
+	f.StringVar(&a.ders, "ders", "D-006", "Ölçülen ders")
+	f.StringVar(&a.ihlal, "ihlal", "", "D-006 dışındaki derslerde var veya yok")
+	f.StringVar(&a.uyari, "uyari", "", "Yeniden uyarı var veya yok")
+	f.StringVar(&a.ajan, "ajan", "bilinmiyor", "aynı, farklı veya bilinmiyor")
+	f.StringVar(&a.modul, "modul", "", "gelistirme veya performans")
+	f.StringVar(&a.alt, "alt", "", "hatirla, devret, olc veya boyut, tekrar, hiz")
+	f.BoolVar(&a.guncelle, "guncelle", false, "Seçilen modülün haritasını yenile")
+	f.StringVar(&a.kok, "kok", "", "Mnemosyne deposunun yolu")
+	if err := f.Parse(args); err != nil {
+		return a, err
+	}
+	if f.NArg() != 0 {
+		return a, errors.New("Tanımsız seçenek. --help kullan.")
+	}
+	varlar := map[string]bool{}
+	f.Visit(func(p *flag.Flag) { varlar[p.Name] = true })
+	izin := func(adlar ...string) error {
+		for k := range varlar {
+			if k != "kok" && !slices.Contains(adlar, k) {
+				return fmt.Errorf("--%s bu işlemle kullanılamaz", k)
+			}
+		}
+		return nil
+	}
+	varYok := func(s string) bool { return s == "var" || s == "yok" }
+	switch {
+	case a.versiyon:
+		return a, izin("versiyon")
+	case varlar["birak"]:
+		if !surumKodu.MatchString(a.birak) {
+			return a, errors.New("--birak için --emek ile alınan son iş kodu gerekli.")
+		}
+		return a, izin("birak", "json")
+	case varlar["gorev"]:
+		if a.gorev == "" {
+			return a, errors.New("Bir görev yaz.")
+		}
+		if varlar["surum"] && !surumKodu.MatchString(a.surum) {
+			return a, errors.New("Görev sürüm kodu hatalı.")
+		}
+		return a, izin("gorev", "olcum", "surum", "json")
+	case a.akis:
+		return a, izin("akis")
+	case a.plan:
+		if varlar["surum"] && !surumKodu.MatchString(a.surum) {
+			return a, errors.New("Plan için geçerli bir sürüm kodu gerekli.")
+		}
+		return a, izin("plan", "surum", "json")
+	case a.guncelle || varlar["modul"] || varlar["alt"]:
+		if !varlar["modul"] {
+			a.modul = "gelistirme"
+		}
+		if a.modul != "gelistirme" && a.modul != "performans" {
+			return a, errors.New("Modül hatalı.")
+		}
+		if a.guncelle && a.alt != "" {
+			return a, errors.New("Haritayı yenilemek için tüm modülü çalıştır.")
+		}
+		if a.gunluk && (!a.guncelle || a.modul != "gelistirme") {
+			return a, errors.New("--gunluk yalnız geliştirme haritasını yenilerken kullanılabilir.")
+		}
+		return a, izin("modul", "guncelle", "alt", "json", "gunluk")
+	case a.emek:
+		return a, izin("emek", "json")
+	case varlar["teslim"] || varlar["ilk-kabul"] || varlar["aciklama"]:
+		if !surumKodu.MatchString(a.teslim) || !varlar["aciklama"] || a.aciklama < 0 || !slices.Contains([]string{"evet", "hayır", "bilinmiyor"}, a.kabul) {
+			return a, errors.New("--teslim KOD --ilk-kabul evet/hayır/bilinmiyor --aciklama ADET kullan.")
+		}
+		return a, izin("teslim", "ilk-kabul", "aciklama", "json")
+	case a.yanit || varlar["kaydet"]:
+		if varlar["bu-kez"] && (a.buKez <= 0 || a.ayrinti || a.ders != "D-006") {
+			return a, errors.New("Özel sınır D-006 için pozitif bir sayı olmalı.")
+		}
+		if a.yanit {
+			return a, izin("yanit", "ayrinti", "bu-kez")
+		}
+		if a.kaydet <= 0 || !varYok(a.uyari) || !slices.Contains([]string{"aynı", "farklı", "bilinmiyor"}, a.ajan) {
+			return a, errors.New("Kayıt numarasını, uyarı ve ajan bilgisini kontrol et.")
+		}
+		if a.ders == "D-006" && varlar["ihlal"] || a.ders != "D-006" && !varYok(a.ihlal) {
+			return a, errors.New("D-006 dışındaki derslerde --ihlal var veya yok yaz.")
+		}
+		return a, izin("kaydet", "ders", "ihlal", "uyari", "ajan", "bu-kez")
+	}
+	if varlar["bul"] && strings.TrimSpace(a.bul) == "" {
+		return a, errors.New("Bir ders kodu veya sözcük yaz.")
+	}
+	if varlar["surum"] && (!a.kisa || !surumKodu.MatchString(a.surum)) {
+		return a, errors.New("Sürüm için --kisa ve geçerli bir kod gerekli.")
+	}
+	if a.kisa {
+		if a.bul == "" {
+			a.devir = true
+		}
+		return a, izin("devir", "bul", "olcum", "kisa", "surum", "hafiza")
+	}
+	if a.json && (a.uret || a.durum || !(a.olcum || a.devir || a.bul != "")) {
+		return a, errors.New("--json için --devir, --olcum veya --bul kullan.")
+	}
+	return a, izin("devir", "bul", "olcum", "durum", "uret", "hafiza", "json")
+}
+
+func calis(a ayar, in io.Reader) (string, int, error) {
+	if a.yanit || a.kaydet > 0 {
+		return yanit(a, in)
+	}
+	if a.modul != "" {
+		return metro(a)
+	}
+	var s string
+	var err error
+	if a.versiyon {
+		return "Mnemosyne " + programSurumu, 0, nil
+	} else if a.birak != "" {
+		s, err = birak(a.birak, in, a.json)
+	} else if a.gorev != "" {
+		if a.gorev == "-" {
+			b, e := io.ReadAll(io.LimitReader(in, 4097))
+			if e != nil || len(b) > 4096 {
+				return "", 1, errors.New("Görev okunamadı veya 4096 bayttan uzun.")
+			}
+			a.gorev = string(b)
+		}
+		s, err = gorevNotu(a)
+	} else if a.plan {
+		s, err = planOku(a)
+	} else if a.emek || a.teslim != "" {
+		s, err = teslim(a)
+	} else {
+		s, err = raporOku(a)
+	}
+	if err != nil {
+		return "", 1, err
+	}
+	return s, 0, nil
+}
+
+func baslat() int {
+	a, err := secenekler(os.Args[1:], os.Stderr)
+	if errors.Is(err, flag.ErrHelp) {
+		return 0
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 2
+	}
+	if a.kok == "" {
+		if _, err := os.Stat(hafizaYolu); os.IsNotExist(err) {
+			if exe, e := os.Executable(); e == nil {
+				a.kok = filepath.Dir(exe)
+			}
+		}
+	}
+	if a.kok != "" {
+		if err := os.Chdir(a.kok); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 2
+		}
+	}
+	if a.akis {
+		if err := akisOku(os.Stdin, os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 1
+		}
+		return 0
+	}
+	sonuc, durum, err := calis(a, os.Stdin)
+	if err != nil {
+		if a.json {
+			sonuc, _ = jsonMetni(veri{"hatalar": []string{err.Error()}})
+		} else {
+			fmt.Fprintln(os.Stderr, "HATA", err)
+		}
+		if durum == 0 {
+			durum = 1
+		}
+	}
+	if sonuc != "" {
+		fmt.Println(sonuc)
+	}
+	return durum
+}
+func main() { os.Exit(baslat()) }
+
+// Akış yalnız okumaya izin verir. Her istekte defteri yeniden denetle.
+// Aynı süreçte farklı ajanların önceki notlarını tutma.
+func akisIstegi(satir []byte) (string, error) {
+	var istek *struct {
+		Plan  bool    `json:"plan"`
+		Gorev *string `json:"gorev"`
+		Surum string  `json:"surum"`
+	}
+	d := json.NewDecoder(bytes.NewReader(satir))
+	d.DisallowUnknownFields()
+	if d.Decode(&istek) != nil || istek == nil || d.Decode(new(any)) != io.EOF {
+		return "", errors.New("Bir satıra tek bir JSON nesnesi yaz. Sadece gorev, plan ve surum alanları kullanılabilir.")
+	}
+	if istek.Surum != "" && !surumKodu.MatchString(istek.Surum) {
+		return "", errors.New("Sürüm kodu hatalı.")
+	}
+	a := ayar{json: true, surum: istek.Surum}
+	if istek.Gorev != nil {
+		if istek.Plan {
+			return "", errors.New("Plan ve görevi ayrı iste.")
+		}
+		a.gorev = *istek.Gorev
+		return gorevNotu(a)
+	}
+	if istek.Plan {
+		return planOku(a)
+	}
+	a.devir, a.kisa, a.olcum = true, true, true
+	return raporOku(a)
+}
+
+func akisOku(in io.Reader, out io.Writer) error {
+	tara := bufio.NewScanner(in)
+	for tara.Scan() {
+		y, err := akisIstegi(tara.Bytes())
+		if err != nil {
+			y, _ = jsonMetni(veri{"hatalar": []string{err.Error()}})
+		}
+		if _, err := fmt.Fprintln(out, y); err != nil {
+			return err
+		}
+	}
+	return tara.Err()
+}
+
+// Görevden öneri üretmek dosyaları ve gerçek iş sayaçlarını değiştirmez.
+func gorevNotu(a ayar) (string, error) {
+	if !utf8.ValidString(a.gorev) || len(a.gorev) > 4096 {
+		return "", errors.New("Görev en çok 4096 baytlık geçerli bir metin olmalı.")
+	}
+	konu := strings.Join(strings.Fields(a.gorev), " ")
+	r, err := raporHazirla(ayar{kisa: true, olcum: a.olcum})
+	if err != nil {
+		return "", err
+	}
+	secilen, err := r.kaynak.oner(konu)
+	if err != nil {
+		return "", err
+	}
+	r.devir.Kalan = konu
+	r.devir.Dersler = secilen
+	not := r.kisaIcerik()
+	if !a.json || a.surum == iz(not) {
+		return notuSun(not, a.surum, a.json), nil
+	}
+	kodlar := make([]string, 0, len(secilen))
+	for _, d := range secilen {
+		kodlar = append(kodlar, d.No)
+	}
+	return jsonMetni(veri{"not": not, "dersler": kodlar, "degisti": true, "surum": iz(not)})
+}

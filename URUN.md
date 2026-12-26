@@ -1,0 +1,274 @@
+# Mnemosyne · Bir düzeltmenin değeri
+
+**26 Aralık 2026 · Tek aktif ürün Mnemosyne**
+
+Hedefimiz, bir kez düzeltilen hatanın başka bir ajana geçince de tekrarlanmaması. İlk denemeyi kendi işlerimizde yapıyoruz.
+
+| Temel | İlk gerçek örnek |
+|---|---|
+| Hatırla | D-006 dersini kullan. Kullanıcı ayrıntı istemediğinde yanıtı en çok altı satırda tut. |
+| Devret | Son günlük kaydında dersin kodunu ve sıradaki kontrolü bırak. Devralan ajan kuralı ve istisnasını görsün. |
+| Ölç | Uygun yanıtlarda sınır kaç kez aşıldı? Kullanıcı kaçında yeniden uyarmak zorunda kaldı? İki sayıyı ayrı izle. |
+
+Diğer ürün fikirleri beklemede. Yeni bir dala ancak gerçek bir sorunu gösterip bu üç temelden hangisini güçlendirdiğini açıklayabildiğimizde dönelim.
+
+## Mnemosyne Merkez
+
+[Metro haritasını aç](METRO.html). Bu planın tek ürünü Mnemosyne. Her hattın son durağı ortak devir denemesine bağlanır. İlk başarısız kontrol öncelik alır. Sorunu düzelttikten sonra tüm hatları yeniden çalıştır.
+
+### Takip ekranından bir işe devam et
+
+[İş takibi](METRO.html) son beş kaydı ve tüm ölçülmüş teslimlerin durumunu gösterir. İşi seçip son adımdan yeni bir devir notu oluşturabilirsin. Bir ajanın son kaydı değiştirmesini önlemek için işin başındaki kod ile son kayıt karşılaştırılır. İki ayrı iş eşzamanlı ilerlerse ikinci ajan güncel kaydı okuyup devir notunu ona göre hazırlayabilir.
+
+Göreve göre ders önerisi, etiket ve ders kodlarını kullanır. Sahip olduğumuz on üç ders arasında arama yapar. Yeni ajanın eksik bir bilgiyi tekrar sormak zorunda kalıp kalmadığını gerçek işlerde takip edeceğiz. Hazırlanan taslakları, program içi denemeleri veya olumlu bir yorumu kendi başına kabul kanıtı saymayız.
+
+### İki ayrı çalışma alanı
+
+**Geliştirme** üç temeli sınar. **Performans ve verimlilik** aynı iş için dönen metni, değişmeyen notun tekrarını ve yerel hazırlama süresini ölçer. Bir bölümün başarılı olması ötekinin başarılı olduğu anlamına gelmez.
+
+### Üç temeli güçlendiren yapı taşları
+
+| Hat | Bugün deneyebildiğimiz | Sonraki öneri | Faydasını nasıl anlarız? |
+|---|---|---|---|
+| Hatırla | Tek seferlik istek ayrılır. Kararın dayandığı dosya değişirse H3 uyarır. | İlgisiz değişiklik yüzünden kaç gereksiz uyarı geldiğini izle. | Ajanın kararını değiştirecek bir fark var mıydı? |
+| Devret | İlgili kuralın istisnası, karar ve gerekçesi taşınır. | Farklı ajanla kararın yeniden verilmesini önleyip önlemediğini sına. | Yeni ajan aynı deneyi boşuna tekrarladı mı? |
+| Ölç | İş başına yeniden açıklamaları say. İlk kabulü ve belirsiz sonucu ayrı tut. | Benzer işleri ve farklı ajanla devirleri karşılaştır. | Yeniden açıklanan işlerin oranı azaldı mı? Kaç işin sonucu belirsiz? |
+
+**İlk karar denemesi** D-002, son iki duraktaki dokunma alanının neden genişletildiğini devrediyor. Ayrı kopyada yalnız haritanın sayıları değişince kayıt geçerli kaldı. Dokunma alanı değişince H3 durdu ve notta yeniden inceleme uyarısı çıktı. Farklı bir ajanın bu bilgiyle zaman kazandığı henüz doğrulanmadı.
+
+**Dil seçimi** Mnemosyne’nin ana programını Go ile yazıyoruz. Küçükken geçtik. Her çağrıda hızlı açılması ve ayrı bir dil kurulumu gerektirmeden tek program olarak dağıtılması önemli. Notlar düzenlenebilir metin dosyalarında kalır. Harita HTML, CSS ve JavaScript kullanır. Önceki Python sürümü eski bağlantılar ve aynı çıktıyı karşılaştırmak için saklanır.
+
+**Hafızadan devam** `--plan` bu kararı ve iki modülü, `--kisa --olcum` sıradaki işi ve ilgili dersleri getirir. Planın sürümü ile kısa notun sürümü ayrı tutulur. Ajan, aynı programı açık tutup `--akis` ile yalnız ihtiyacı olan notu alabilir. Bir bildirim gelmediyse ve güncel not elindeyse yeniden istemesine gerek yoktur.
+
+**Birden çok ajanla çalışma** Ayrı dosyalarda ilerleyebilen işleri böl. Her ajan kuralı ve istisnasını içeren notu alsın. Biri ders ve devir doğruluğunu, diğeri ölçüm kayıtlarını, üçüncüsü performansı kontrol edebilir. Sonuçları tek teslimde birleştir. Birlikte yapılan iç denemeler, kullanıcının farklı bir ajana işi devredip aynı hatayı tekrar düzeltmek zorunda kalıp kalmadığını göstermez.
+
+**Sıradaki durak X2** Bir sonraki gerçek devirde kullanıcıya yanıtı veren farklı ajanın D-006’yı aldığını doğrula. İlk uygun yanıt ve ardından gelen kullanıcı mesajı görüldüğünde sınır aşımını ve yeniden uyarıyı ayrı ayrı say. Diğer ürünlere geçmeden önce gerçek işlerde yeniden açıklama sayısını izle.
+
+Üç hatta da kaynağı ve geçerliliği kontrol et, kişisel veriyi taşıma, silme ve geri alınamaz adımlardan önce sor. Bu önlemlerin hepsi henüz otomatik uygulanmıyor.
+
+### Geliştirme durakları
+
+| Hat | 1. durak | 2. durak | 3. durak |
+|---|---|---|---|
+| Hatırla | H1 • Ders koduyla veya sözcükle doğru kuralı bul. | H2 • Aynı kodu, kuralı veya alanı iki kez kaydetme. | H3 • Kısa not ve asıl ders çelişirse uyar. |
+| Devret | D1 • Son kayıttan yapılan ve kalan işi ayır. | D2 • İlgili kuralı ve istisnasını birlikte ver. | D3 • Sonraki ajana okunabilir bir JSON kaydı hazırla. |
+| Ölç | Ö1 • Gerçek yanıtta satır sayısını denetle. | Ö2 • Diğer derslerde de ihlal ve yeniden uyarıyı ayır. | Ö3 • Aynı sırayı iki kez kaydetme. |
+
+**Ortak deneme** • Bir sonraki süreç notu okuyabilmeli, sınırı aşan örneği fark etmeli, kısaltılmış örneği kabul etmeli. Bu deneme gerçek iş sayacına yazılmaz.
+
+**Gerçek devir** • Başka bir ajanın dersi devraldığı doğrulanırsa, o işin sonucunu ayrı say. İhlal varsa ilgili derse dön. Geçerse aynı dersin benzer işlerde tekrarını izle. Bir örnekten fayda sonucu çıkarma. Kullanıcının yeni bir istek yazmasını beklemeden, erişilebilir sıradaki teknik durağı işle.
+
+### İşe yarayan yöntemi az sözle aktar
+
+| Hat | Bu işte yaptığımız | Sonraki gerçek işte bakılacak sonuç |
+|---|---|---|
+| Hatırla | Metroda dar ekran denemesi dokunma sorununu yakaladı. D-002 kontrolüne bu adımı yazdık. | Benzer bir ekranı hazırlayan ajan bunu kendisi denedi mi? |
+| Devret | Kısa not yalnızca ilgili dersleri, kontrollerini ve istisnalarını taşır. Aynı not hâlâ ajandaysa sürüm karşılaştırılır. | Yeni ajan, önceki konuşmayı görmeden doğru adımı uyguladı mı? |
+| Ölç | Aynı işin normal ve kısa devir metinlerini iki ayrı token sayacıyla karşılaştırdık. | Eksik bilgi yüzünden yeni soru veya düzeltme gerekti mi? Ek okumalar dahil toplam tüketim düştü mü? |
+
+Not görünüyorsa ve iş değişmediyse çağrı yapma. Geçmiş kararın gerekçesi gerekiyorsa uzun devri aç. Örnek sonuçlar [ölçüm defterinde](hafiza_sistemi/OLCUM.md).
+
+**Önceki ürün araştırması · 25 Aralık 2026**
+
+> Bir ekip, bir ajana öğrettiği işi yarın başka bir ajana da öğretmek zorunda kalıyorsa, bu tekrarın ne kadarını önleyebiliriz? Önlediğimiz işin değeri, bir hizmete düzenli ödeme yapmaya yeter mi?
+
+**İleride sınanabilecek öneri**
+
+Farklı ajanlarla müşteri işi teslim eden küçük yazılım ekiplerinde bu iki soruyu sınayabiliriz. Ürünün çalışmasına, müşterinin ödeme isteğine ve pazarın büyüklüğüne dair henüz yeterli kanıtımız yok. Buradaki müşteri profilleri, fiyatlar ve karar eşikleri araştırma önerisi. Ürün taahhüdü yok.
+
+## 1. Bir işi yarın başka bir ajan devraldığında
+
+Bir ajansın müşterisi teslimden önce “Değiştirdiğiniz sürümü gerçekten denediniz mi?” diye soruyor. Pazartesi ilk ajan bir dosyayı değiştirip başka kopyayı denemiş. Ekip lideri bunu fark etmiş ve doğru kopyayı nasıl anlayacağını göstermiş. Perşembe başka bir ajan aynı müşteriye ikinci bir değişiklik hazırlıyor.
+
+Bugün ekibin elinde pazartesinin sohbeti, bir görev kaydı ve birkaç not olabilir. Perşembe günü asıl ihtiyaç şu üç soruya cevap verebilmek.
+
+| Ajanın sorusu | Mnemosyne'nin vermesi gereken karşılık | İnsan için değer |
+|---|---|---|
+| Bu işte daha önce neyi yanlış yaptık? | **Hatırla.** Bu projede iki kopya var. Denenen kopyayı değişen sürümle karşılaştır. | Aynı açıklamayı baştan yazmaz. |
+| Benden önce kim neyi bitirdi? | **Devret.** Değişiklik hazır. Hangi sürümün denendiği hâlâ belirsiz. | Devralan, tamamlanmış işi tekrarlamaz. |
+| Doğru yapıldığını nereden biliyoruz? | **Ölç.** Deneme kaydıyla değişiklik kaydı eşleşti mi? Sonraki incelemede aynı düzeltme tekrar istendi mi? | Ekip, teslimin geri dönüp dönmediğini görür. |
+
+Bu örnek D-004 dersinden uyarlanmış bir gelecek senaryosu. Bugün bu kontrolü otomatik yaptığımız anlamına gelmiyor. Sürümü mevcut bir test kolayca karşılaştırabiliyorsa o testi kullanalım. Ücretli hizmeti haklı çıkarabilecek kısım, farklı ajanlar ve farklı işler arasında hangi dersin hâlâ geçerli olduğunu izlemek ve sonucunu göstermek.
+
+## 2. Ajanlara hizmet satan şirket nasıl çalışır?
+
+Bir ajan yüzlerce kısa görevde çalışabilir. Onun için bir çalışma arkadaşının rozeti, belleği ve bütçesi aynı şey değil. Hangi projeyi temsil ettiği, neyi görmeye yetkili olduğu ve masrafı kimin üstlendiği ayrı ayrı bilinmeli.
+
+| Rol | Mnemosyne'den beklentisi | Benimsediğini nasıl anlarız? |
+|---|---|---|
+| İşi yapan ajan | O anda geçerli bir sonraki kararı, kısa ve dayanaklı biçimde almak | İlgili bir sonraki görevde insan hatırlatmadan doğru dersi uygular. |
+| İşi denetleyen kişi | Eski hatayı tekrar anlatmadan teslimi kabul edebilmek | Daha az iade olur, eksik iş kabulü artmaz. |
+| Bağlantıyı kuran ekip | Mevcut çalışma biçimini korumak ve erişimi sınırlandırmak | Kurucu desteği olmadan ikinci projede kullanır. |
+| Bütçeyi yöneten kişi | Zamandan ve yeniden iş yapmaktan ölçülebilir tasarruf | Pilot sonrası kendi bütçesinden ödeme yapar ve yeniler. |
+
+**İlk ticari model** şirketin satın aldığı, ajanların iş sırasında kullandığı ortak hizmet. İkinci aşamada ajan üreten şirket, Mnemosyne'yi kendi hizmetine dahil edebilir. Ajanın farklı hizmetler arasında fiyat ve kaliteye göre seçim yapması daha ileri bir ihtimal. Bu aşamada bile harcama sınırını yetkili kişi belirler.
+
+[AgentMail](https://docs.agentmail.to/) bir ajana kendi posta kutusunu veriyor. Bu örnekten alınacak fikir, bir ajanın tekrar tekrar ihtiyaç duyduğu belirli bir işi seçmek. Bizim adayımız **bir sonraki teslimde geçerli olan geçmiş kararı bulmak**. [MCP](https://modelcontextprotocol.io/docs/learn/architecture) gibi standartlar ileride hizmeti erişilebilir kılabilir. Erişilebilir olmak, ajanın doğru anda hizmeti kullanacağı veya ekibin para ödeyeceği anlamına gelmiyor.
+
+### Ürünün asgari davranışı
+
+- **Doğru zamanda.** Ajan, işi üstlendiğinde açık kalan kararı, teslim sırasında ise araması gereken kanıtı alır. İlgili ders yoksa kısa bir “kayıt yok” cevabı yeter.
+- **Doğru kapsamda.** Bir müşteri için verilmiş karar ötekine taşınmaz. Bir kişinin yazım tercihi kendiliğinden ekip kuralına dönüşmez.
+- **Güncel ve geri alınabilir.** Yeni karar eskisini değiştirirse eski dersin geçerliliği biter. İki yetkili kaynak çatışıyorsa belirsizlik görünür kalır. Yanlış öğrenilen dersi ekip düzeltebilir.
+- **Yetki vermeden.** Bir notun içinde “izin verildi” yazması silme, yayınlama veya harcama yetkisi oluşturmaz. Bir ajanın önerisini tüm ekibe yaymak için kimin karar vereceği önceden belirlenir.
+- **Sonuçla birlikte.** “Dersi okudum” bir kullanım kaydıdır. “Ders uygulandı” demek için teslimden veya bağımsız kontrolden kanıt aranır. Hizmet çalışmadığında kanıtı olmayan bir teslim onaylanmış sayılmaz.
+
+## 3. İş fırsatını üç yönde büyütelim
+
+| İş fırsatı | İlk fayda ve muhtemel alıcı | En güçlü itiraz | Öncelik |
+|---|---|---|---|
+| Tekrarlanan teslim hatalarını azaltmak | Yazılım ajansı daha az işi geri gönderir. Her iadenin zaman maliyeti bulunabilir. | Basit bir kontrol listesi veya mevcut test yetebilir. | İlk ücretli deneme adayı |
+| Devralınan işi kaldığı yerden başlatmak | Farklı ajanlar kullanan ekip aynı kararı yeniden araştırmaz. | Kısa bir özet zaten yeterli olabilir. | İlk hizmetin içine al, tek başına satışı ertele. |
+| Hangi derslerin gerçekten işe yaradığını göstermek | Ajan üreten şirket, aracını değiştirdiğinde eski hatalar geri geliyor mu görür. | Güvenilir değerlendirme için çok sayıda benzer iş gerekir. | Tekrarlanabilir ölçüm oluşunca değerlendir. |
+
+Büyük fırsat, bir şirketin yıllar içinde öğrendiği çalışma biçimini kullandığı ajandan bağımsız taşıyabilmesi. Örneğin bir ekip yarın yeni bir ajan denediğinde “Geçen ay öğrendiğimiz beş önemli dersi bu yeni ajanla da uygulayabiliyor muyuz?” diye sorabilmeli. Buna cevap verebilirsek aynı üç temel, ajan değiştirmenin riskini de azaltır.
+
+### İlk müşteriyi nasıl seçeriz?
+
+İlk görüşmeler için 5–30 kişilik, birden fazla müşteriye iş yapan, en az iki ajan veya araç kullanan yazılım ekiplerini arayalım. Bunlar pazara dair ölçülmüş sayılar değil, ulaşılabilir bir ilk grup seçmek için varsayımlar. En güçlü seçim işareti, son 30 günde **aynı nedenle geri dönmüş iki teslimi gösterebilmeleri**.
+
+- Tek başına çalışan geliştirici deneyleri hızlandırabilir. Tek araç ve tek projede yerleşik hafıza yeterli kalabilir.
+- Destek ekiplerinde benzer vakalar daha sık çıkabilir. Kişisel veri ve yanlış yanıt riski nedeniyle ilk denemeyi yapay örneklerle sınırlamak gerekir.
+- Ajan platformları aynı bağlantıyı çok sayıda müşteriye ulaştırabilir. İlk günden temel müşterimiz olurlarsa bütün ürünü tek ortağın taleplerine göre şekillendirme riski doğar.
+
+Ajans görüşmelerinde olaylar seyrekse ajans varsayımını bırakalım. Önce tekrarlı işlerin yüksek olduğu ikinci grubu araştıralım.
+
+### Neden aylık ödeme yapılsın?
+
+Bir müşteri aynı beş kuralı bir kez yazıp bütün yıl kullanabiliyorsa, bir dosya onun işini görebilir. Bu müşteriye ücretsiz notu bırakmak makul. Aboneliğin gerekçesi, kararların, ajanların ve işlerin değişmesiyle her ay yeniden doğan bir ihtiyaç olmalı.
+
+Bir ajans örneğinde A müşterisi artık deneme sunucusunu değiştirmiş, B müşterisi eski düzende kalmış, işi de yeni bir ajan devralmış olsun. Ekibin her seferinde doğru kararı seçmesi, eski kararı ayıklaması ve teslim sonucunu izlemesi zaman alıyor. Aylık hizmet adayımız bu emeği üstlenmek. En güçlü satın alma anı, ikinci müşteride eski kural yüzünden bir teslimin geri dönmesi veya ekibin yeni ajana geçmeye hazırlanması olabilir.
+
+**Bunu çürütecek deney.** İlk ay sonunda kullanabilecekleri temiz bir ders özetini ekibe verelim. İkinci ay sadece bu dosyayla devam etme ve ücretli takibi sürdürme seçeneklerini birlikte sunalım. Dosyayı alan ekipler aynı sonucu kolayca koruyorsa tek seferlik iyileştirme hizmeti daha doğru bir iş modeli olabilir.
+
+## 4. Bugün ne biliyoruz?
+
+| Gözlem | Ürün kararına etkisi |
+|---|---|
+| [Genel denemede](hafiza_sistemi/OLCUM.md) notlu ve notsuz sonuç aynı, 9/12. | Her işe daha çok not eklemeyi başarı sayamayız. |
+| Ayrı bir kısa yazma denemesinde notla 4/5, not olmadan 0/6. | Bazı dar, açık kurallar işe yarayabilir. Küçük örnekle genelleme yapmayalım. |
+| [Devir denemelerinde](hafiza_sistemi/devir/SONUC.md) düz özet 7/7, alanlı not 5/7, notsuz 1/5. Görev ve tekrar sayıları küçük. | Geliştireceğimiz hizmeti iyi yazılmış kısa bir özetle yarıştırmalıyız. |
+| Silme denemesinde not olmasına rağmen 3 olayın 3'ünde izin sorulmadı. | Tehlikeli işlerde not yeterli değil. Mevcut yetki denetimleri korunmalı. |
+| [Günlükte](HAFIZA.md) araca odaklanıp ürün hedefinden saptığımız bir olay var. | Eski bir dersi hatırlamak kadar, yeni isteği doğru anlamak da önemli. Günlükteki kendi puanımız bağımsız müşteri ölçümü sayılmaz. |
+
+[Gloaguen ve arkadaşlarının çalışmasında](https://arxiv.org/abs/2602.11988) incelenen yazılım görevlerinde proje talimat dosyaları genel olarak başarıyı artırmamış, ortalama model çalıştırma maliyetini %20'den fazla artırmış. Bu çalışma Mnemosyne'yi sınamadı. Bize verdiği araştırma sorusu şu. **Bir dersi söylemek hangi durumda sessiz kalmaktan daha değerli?**
+
+## 5. Müşteri bugün ne kullanabilir?
+
+Resmî ürün belgelerinin anlattığı yetenekler aşağıda. Ürünleri karşılıklı performans sınavına sokmadık.
+
+| Alternatif | Bugün sunduğu olanak | Bizim kanıtlamamız gereken fazladan değer |
+|---|---|---|
+| Proje notu, kısa özet, otomatik test | Ek abonelik olmadan kuralı iletme veya belirli hatayı durdurma | Bakım dahil toplamda daha az emek |
+| [Claude Code](https://code.claude.com/docs/en/memory) ve [GitHub Copilot Memory](https://docs.github.com/en/copilot/concepts/agents/copilot-memory) | Düzeltmelerden not çıkarma, kişiye veya projeye bağlı hafıza | Farklı sağlayıcıların ajanları arasında da aynı sonucun korunması |
+| [Mem0](https://docs.mem0.ai/platform/mem0-mcp) | Ajanların ortak bir hizmete bilgi yazması, araması ve güncellemesi | Geçerli dersi doğru işte seçmenin teslim sonucuna etkisi |
+| [CodeRabbit](https://docs.coderabbit.ai/knowledge-base/learnings) ve [Greptile](https://www.greptile.com/docs/mcp/custom-rules) | İnceleme yorumlarından öğrenme ve tekrarlanan geri bildirimi kurala çevirme | İlk incelemeye gitmeden önce, işi yapan farklı ajanlarda aynı kusurun azalması |
+| [LangSmith Insights](https://docs.langchain.com/langsmith/insights) | Ajan işlerini sınıflandırma ve hata eğilimlerini izleme | Gözlenen hatadan bir sonraki çalışmaya ve doğrulanmış sonuca uzanan bağlantı |
+
+**Yatırım yapmaya değer olası avantaj** bir ekibin hangi kararının, hangi işte, hangi koşullarda işe yaradığını gösteren ve müşteri tarafından doğrulanabilen geçmiş. Birikimin sahibi müşteri olmalı ve isterse dışarı alabilmeli. Şirketin kalıcı becerisi, farklı araçlarda karşılaştırılabilir sonuç ölçmek, yanlış eşleştirmeyi azaltmak ve ekiplerin sisteme güvenini kazanmak olur. Bunun savunulabilir bir ticari avantaj olduğu henüz kanıtlanmadı.
+
+## 6. İleride yapılabilecek ekip denemeleri
+
+### Adım 1 · İnsanlar bu sorun için bugün ne harcıyor?
+
+İlk 10 ekipte ürünü anlatmadan önce son bir ayı konuşalım. İlk görüşme adaylarını farklı ajanlarla müşteri işi teslim eden ajans kurucuları ve teslimleri onaylayan ekip liderleri arasından seçelim. Her görüşmede aşağıdaki soruları gerçek bir örnek üzerinden soralım.
+
+1. En son hangi işi ajana geri gönderdiniz? İlk teslimde ne eksikti?
+2. Bunu daha önce de düzeltmiş miydiniz? Önceki işte tam olarak ne söylemiştiniz?
+3. Aynı kuralın geçerli olduğu kaç başka teslim oldu? Kaçını gerçekten kontrol ettiniz?
+4. Ajan değişmiş miydi? İlk karar hâlâ geçerli miydi? Eski karar nerede duruyordu?
+5. Kim ne kadar zaman harcadı? Teslim gecikti mi? Kendi sisteminiz çözseydi hangi masraf ortadan kalkardı?
+6. Bugün bunu önlemek için ne kullanıyorsunuz? İyi çalışan tarafı ne?
+7. İsim, müşteri verisi ve kaynak kodu paylaşmadan iki olayı birlikte inceleyebilir miyiz? Deneme bütçesi kimin elinde?
+
+**Karar eşiği önerisi.** 10 ekibin en az 4'ü iki somut olay gösterebiliyorsa ve en az 2'si zaman ayırarak karşılaştırmaya katılıyorsa ilerle. Görüşmede “güzel fikir” denmesi talep sayılmaz. Kimse kayıt paylaşamıyorsa sorunun yokluğuyla güven engelini ayır. Ekip kendi ortamında sayım yapabiliyor mu bak.
+
+### Adım 2 · İlk hizmeti elle sun
+
+İki ekiple birer iş türü seç. İlk aday, teslimde doğru sürümün denendiğini göstermek. İkinci aday, değiştirilmesi istenmeyen alanlara dokunmamak. Bir ekipte yalnızca aynı kurala bağlı benzer teslimleri karşılaştır.
+
+1. Daha önce kapanmış bir işi seç. Sonucu görmeden, o tarihte bilinebilecek bilgilerden bir ders ve kısa devir notu çıkar. Özel bilgileri ekibin ortamında bırak.
+2. Bir sonraki işe bu dersin uygun olup olmadığını iş başlamadan kaydet. Aynı görünmesine rağmen dersin uygulanmaması gereken bir karşı örnek de seç.
+3. Mevcut kısa notu kullanan işle, seçilmiş ders ve açık kontrol içeren notu kullanan işi karşılaştır. İki grupta da mevcut güvenlik önlemlerini ve yerleşik araçları koru.
+4. Değerlendiriciye hangi yöntemin kullanıldığını söylemeden teslimin kabul koşulunu kontrol ettir. Yazım tercihinde satır sayısı, sürüm kontrolünde denenen sürümün kaydı gibi somut bir ölçü kullan.
+5. Kurucunun not seçmek ve düzeltmek için harcadığı süreyi de kaydet. Elle yapılan emeği ücretsiz varsayma.
+
+Geçmiş işi denemek, bir fikrin çalışabilirliğini gösterir. Gerçek müşterinin iş yükünün azaldığını göstermek için sonraki canlı teslimleri ayrıca izle.
+
+### Adım 3 · Küçük ve adil karşılaştırma
+
+Yeterli iş gelirse ekip başına ilk 10 benzer teslimi, mevcut yöntem ve önerilen yöntem arasında önceden kararlaştırılmış şekilde rastgele ve dengeli böl. Ekip, iş türü, ajan sürümü ve inceleme koşullarını olabildiğince eşleştir. Aynı ders diğer gruba sızarsa bunu işaretle. Az iş gelirse süreyi uzat, sonuç uydurma.
+
+Her işte şu zincirin nerede koptuğunu bul.
+
+| Gözlem | Araştırılacak neden |
+|---|---|
+| Doğru ders kayda geçmedi. | Düzeltme anlaşılamadı veya kural sayılmaması gereken bir tercih vardı. |
+| Ders vardı ama ilgili işe ulaşmadı. | Devir veya seçim sorunu var. |
+| Ders ulaştı ama uygulanmadı. | Kural belirsiz, eski veya yalnızca metinle çözülemiyor. |
+| Uygulandı ama müşteri yine düzeltti. | Yanlış şeyi kontrol ediyoruz ya da müşteri kararı değişti. |
+| Müşteri düzeltmedi ama teslim incelenmedi. | Sonuç bilinmiyor. Başarı hanesine yazma. |
+
+### Adım 4 · Müşterinin gerçekten ne satın aldığını öğren
+
+Ekibe bir sayfalık sonuç ver. Hangi hatanın kaç uygun işte tekrarlandığını, insanın harcadığı net süreyi, yanlış uyarıları ve açık kalan belirsizliği göster. Hizmeti kullanmadan çözebilecekleri basit bir seçenek varsa onu da göster.
+
+**Örnek ücretli teklif**
+“Bir projede, daha önce düzelttiğiniz bir teslim hatasını dört hafta izleyeceğiz. Sonraki ajana yalnızca o işe uygun dersi ileteceğiz. Her hafta aynı sorunla kaç kez karşılaştığınızı ve kontrol için ne kadar zaman harcadığınızı birlikte göreceğiz. İlk deneme bedeli 150 dolar. Yeterli teslim oluşmazsa kesin sonuç bildirmeyeceğiz.”
+
+Bu bir fiyat deneyi. Görüşme ve ödeme yapılmadı. İlk ödeme araştırma hizmetine ilgi gösterir. Abonelik için daha güçlü sinyal, kurucu her gün devrede olmadan ekibin hizmeti ikinci ay yenilemesidir.
+
+## 7. Başarıyı nasıl sayacağız?
+
+**Ana ölçü** aynı düzeltmenin yeniden gerektiği işlerin, dersin geçerli olduğu ve kontrol edilen işler içindeki payı. Her ders için ayrı raporla. Bir işte aynı konuya gelen üç mesaj tek olay sayılır. İlk kez gözlenen kusur, yeni karar ve hatasız hatırlatma tekrar diye yazılmaz.
+
+Örneğin bir ekip eskiden 20 uygun teslimde 4 kez, sonra 5 uygun teslimde 2 kez düzeltme yapmış olsun. Sayı 4'ten 2'ye düşerken oran %20'den %40'a yükselir. İş yükü azalmış olabilir. Bu yüzden **sadece sayaca bakarak ürün işe yaradı diyemeyiz**.
+
+| İkinci ölçü | Kararı nasıl etkiler? |
+|---|---|
+| İncelenen uygun işler / tüm uygun işler | İnceleme azalıyorsa sessizlik yanıltabilir. Bilinmeyenleri ayrı göster. |
+| Başka bir ajanın devraldığı ilk uygun işte başarı | Aynı ajanda hatırlama ile araçlar arası aktarımı ayırır. İnsan dersi yeniden hatırlattıysa belirt. |
+| İnsanların düzeltme, inceleme ve not bakımı için harcadığı toplam dakika / uygun iş | Düzeltme işi kayıt işine dönüştüyse tasarruf görünmez. |
+| Gereksiz uyarı ve atlanan gerekli onay | Daha az soru sormanın bedelini gösterir. Yetki ihlalinde denemeyi durdur. |
+| İlk tekrara kadar geçen uygun iş sayısı | Seyrek karşılaşılan kuralı haksız yere başarılı saymayı önler. |
+
+Mevcut **tekrar** sayısı geçmiş olayları, **denk** sayısı son hatadan beri geçen hatasız fırsatları gösterir. Bunları toplamak geçmişteki bütün fırsatları vermez. Yeni bir karşılaştırma dönemi başlatıp payı ve paydayı birlikte gözlemlemek gerekir. Önceki kayıtları geriye dönük doldurmayalım.
+
+**İlk ayın sonunda neye karar verebiliriz?**
+
+- İki ekipte de hata oranı ve bakım dahil insan süresi daha düşükse, inceleme kapsamı düşmemişse ve en az bir ekip ücretli denemeye başlarsa daha geniş doğrulama yap. Bu ölçekte sonuç geçici bir işarettir.
+- Hata azaldı ama insan emeği arttıysa hangi adımın yük getirdiğini bul. Kurucu emeğiyle ayakta kalan hizmeti abonelik olarak büyütme.
+- Düz özet aynı işi daha ucuza yapıyorsa ücretli hafıza tezini askıya al. Müşteri yalnız ölçüm için ödeme yapmaya istekliyse onu ayrı sınamaya al.
+- Müşteriler arasında yanlış bilgi aktarımı, izinsiz işlem veya kritik kontrol kaybı olursa denemeyi kes ve etkiyi incele.
+
+## 8. Para nereden gelir?
+
+### Müşterinin hesabı
+
+Tamamen varsayımsal bir ekip ayda 80 uygun teslim yapıyor. Hata oranı %25'ten %10'a düşerse aynı iş dağılımında 12 daha az iade bekleriz. Her iade 30 dakika sürüyorsa 6 saat kazanılır. Bakım ve ilave inceleme 2 saat tutarsa net 4 saat kalır. Saatlik emek değeri 50 dolarsa aylık değer 200 dolar. Ek araç gideri 20 dolar ve abonelik 79 dolarsa ekibe 101 dolar değer kalır.
+
+Aynı ekipte yalnız 20 uygun teslim varsa tasarruf 1,5 saat olur. Sabit bakım 2 saatse abonelik bedelinden önce bile zarar eder. Bu nedenle müşteri seçiminde ekip büyüklüğünden çok **uygun iş sıklığı, tekrar oranı ve tek bir hatanın maliyeti** önemlidir. Kazanılan saatlerin nakit tasarrufuna dönüşüp dönüşmediğini ayrıca soralım.
+
+### Bizim hesabımız
+
+Önce tek ekip veya proje için sabit fiyat ve anlaşılır kullanım sınırı deneyelim. Ajan oturumları çok kısa ömürlü olabilir. Ajan başına fiyat bütçeyi belirsizleştirir. Kaydedilen ders başına fiyat gereksiz not üretmeyi ödüllendirir. Önlenen hata başına fiyat ise gerçekleşmeyen bir olayı faturalamayı gerektirir.
+
+Aylık 79 dolarlık örnekte %70 brüt kâr hedeflersek müşteriye doğrudan hizmet maliyeti en fazla 23,70 dolar olabilir. Ayda yalnızca yarım saat insan desteği bile saatlik 50 dolardan 25 dolar tutar. Bu varsayımla ya destek süresi düşmeli, ya ödeme isteği daha yüksek bir grup bulmalı, ya da kurucu emeğini ayrı bir hizmet olarak fiyatlamalıyız.
+
+**Pazarı aşağıdan hesaplayalım.** Ulaşabildiğimiz ekip sayısı × gerçekten sık tekrar yaşayanların payı × ödeme yapanların payı × aylık fiyat. Yalnızca senaryo olarak, aynı 79 dolarlık fiyatta 100 ödeme yapan ekip aylık 7.900 dolar, 1.000 ekip 79.000 dolar gelir üretir. Bunlar pazar tahmini veya mevcut müşteri sayısı değildir. Yenileme oranını, müşteri edinme masrafını ve doğrudan giderleri görmeden gelir hedefini kârlılık saymayalım.
+
+## 9. İlk müşteriden daha büyük şirkete
+
+| Dönem | Büyüme yolu | Bir sonraki yatırımdan önce arayacağımız işaret |
+|---|---|---|
+| Tek ekip, tek hata | Mevcut proje notlarına dayanarak ücretli deneme | Gerçek teslimlerde daha az düzeltme ve net zaman kazancı |
+| Aynı ekip, ikinci proje | Ekip başarılı olduğu kullanımı kendi isteğiyle yayar | Ek destek almadan ikinci projede kullanım ve ilk yenileme |
+| Aynı şirket, farklı ajanlar | Ajan değiştiğinde hangi derslerin korunduğunu gösteririz | Başka araçta da ilk teslimin kabul edilmesi, verinin doğru sınırda kalması |
+| Ajan sağlayıcıları | Bir sağlayıcı hizmeti kendi müşterilerine sunar | Ayrı müşterilerde tekrarlanabilen fayda, sınırlı destek maliyeti ve yetkilendirilmiş kullanım |
+| Yetki verilmiş ajan seçimi | Ajan, şirketin onaylı seçenekleri arasından zaman ve bütçeye uygun hizmeti seçer | Yanlış kullanımın geri alınabildiği, maliyetin öngörüldüğü, müşterinin erişimi kesebildiği denemeler |
+
+İlk dağıtım deneyi için mevcut açık projenin küçük örneklerini kullanabiliriz. Hassas müşteri kayıtları, sohbet geçmişleri ve ticari bilgiler açık depoya girmez. Bir ekibin verisini diğerine aktarmadan, izinli ve kimliksiz örneklerle yöntemin nasıl sınandığını göstermek ilk güven kaynağımız olabilir. Bu notla herhangi bir yayın veya müşteri iletişimi yapılmadı.
+
+**İleride bir ekiple çalışırsak**
+
+Önce bir ekibin geçen ay iki kez geri gönderdiği aynı işi bulalım. Neden geri döndüğünü, sonraki ajanın hangi tek bilgiyle bundan kaçınabileceğini ve hatayı önlemenin müşteriye kaç dakika kazandıracağını gösterelim. Bunları gösteremiyorsak ürün kapsamını büyütmek için erken.

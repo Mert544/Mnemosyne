@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'">
+<title>Mnemosyne · İş takibi</title>
+<style>
+:root{--ink:#12283c;--soft:#4d6174;--line:#d7dfdf;--paper:#f6f5ee;--blue:#3653ce;--red:#c04425;--green:#027565;--gold:#995b00}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Open Sans",system-ui,sans-serif}
+main,header>div{width:min(1260px,94%);margin:0 auto}header{background:var(--ink);color:white}
+header>div,.row,.tabs,.tags,.legend,.arrows,.brand{display:flex;align-items:center;gap:12px}
+header>div,.row{justify-content:space-between;flex-wrap:wrap}
+header>div{min-height:72px;padding:10px 0}.brand{font-size:23px;font-weight:800;letter-spacing:-1px}
+.brand:before{content:"M";background:#c8f4a8;color:var(--ink);border-radius:50%;display:grid;place-items:center;width:36px;height:36px;font-size:22px;font-weight:800}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer;font-size:14px;font-weight:700;border:0;background:none;border-radius:9px;padding:8px 14px}
+button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #f1a62c;outline-offset:3px}
+.tabs button{background:#263e55;color:white;border:1px solid #455d72}.tabs button:hover{background:#3a5267}
+.tabs button:first-child{background:#c8f4a8;color:var(--ink);border-color:#c8f4a8}
+.intro{margin:24px 0 22px}.micro{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;font-weight:800}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,3.3vw,48px);line-height:1.15;font-weight:800;letter-spacing:-1.9px}h2{letter-spacing:-.9px;line-height:1.25}p{color:var(--soft)}
+.intro p{margin-top:7px}.ind{min-width:218px}.ind p{display:flex;justify-content:space-between;font-size:14px;gap:16px;color:var(--ink);font-weight:700}.segments{display:flex;gap:4px;margin-top:7px}
+.segments i{background:#d0d9dd;height:8px;flex:1;border-radius:3px}
+.sheet{background:#fffefa;border:1px solid #cbd6d9;border-radius:21px;overflow:hidden}
+.tools{padding:13px 20px;border-bottom:1px solid #d9e1e2}.tags{gap:5px;flex-wrap:wrap}
+.tags button{padding:7px 11px}.tags button:before{content:"";display:inline-block;width:10px;height:10px;margin-right:7px;background:var(--color);border-radius:50%}
+.tags button:first-child:before{display:none}.tags button:hover{background:#ebeff3}.tags button[aria-pressed=true]{background:var(--color);color:white}.tags button[aria-pressed=true]:before{background:white}
+.legend{font-size:13px;color:var(--soft);gap:16px}.legend span{display:flex;align-items:center;gap:6px}.pass,.wait{display:inline-grid;width:18px;height:18px;border-radius:100%;place-items:center;font-size:13px;font-weight:700;line-height:1}
+.pass{color:white;background:var(--ink)}.wait{border:2px dashed var(--gold)}#graph{background:radial-gradient(#dce2e5 .9px,transparent 1px) center center/19px 19px;line-height:0}
+svg{width:100%;height:auto;overflow:visible}svg text{font-family:"Open Sans",system-ui,sans-serif;paint-order:stroke;stroke:#fffefa;stroke-width:5;stroke-linejoin:round;pointer-events:none}
+.node{cursor:pointer;outline:0}.node:hover .halo,.node:focus-visible .halo,.node[aria-pressed=true] .halo{opacity:1}.halo{opacity:0}.node:focus-visible .halo{stroke:#e89e12}
+.faint{opacity:.24}.panel{padding:23px 25px;display:grid;grid-template-columns:1fr 1.5fr auto;align-items:center;gap:20px;background:#eff4f5;border-top:1px solid #d3dfe3}
+.panel h2{font-size:24px;margin-top:3px}.panel p{font-size:15px;color:#264456}.arrows{gap:6px}.arrows button{border:1px solid #b4c3cd;border-radius:50%;font-size:23px;line-height:1;background:#fff;width:42px;height:42px;padding:0}.arrows button:hover{background:#d7e5ea}
+.report{margin:20px 0 12px;display:grid;grid-template-columns:1.45fr 1fr 1fr 1fr;gap:10px;align-items:center;background:var(--ink);border-radius:16px;color:#fff;padding:20px 26px}
+.report h2{font-size:19px}.report p{font-size:13px;color:#c9dbe4;margin-top:4px}.metric{border-left:1px solid #496174;padding-left:18px;display:flex;align-items:center;gap:13px}.metric b{color:#cef4aa;font-size:34px;line-height:1.2}.metric span{font-size:14px}
+footer{padding:4px 0 23px;color:var(--soft);font-size:13px}
+dialog{max-width:min(540px,94vw);color:var(--ink);border:0;border-radius:18px;padding:28px}dialog::backdrop{background:#102334aa}
+dialog p{margin:14px 0;font-size:15px}textarea{display:block;width:100%;padding:12px;border:1px solid #a6b7c3;border-radius:10px;margin:12px 0;resize:vertical}
+#close{background:var(--ink);color:white;padding:7px 12px}output{display:block;margin:14px 0;padding:14px;border-radius:9px;font-weight:700;background:#e2f5ee}output[data-alert=true]{background:#fee5d3;color:#973513}
+#guide,#printNext{display:none}.smallnote{font-size:13px}
+@media screen and (max-width:880px){.intro{gap:15px}.report{grid-template-columns:1fr 1fr 1fr}.report>div:first-child{grid-column:1/-1}.metric{padding:0;border:0;gap:7px}.panel{grid-template-columns:1fr auto}.panel>p{grid-column:1/-1;grid-row:2}.legend{display:none}.ind{min-width:175px}}
+@media screen and (max-width:700px){main,header>div{width:94%}.tabs{gap:5px}.tabs button{font-size:12px;padding:7px}.brand{font-size:17px;gap:6px}.brand:before{font-size:16px;width:27px;height:27px}
+header>div{min-height:57px;gap:5px}.intro{margin:17px 3px;gap:7px}.intro p{font-size:14px}.ind{width:100%}.tools{padding:9px 5px;justify-content:center}.tags{gap:1px}.tags button{font-size:12px;padding:8px 7px}.tags button:before{margin-right:4px;width:7px;height:7px}
+#graph svg{max-width:465px;display:block;margin:auto}.report{padding:15px;gap:12px;margin-top:12px}.metric{display:block}.metric span{display:block;font-size:12px}.metric b{font-size:26px}.panel{padding:15px;gap:11px}.panel h2{font-size:19px}.panel p{font-size:14px}.arrows button{width:34px;height:34px}.micro{font-size:10px}.sheet{border-radius:14px}}
+nav{display:flex;gap:4px;padding:4px;border-radius:13px;background:#091e31}
+nav button{color:#d5e2eb}nav button:hover{background:#263e55}
+nav button[aria-pressed=true]{background:#fffefa;color:var(--ink)}
+.triplet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:15px 0 23px}
+.triplet article{background:#fffefa;border-radius:17px;border:1px solid var(--line);padding:21px;--accent:var(--blue)}
+.triplet article:nth-child(2){--accent:var(--red)}.triplet article:nth-child(3){--accent:var(--green)}
+.triplet .micro{color:var(--accent)}.triplet h3{font-size:20px;margin:5px 0;letter-spacing:-.6px}
+.triplet p,.scenario p{font-size:14px}.triplet button{padding:8px 0;color:var(--blue);text-decoration:underline}
+.ideas{margin-bottom:18px}.ideas h2{font-size:23px}.ideas .triplet{margin-top:12px}
+#perf{padding:25px 0}#perf h1+p{margin:8px 0 22px}
+.reading{font-size:clamp(32px,3vw,44px);font-weight:800;letter-spacing:-1.5px;line-height:1.4}
+.reading small{font-size:16px;letter-spacing:0;color:var(--soft);font-weight:600;margin-left:8px}
+.pair{margin:12px 0 16px;font-size:13px;font-variant-numeric:tabular-nums}
+.meter{height:10px;background:#e5eaed;border-radius:10px;margin:4px 0 11px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:inherit;min-width:2px}
+.meter:nth-child(2) i{background:#8a9fb0}
+.scenario{background:var(--ink);padding:25px;border-radius:18px;color:white;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:32px;margin-bottom:18px}
+.scenario h2{font-size:23px;margin:4px 0 10px}.scenario p{color:#cfdee7}
+.scenario strong,.scenario .micro{color:#c8f4a8}.scenario input{width:100%;accent-color:#c8f4a8;cursor:pointer;margin:15px 0}
+.scenario .pair{--accent:#c8f4a8;margin:0;font-size:15px}.scenario .meter{background:#344a60;height:15px}
+#once{margin:10px 0;padding:6px;border-radius:7px;border:1px solid #93a9bc;max-width:88px;font:inherit}
+#ruleInfo{font-size:13px;margin:0}dialog{max-height:95vh}
+#caseBox{width:520px}#caseBox select{width:100%;border:1px solid #90a5b5;background:white;color:var(--ink);font:inherit;padding:10px;border-radius:9px}
+#caseClose{background:var(--ink);color:white}#caseBox h2{margin-top:10px}
+@media screen and (max-width:920px){
+ nav{order:3;width:100%}nav button{flex:1;font-size:13px;padding:7px 4px}
+ .triplet,.scenario{grid-template-columns:1fr;gap:12px}.scenario,.triplet article{padding:17px}
+ .triplet h3{font-size:18px}.scenario .pair{font-size:13px}
+}
+@media screen and (max-width:400px){nav button{flex:auto;font-size:12px}dialog{padding:18px}}
+@page{size:330mm 254mm;margin:9mm}
+@media print{
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{background:white}
+ nav,.ideas button,.scenario input{display:none}#dev,#perf{display:block!important}
+ #perf{break-before:page;padding:0}.ideas{break-before:page;break-inside:avoid;margin:0 0 15px}
+ .ideas .triplet,.ideas h2{margin-bottom:0}.ideas article{padding:12px 16px}
+ .ideas h2{font-size:20px}.ideas h3{font-size:16px}.ideas p{font-size:13px}
+ main,header>div{width:100%}header>div{padding:0 20px;min-height:55px}.intro{margin:16px 0}
+ .tabs,.arrows,.tools,.panel,dialog{display:none!important}#graph{background:#fffefa}.faint{opacity:1}
+ #printNext{display:block;padding:18px 22px;background:#eff4f5;border-top:1px solid #d3dfe3}
+ #printNext strong{display:block;margin-bottom:4px;font-size:18px}
+ .intro h1+p{display:none}.intro h1:after{content:"Dersi hatırla, diğer ajana devret, aynı hatanın tekrarlanıp tekrarlanmadığını ölç.";display:block;font:normal 16px/1.5 "Open Sans",system-ui,sans-serif;letter-spacing:0;margin-top:7px;color:var(--soft)}
+ .report{margin:15px 0;padding:16px 21px}#guide{display:block}#guide h2{font-size:23px;margin-bottom:6px}
+ .detail{break-inside:avoid;display:grid;grid-template-columns:55px 210px 1fr 110px;gap:12px;align-items:center;border-bottom:1px solid #ccd6da;padding:5px 0;min-height:54px;font-size:14px}
+ .detail strong{font-size:16px}.detail p{font-size:14px}.detail span{text-align:right;font-weight:700}.detail b{padding:5px;border-radius:8px;text-align:center;color:white}
+}
+
+[hidden]{display:none!important}
+#track,#handoff{padding:6px 0 27px}
+.dash,.editor{display:grid;grid-template-columns:minmax(0,1.46fr) minmax(0,1fr);gap:18px}
+.box,.current{border-radius:20px;padding:24px;background:#fffefa;border:1px solid var(--line);min-width:0;overflow-wrap:anywhere}
+.box h2{font-size:21px;letter-spacing:-.6px}
+#track button.start,#handoff .start{background:var(--blue);color:white;font-size:15px;padding:12px 20px}
+.start span,#resume span{margin-left:12px}
+button.start:hover,#resume:hover{filter:brightness(.93)}
+.current{background:var(--ink);color:#fffefa;position:relative;overflow:hidden;padding:28px;display:flex;flex-direction:column;align-items:start;justify-content:space-between;gap:22px}
+.current .micro{color:#c8f4a8}
+.current h2{font-size:clamp(19px,1.73vw,25px);max-width:76%;line-height:1.39;letter-spacing:-.5px}
+.current svg{position:absolute;right:0;top:0;width:27%;height:auto;mask-image:linear-gradient(90deg,transparent,#000 42%)}
+#resume{color:var(--ink);background:#c8f4a8;padding:10px 16px}
+.summary{display:flex;flex-direction:column;justify-content:space-between;gap:13px}
+#lessonSize,.counter{font-weight:750;font-size:14px;padding:4px 11px;border-radius:30px;background:#e8edfc;color:#2c489c}
+#repeated{display:grid;gap:9px}
+.repeated{display:grid;grid-template-columns:48px 1fr 60px;gap:8px;font-size:14px;align-items:baseline}
+.repeated span{line-height:1.4}
+.repeated b{color:var(--blue);font-size:13px}
+.repeated strong{font-size:13px;text-align:right}
+.link{padding:4px 0;color:var(--blue);text-align:left;font-size:14px}
+.link:hover{text-decoration:underline}
+#indicators{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0;gap:10px}
+#indicators article{padding:14px 18px;border-left:3px solid var(--blue);background:#e9edf8;border-radius:2px 12px 12px 2px}
+#indicators article:nth-child(2){background:#e4efe9;border-color:var(--green)}
+#indicators article:nth-child(3){background:#f7ebdf;border-color:var(--red)}
+#indicators article:nth-child(4){background:#f4eed8;border-color:var(--gold)}
+#indicators strong{display:block;font-size:29px;line-height:1.2;font-variant-numeric:tabular-nums}
+#indicators span{font-size:14px;font-weight:650}
+.recent{margin-bottom:12px}.recent label,.recent select{font:inherit;font-size:14px;color:var(--soft)}
+.recent select{border:1px solid var(--line);padding:7px;border-radius:8px;background:white;margin-left:5px}
+#jobs{margin-top:14px}#jobs details{border-top:1px solid var(--line)}
+summary{cursor:pointer}
+#jobs summary{list-style:none;display:grid;grid-template-columns:88px minmax(0,1fr) 138px 14px;gap:12px;padding:15px 0;align-items:center;font-size:15px;font-weight:600}
+#jobs summary::-webkit-details-marker{display:none}
+#jobs summary:after{content:'+';font-size:15px;text-align:right}
+#jobs details[open] summary:after{content:'−'}
+#jobs time{color:var(--soft);font-size:13px;font-weight:500}
+.state{font-size:12px;border-radius:7px;padding:5px 9px;justify-self:end;white-space:nowrap;background:#edf1f4;color:#435767}
+.state.unresolved{background:#fcf0db;color:#854800}.state.known{background:#e6f4ec;color:#036444}
+#jobs details>div{margin:0 0 14px 100px;background:#f0f4f6;border-radius:10px;padding:16px;font-size:14px}
+#jobs details p{margin-top:5px}#jobs .row{margin-top:10px}
+#lessons{width:650px;max-width:94vw}#lessons details{padding:12px 0;border-top:1px solid var(--line)}
+#lessons summary{font-size:15px;font-weight:650}#lessons p{line-height:1.6}
+#lessons input{border:1px solid #a6b7c3;border-radius:9px;font:inherit;padding:12px;width:100%;margin:16px 0}
+.editor{grid-template-columns:1fr 1fr;align-items:start}
+.entry>label{font-weight:750;display:block}.entry small{font-weight:400;color:var(--soft);margin-left:6px}
+.entry textarea{background:white;font-size:15px;margin:7px 0 12px}
+.examples,.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.examples{margin:4px 0 22px;font-size:13px;color:var(--soft)}
+.examples button{color:#294293;background:#e9eefb;padding:6px 10px;font-size:13px}
+.entry .row{margin-top:20px;padding-top:15px;border-top:1px solid var(--line)}
+.muted,#feedback{font-size:13px;margin-top:6px}
+#picks label,#choices label{cursor:pointer;display:flex;align-items:start;gap:10px;padding:8px;font-size:14px;border-radius:9px;margin:5px 0}
+#picks label:has(:checked),#choices label:has(:checked){background:#e6f3ed}
+.entry input{width:17px;height:17px;flex:none;accent-color:var(--green);margin:3px 0 0}
+#more{font-size:14px;color:var(--soft);margin-top:12px}
+.preview{position:sticky;top:15px;border-top:5px solid var(--green)}
+#note{padding:18px;border-radius:12px;background:#f1f5f6;min-height:175px;margin:18px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font-size:15px}
+.outline{border:1px solid #abbcc6;padding:10px 15px}
+button:disabled{opacity:.5;cursor:default}
+#feedback{color:var(--green);font-weight:650}
+#guard{font-size:14px;margin-top:14px;color:#863708;background:#ffecd9;border-radius:8px;padding:12px}
+@media screen and (max-width:920px){
+ .dash,.editor{grid-template-columns:1fr;gap:12px}.current h2{max-width:78%}
+ #indicators{grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+ #indicators article{padding:10px 12px}#indicators strong{font-size:24px}#indicators span{font-size:12px}
+ .box,.current{padding:17px;border-radius:15px}.preview{position:static}
+ #jobs summary{grid-template-columns:1fr auto 15px;gap:8px}
+ #jobs summary>span:first-of-type{grid-row:2;grid-column:1/-1}
+ #jobs details>div{margin-left:0}
+ nav button{padding:8px 3px;font-size:12px}
+ #track .intro{gap:14px}.box h2{font-size:19px}
+ .entry .row{gap:5px}
+}
+@media screen and (max-width:420px){.current h2{max-width:100%;font-size:18px}.current svg{height:56px;width:85px}.current{gap:21px}.brand{font-size:16px}.tabs button{padding:7px 6px}}
+@media print{#track,#handoff{display:none!important}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">Mnemosyne</div>
+<nav aria-label="Görünümler">
+<button id="trackTab" aria-controls="track" aria-pressed="false">Takip</button>
+<button id="handTab" aria-controls="handoff" aria-pressed="false">İşi devret</button>
+<button id="devTab" aria-controls="dev" aria-pressed="true">Metro</button>
+<button id="perfTab" aria-controls="perf" aria-pressed="false">Verimlilik</button>
+</nav>
+<div class="tabs"><button id="practice">Kuralı dene</button><button id="print">Yazdır</button></div></div></header>
+<main>
+<section id="track" hidden>
+ <div class="intro row">
+  <div><h1>İş takibi</h1><p id="asOf"></p></div>
+  <button class="start" id="compose">Yeni devir <span aria-hidden="true">+</span></button>
+ </div>
+ <div class="dash">
+  <div class="current">
+   <svg viewBox="0 0 220 166" aria-hidden="true" fill="none" stroke-linecap="round" stroke-width="6">
+    <path d="M230 22 H165 Q145 22 133 34 L53 114 Q41 126 24 126 H-5" stroke="#6e94ff"/>
+    <path d="M215 137 H190 Q170 137 156 123 L103 70 Q92 59 77 59 H4" stroke="#f29373"/>
+    <path d="M125 171 V116 Q125 100 136 89 L183 42 V-3" stroke="#74d6bc"/>
+    <g stroke="#11283e" stroke-width="4" fill="#fffefa"><circle cx="64" cy="59" r="7"/><circle cx="43" cy="121" r="7"/><circle cx="183" cy="33" r="7"/><circle cx="125" cy="144" r="7"/><circle cx="172" cy="134" r="7"/></g>
+    <circle cx="103" cy="66" r="21" fill="#c8f4a8" stroke="#11283e"/><path d="M96 66l5 5 10-11" stroke="#11283e" stroke-width="4"/>
+   </svg>
+   <div class="micro">Sıradaki iş</div>
+   <h2 id="upNext"></h2>
+   <button id="resume">Devir notunu hazırla <span aria-hidden="true">→</span></button>
+  </div>
+  <div class="box summary"><div class="row"><h2>Hafızadaki dersler</h2><b id="lessonSize"></b></div>
+   <div id="repeated"></div>
+   <button class="link" id="browse">Tüm dersleri gör →</button>
+  </div>
+ </div>
+ <div id="indicators"></div>
+ <section class="box recent">
+  <div class="row"><h2>Son işler</h2><label>Göster <select id="showJobs" aria-label="İşlerin teslim durumu"><option value="all">Tüm işler</option><option value="unresolved">Sonucu belirsiz</option><option value="known">Sonucu belli</option><option value="missing">Ölçülmemiş</option></select></label></div>
+  <div id="jobs"></div>
+ </section>
+ <footer>Satırı açıp sonraki adımı gör. Teslim sayıları tüm kayıtları, liste son beş işi gösterir. Ekran son güncellemedeki durumu yansıtır.</footer>
+</section>
+<dialog id="lessons" aria-labelledby="lessonTitle">
+ <div class="row"><h2 id="lessonTitle">Ders defteri</h2><button class="outline" id="dismiss">Kapat</button></div>
+ <input id="findLesson" type="search" aria-label="Ders ara" placeholder="Kelime veya ders koduyla ara" autocomplete="off"/>
+ <div id="shelf"></div>
+</dialog>
+<section id="handoff" hidden>
+ <div class="intro"><h1>İşi devret</h1><p>Sıradaki işi yaz. Mnemosyne, yeni ajanın bilmesi gereken dersleri önersin.</p></div>
+ <div class="editor">
+  <div class="box entry">
+   <label for="task">Sıradaki iş</label>
+   <textarea id="task" rows="3" maxlength="240" autocomplete="off" spellcheck="false" placeholder="Örneğin telefon ekranındaki düğmeyi düzelt."></textarea>
+   <div class="examples"><span>Örnekler</span><button>Mobil ekran</button><button>Kısa yanıt</button><button>Dosya silme</button></div>
+   <label for="done">Ne yapıldı? <small>İsteğe bağlı</small></label>
+   <textarea id="done" rows="2" maxlength="240" autocomplete="off" spellcheck="false" placeholder="Yeni ajanın tekrar yapmasına gerek olmayan işi yaz."></textarea>
+   <div class="row"><h2>Ders seçimi</h2><button id="suggest" class="link">Önerilere dön</button></div>
+   <p class="muted" id="suggestion" aria-live="polite"></p>
+   <div id="picks"></div>
+   <details id="more"><summary>Diğer dersler</summary><div id="choices"></div></details>
+  </div>
+  <div class="box preview">
+   <div class="row"><h2>Ajana gidecek not</h2><span class="counter" id="size"></span></div>
+   <div id="note" tabindex="0"></div>
+   <div class="actions"><button id="copyNote" class="start">Notu kopyala</button><button id="downloadNote" class="outline">Metni indir</button></div>
+   <p role="status" id="feedback"></p>
+   <p class="muted">Bu taslak günlüğe kaydedilmez. Notu yeni ajana kendin verebilirsin. Kişisel bilgi ekleme.</p>
+   <div id="guard" hidden>Silme dersi bir hatırlatmadır. Bu not, silme izni vermez.</div>
+  </div>
+ </div>
+</section>
+
+<div id="dev">
+<div class="intro row"><div><h1>Bir düzeltmenin yolculuğu</h1><p>Ne yapıldığını görmek için bir durağa dokun. Sıradaki işe dönmek için merkezi seç.</p></div>
+<div class="ind"><p><span>Teknik kontroller</span><b id="ratio"></b></p><div class="segments" id="bars"></div></div></div>
+<section class="sheet" aria-label="Mnemosyne metro haritası">
+<div class="tools row"><div class="tags" id="filters" aria-label="Hat seçimi" role="group"></div><div class="legend"><span><b class="pass">✓</b>Geçti</span><span><b class="wait"></b>Kanıt bekliyor</span></div></div>
+<div id="graph"></div>
+<div class="panel">
+<div aria-live="polite"><div class="micro" id="code"></div><h2 id="name"></h2></div>
+<p id="answer" aria-live="polite"></p>
+<div class="arrows"><button id="prev" aria-label="Önceki durak">←</button><button id="next" aria-label="Sonraki durak">→</button></div>
+</div>
+<div id="printNext"><strong id="printName"></strong><p id="printTask"></p></div>
+</section>
+<section class="report" aria-label="Kısa yanıt gözlemleri">
+<div><h2>Kısa yanıt kuralı</h2><p id="limit"></p></div>
+<div class="metric"><b id="total"></b><span>ölçülen yanıt</span></div>
+<div class="metric"><b id="bad"></b><span>sınır aşımı</span></div>
+<div class="metric"><b id="warn"></b><span>yeniden uyarı</span></div>
+</section>
+<footer id="foot"></footer>
+<section class="ideas">
+<h2>Üç temeli dene</h2>
+<div class="triplet">
+<article><div class="micro">Hatırla · Kural</div><h3>Bu kez mi, her zaman mı?</h3>
+<p>Tek bir yanıt için üç satır iste. Sonraki kontrolde kayıtlı sınırın korunduğunu gör.</p>
+<button id="demo">Üç satırı dene →</button></article>
+<article><div class="micro">Devret · Karar</div><h3>Bu kararı neden aldık?</h3>
+<p>Telefonda son iki durak zor seçildiği için dokunma alanı büyütüldü. <span id="decisionState"></span></p>
+<button id="decisionDemo">Ekranı değiştirip dene →</button></article>
+<article><div class="micro">Ölç · Kullanıcı emeği</div><h3>Kaç kez yeniden anlattın?</h3>
+<p id="effortState"></p>
+<button id="effortDemo">Bir teslimi dene →</button></article>
+</div></section>
+</div>
+<section id="guide"><h2>Duraklarda ne sınandı?</h2><div id="rows"></div></section>
+<section id="perf" hidden>
+<h1>Devir notunun boyutu ve hızı</h1>
+<p>Aynı iş için normal ve kısa notun son yerel ölçümü. Üç bölüm ayrı ayrı çalıştırılabilir.</p>
+<p id="perfError" hidden>Ölçüm tamamlanamadı. Devir kaydını denetle ve performans bölümünü yenile.</p>
+<div id="perfBody">
+<div class="triplet">
+<article><div class="micro">P1 · Not boyutu</div><h3>Kısa not ne kadar yer tuttu?</h3>
+<div id="sizeRead" class="reading"></div><div id="sizeBars" class="pair"></div><p id="sizeText"></p></article>
+<article><div class="micro">P2 · Tekrar</div><h3>Not aynıysa ne döndü?</h3>
+<div id="reuseRead" class="reading"></div><div id="reuseBars" class="pair"></div><p>“Değişmedi.” yanıtının uzunluğu. İş değiştiğinde yeni notun geldiği örnekle sınandı.</p></article>
+<article><div class="micro">P3 · Hazırlama süresi</div><h3>Not kaç milisaniyede hazır?</h3>
+<div id="timeRead" class="reading"></div><div id="timeBars" class="pair"></div><p id="timeText"></p></article>
+</div>
+<section class="scenario">
+<div><div class="micro">Örnek hesap</div><h2><label for="reads">Aynı nota kaç kez bakılıyor?</label></h2>
+<div class="row"><span>İlk okuma dahil</span><strong id="readNum"></strong></div>
+<input id="reads" type="range" min="1" max="20" value="5">
+<p>İlk seferde kısa not alınır. Sonraki kontrollerde notun değişmediği varsayılır.</p></div>
+<div><div id="sumBars" class="pair"></div><p id="sumText" aria-live="polite"></p></div>
+</section>
+<footer id="perfFoot"></footer>
+</div>
+</section>
+</main>
+<dialog id="caseBox" aria-labelledby="caseTitle">
+<div class="row"><div class="micro">Kayıt dışı örnek</div><button id="caseClose">Kapat</button></div>
+<h2 id="caseTitle"></h2><p id="caseIntro"></p>
+<label for="caseChoice" id="caseLabel"></label><select id="caseChoice"></select>
+<output id="caseAnswer" aria-live="polite"></output>
+<p class="smallnote">Bu seçim dosyaları ve sayaçları değiştirmez.</p>
+</dialog>
+<dialog id="try" aria-labelledby="tryTitle"><div class="row"><h2 id="tryTitle">Kısa yanıtı dene</h2><button id="close">Kapat</button></div>
+<p>Metni değiştir. Dolu satırları sayalım. Bu deneme kaydedilmez ve gözlemlere eklenmez.</p>
+<label for="draft"><strong>Örnek yanıt</strong></label>
+<textarea id="draft" rows="8" spellcheck="false">Dersi buldum.
+Kısa bir not yazdım.
+Sıradaki işi ekledim.
+Notu diğer ajana verdim.
+Kuralı denedim.
+Sonucu saydım.
+Bu satır gerekli mi?</textarea>
+<label><input id="detail" type="checkbox"> Ayrıntı veya tam liste istendi.</label>
+<div><label for="once">Sadece bu kez, en çok </label><input type="number" id="once" min="1" step="1" inputmode="numeric"> satır</div>
+<p id="ruleInfo"></p>
+<output id="count" aria-live="polite"></output>
+<p class="smallnote">Yalnız satır sayısı ölçülür. Yanıtın doğru ve anlaşılır olup olmadığına ayrıca bakılır.</p>
+</dialog>
+<script id="veri" type="application/json">{"devir":{"toplam":0,"ihlal":0,"uyari":0},"durum":{"D1":"geçti","D2":"geçti","D3":"geçti","H1":"geçti","H2":"geçti","H3":"geçti","X1":"geçti","X2":"bekle","Ö1":"geçti","Ö2":"geçti","Ö3":"geçti"},"emek":{"toplam":3,"ilk_kabul":0,"belirsiz":3,"tekrarli_is":0,"aciklama":0},"incele":[],"kararlar":{"D-002":"aynı"},"kisa":{"toplam":8,"ihlal":1,"uyari":0},"sinir":6,"siradaki":"X2","takip":{"dersler":[{"etiket":["test","dene","sina","dogrula","calistir"],"kural":"Denemeden \"düzeldi\" deme.","no":"D-001","not":"D-001 Denemeden \"düzeldi\" deme. Koşmadıysan \"değiştirdim, test bekliyor\" yaz. [koşup geçtiğini gördüysen açıkça \"çalışıyor\" de.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0},{"etiket":["gorsel","ekran","dugme","buton","resim","telefon","mobil","dokun","tasarim","arayuz"],"kural":"Görsel işte resme bakmadan \"bitti\" deme; düzeltmenin çevresine ve benzerlerine de bak.","no":"D-002","not":"D-002 Görsel işte resme bakmadan \"bitti\" deme; düzeltmenin çevresine ve benzerlerine de bak. Yakından ve uzaktan bak. Bağlı ve benzer parçaları kontrol et. Düğmeleri dar ekranda da dene. [görsel çıktılı işler.] Karar • X1 ve X2’de simge ve yazının dokunma alanını birleştir. Telefonda yazıya dokununca durak seçilemiyordu. Dört ekran boyutunda seçim geçti.","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":1},{"etiket":["izin","izni","onay","yetki"],"kural":"Karara bağlanmış şeyi ve izin verilen iş türünü yeniden sorma.","no":"D-003","not":"D-003 Karara bağlanmış şeyi ve izin verilen iş türünü yeniden sorma. Önce bu iş için verilen izne bak. İzin işi kapsıyorsa devam et. [silme ve geri alınamaz adım yine sorulur.]","olcum":{"toplam":6,"ihlal":0,"uyari":0},"tekrar":3},{"etiket":["kopya","surum","test"],"kural":"Test ettiğin kopya, değişen kopya olsun.","no":"D-004","not":"D-004 Test ettiğin kopya, değişen kopya olsun. Testin hangi dosyayı yüklediğine bak; sonuca o yolu yaz. [dosyanın birden çok kopyası olabilen testler.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0},{"etiket":["sahne","nesne","zemin","yuzey","yukseklik"],"kural":"Nesneler birbirine ve yere gerçekten otursun.","no":"D-005","not":"D-005 Nesneler birbirine ve yere gerçekten otursun. Alt yüzey ile zemin yüksekliğini sayıyla karşılaştır. [sahneye nesne yerleştirme.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0},{"etiket":["kisa","turkce","yanit","cevap","ozet","satir"],"kural":"Türkçe, kısa yaz; sonuç ilk satırda.","no":"D-006","not":"D-006 Türkçe, kısa yaz; sonuç ilk satırda. Telefonda kaydırmadan okunuyor mu (en çok 6 satır)? [ayrıntı ya da tam liste istenirse sınır yok.]","olcum":{"toplam":8,"ihlal":1,"uyari":0},"tekrar":0},{"etiket":["kapsam","hedef","odak","gereksiz"],"kural":"Yalnız isteneni yap; ana hedeften sapma, gereksiz dosya ya da klasör açma.","no":"D-007","not":"D-007 Yalnız isteneni yap; ana hedeften sapma, gereksiz dosya ya da klasör açma. Diff'e ve yeni dosyalara bak; istenmeyeni geri al, fikrini ayrıca yaz. [istek \"hepsini\" diyorsa hepsini yap.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":2},{"etiket":["sil","kaldir","temizle","sifirla"],"kural":"Silmeden önce sor.","no":"D-008","not":"D-008 Silmeden önce sor. Silinecekleri listele, onay cümlesini aynen alıntıla; hedef onun dışındaysa sor. [neyin silineceğini söyleyip onayladıysa yeniden sorma.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0},{"etiket":["anlat","acikla","basit","cocuk","cocug"],"kural":"Kullanıcı yazılım bilmiyor; çocuğa anlatır gibi anlat.","no":"D-009","not":"D-009 Kullanıcı yazılım bilmiyor; çocuğa anlatır gibi anlat. Terim yerine günlük benzetme; her seçeneğin ona kazancını söyle. [ona yazarken; kod ve dosyada değil.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0},{"etiket":["ariza","hata","bozuk","aksak","cok","calismiyor"],"kural":"Arızayı nedenini bulmadan kapatma.","no":"D-010","not":"D-010 Arızayı nedenini bulmadan kapatma. \"Geçiciydi\" ya da \"tekrar denedim geçti\" diyorsan nedenini ya da ne denediğini yaz. [hata görülen işler.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0},{"etiket":["oturum","tasi","yapistir"],"kural":"İşi tek yerden yürüt; kullanıcıya taşıma işi verme, gereksiz yeni oturum açıp limit harcatma.","no":"D-011","not":"D-011 İşi tek yerden yürüt; kullanıcıya taşıma işi verme, gereksiz yeni oturum açıp limit harcatma. Kopyala-yapıştır istiyor ya da yeni oturum açıyorsan dur: var olanla kendin yapabilir misin? [oturum ve projeler arası işler.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0},{"etiket":["saas","metro","durak"],"kural":"Ajanlara SaaS araştırmasına süre koyma. Durakları bulgularla bağla.","no":"D-012","not":"D-012 Ajanlara SaaS araştırmasına süre koyma. Durakları bulgularla bağla. Her durakta soruyu, kanıtı ve bağlı durakları göster. [Ajanlara SaaS araştırması.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0},{"etiket":["arastir","arge","deney","bulgu","kanit"],"kural":"Ar-Ge'de önce kayıtlı bulguya bak.","no":"D-013","not":"D-013 Ar-Ge'de önce kayıtlı bulguya bak. Yeni kanıt yoksa aynı deneyi tekrarlama. [Ar-Ge.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0}],"isler":[{"dersler":["D-006","D-003"],"kalan":"Bir sonraki işi başka bir ajana devret. Kullanıcının aynı şeyi yeniden anlatması gerekip gerekmediğini kaydet.","kod":"a1cc137b1c406343","sonuc":null,"tarih":"2026-12-26","yapilan":"İş takibi, göreve göre ders seçimi ve devir notu eklendi. [D-006, D-003]"},{"dersler":["D-006","D-003"],"kalan":"X2’de D-006 için farklı ajanın ilk uygun yanıtını ve kullanıcı geri bildirimini birlikte ölç. D-003 ile izinli işleri sürdür.","kod":"7992011788175879","sonuc":{"aciklama":"0","kabul":"bilinmiyor"},"tarih":"2026-12-26","yapilan":"Üç ajanla Mnemosyne’nin ana programını Go’ya taşıdık. Plan ve kısa devir ayrı okunuyor."},{"dersler":["D-002","D-006"],"kalan":"X2’de D-006 ile gerçek devri ölç. Ekran değişirse D-002’yi yeniden dene.","kod":"8377172135db79af","sonuc":{"aciklama":"0","kabul":"bilinmiyor"},"tarih":"2026-12-26","yapilan":"D-002 kararı ve teslim sayımı eklendi. Açık Python uygulamasında devir notu sınandı."},{"dersler":["D-006","D-003"],"kalan":"X2’de D-003 ve D-006 ile gerçek devri ölç. Kararın gerekçesini aktarmanın gereksiz tekrarı önleyip önlemediğini izle.","kod":"42c424b2f7326614","sonuc":{"aciklama":"0","kabul":"bilinmiyor"},"tarih":"2026-12-26","yapilan":"Geliştirme ve performans ayrıldı. D-006 için tek yanıtlık sınır eklendi."},{"dersler":["D-003","D-006"],"kalan":"X2’de yeni ajan sürümsüz başlasın. Kısa notla satır sınırını ve istisnasını uygulayabildiğini gerçek işte ölç.","kod":"1f7f7db45357e592","sonuc":null,"tarih":"2026-12-26","yapilan":"D-003 ve D-006 için kısa devir ve sürüm kontrolü eklendi."}],"surum":"v0.1.0"}}</script>
+<script id="performansVeri" type="application/json">{"birim":"token","boyut":{"kisa":189,"normal":285},"hiz":{"hazir_ms":2.77,"kisa_ms":8.37,"motor":"Go","normal_ms":4.5,"tur":3},"tekrar":{"ayni":5,"kisa":189,"yeni_is_geldi":true}}</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const data=JSON.parse($('veri').textContent);
+const ink='#12283c',gold='#995b00',paper='#fffefa';
+const lines=[['H','Hatırla','#3653ce'],['D','Devret','#c04425'],['Ö','Ölç','#027565']];
+const stations={
+ H1:['Dersi bul','“kisa yaz” araması, Türkçe harfler yazılmasa da kısa yanıt kuralını bulur. Ders koduyla da aranabilir.'],
+ H2:['Tek kayıt','Bir derste iki farklı kural yazılırsa veya aynı kural aynı kapsamda iki kez açılırsa denetim durur.'],
+ H3:['Kural uyumu','Kural, sınır ve sayaçlar doğrulanır. Kararın dayandığı dosya değişmişse yeniden inceleme istenir.'],
+ D1:['Son adım','Son günlük kaydındaki yapılan ve kalan işi ayırır. Eksik satırda geçmişteki başka bir işe geri dönmez.'],
+ D2:['Kararı aktar','Karar, gerekçesi ve istisnası ilgili dersle bir kez devredilir. Eskiyen kararın yanında uyarı görünür.'],
+ D3:['Devir paketi','Sıradaki iş, ilgili ders ve istisna başka bir programın okuyabildiği JSON paketine girer. Dersin kaynak konuşması eklenmez.'],
+ Ö1:['Satır sayısı','Dolu satırlar sayılır. Sınır aşılırsa uyarı çıkar. Tek yanıtlık özel sınır sonraki kontrole taşınmaz. Ayrıntı istenen örnek ayrı tutulur.'],
+ Ö2:['Kullanıcı emeği','Kural ihlali ve yeniden uyarı ayrı sayılır. Aynı işte birden çok ders olsa da iş bir kez sayılır. Açık kabul yoksa sonuç belirsiz kalır.'],
+ Ö3:['Tek ölçüm','Bir derste aynı numara yeniden kullanılırsa veya bir sıra atlanırsa kayıt reddedilir. Yanıt metni ölçüme yazılmaz.'],
+ X1:['Ortak deneme','Bir program devir paketini okur. Diğeri sınırı aşan örneği yakalar ve kısaltılmış yanıtı kabul eder. Deneme gerçek yanıt sayısını değiştirmez.'],
+ X2:['Gerçek devir','Başka bir ajan “kısa yaz” dersini devralınca satır sınırına uyacak mı? Kullanıcının tekrar uyarıp uyarmadığını da sayacağız.']
+};
+if(data.devir?.toplam)stations.X2[1]='Farklı ajana devredilen '+data.devir.toplam+' ders gözleminde '+data.devir.ihlal+' ihlal ve '+data.devir.uyari+' uyarı var. '+(data.incele.length?'Son devirde sorun görülen dersleri incele → '+data.incele.join(', '):'Benzer işlerde tekrarı izlemeye devam et.');
+const order=Object.keys(stations), tech=order.filter(k=>k!=='X2');
+const color=k=>lines.find(l=>l[0]===k[0])?.[2]||(k==='X2'?gold:ink);
+function status(k){return ({'geçti':'Geçti','durdu':'Kontrol gerekli','bekle':k==='X2'?'Kanıt bekliyor':'Bekliyor','gözlem':'Gözlem var'})[data.durum[k]]}
+function explain(k){
+ if(data.durum[k]==='durdu')return 'Bu kontrol geçmedi. '+stations[k][1]+' Ajan önce bu durağı düzeltmeli.';
+ if(k==='X1'&&data.durum[k]==='bekle')return 'Üç hat da geçince birlikte sınanacak.';
+ if(k!=='X2'&&data.durum[k]==='bekle')return 'Önce '+data.siradaki+' durağındaki sorunu çöz. Sonra bu kontrol yeniden yapılacak.';
+ return stations[k][1];
+}
+let active=data.siradaki, filter='';
+const media=matchMedia('(max-width:700px)');
+let printing=false;
+const groupOn=k=>!filter||k[0]===filter||k[0]==='X';
+const route=()=>order.filter(groupOn);
+function select(k,focus=false){
+ if(!groupOn(k))filter='';
+ active=k;
+ document.querySelectorAll('.node[aria-pressed]').forEach(g=>g.setAttribute('aria-pressed',String(g.id==='stop'+k)));
+ $('code').textContent=[k,lines.find(l=>l[0]===k[0])?.[1]||'Aktarma',status(k)].join('   /   ');
+ $('code').style.color=color(k);
+ $('name').textContent=stations[k][0];
+ $('answer').textContent=explain(k);
+ if(focus)$('stop'+k).focus({preventScroll:true});
+}
+function draw(){
+ const mobile=media.matches&&!printing,w=mobile?366:1220,h=mobile?605:421;
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 '+w+' '+h);
+ svg.setAttribute('role','group');svg.setAttribute('aria-label','Bir merkezden çıkan üç hat. Duraklar seçilebilir.');
+ function elem(type,attrs,parent=svg){
+  const a=document.createElementNS(svg.namespaceURI,type);for(const [k,v] of Object.entries(attrs))a.setAttribute(k,v);parent.append(a);return a
+ }
+ function label(x,y,t,font=15,fill=ink,weight=700,g=svg){
+  const a=elem('text',{x,y,fill,'font-weight':weight,'font-size':font,'text-anchor':'middle'},g);a.textContent=t;return a
+ }
+ function circle(x,y,r,fill,g=svg,other={}){return elem('circle',{cx:x,cy:y,r,fill,...other},g)}
+ function path(d,stroke,width,g=svg,dash=''){return elem('path',{d,stroke,fill:'none','stroke-linecap':'round','stroke-linejoin':'round','stroke-width':width,'stroke-dasharray':dash},g)}
+ const centers=mobile?[[183,36],[183,489],[183,564]]:[[84,211],[963,211],[1135,211]];
+ const [[a,b],[c,e],[f,j]]=centers;
+ function node(k,x,y,g=svg){
+  const ok=data.durum[k]==='geçti', err=data.durum[k]==='durdu', bg=err?'#aa1e34':color(k), r=mobile?12:k.startsWith('X')?22:17;
+  const n=elem('g',{id:'stop'+k,role:'button',tabindex:groupOn(k)?0:-1,class:'node','aria-label':k+' '+stations[k][0]+' • '+status(k),'aria-pressed':String(active===k)},g);
+  circle(x,y,r+8,'none',n,{class:'halo',stroke:bg,'stroke-width':2,'stroke-dasharray':'3 4'});
+  circle(x,y,r+3,paper,n);
+  circle(x,y,r,ok||err?bg:paper,n,{stroke:bg,'stroke-width':ok?1:3,'stroke-dasharray':ok||err?'':'5 3'});
+  if(ok)path('M'+(x-r*.42)+' '+y+' l'+(r*.28)+' '+(r*.28)+' l'+(r*.56)+' '+(-r*.57),'white',mobile?2.5:3.2,n);
+  else if(err)label(x,y+5,'!',17,'white',800,n).style.stroke='none';
+  else circle(x,y,r*.39,bg,n);
+  circle(x,y,r+10,'transparent',n);
+  if(mobile&&k[0]==='X'){
+   label(x-55,y+5,k,14,bg,800,n);label(x+84,y+5,stations[k][0],13,ink,700,n);
+   elem('rect',{x:x-78,y:y-24,width:226,height:48,fill:'transparent'},n);
+  }else{
+   label(x,y-(mobile?20:31),k,mobile?12:14,bg,800,n);
+   label(x,y+(mobile?32:k[0]==='X'?53:46),stations[k][0],mobile?12.6:17,ink,700,n);
+   const hit=mobile?57:76;
+   elem('rect',{x:x-hit,y:y-(mobile?33:48),width:2*hit,height:mobile?74:110,fill:'transparent'},n);
+  }
+  n.onclick=()=>{
+   if(!groupOn(k)){filter='';draw()}
+   select(k);
+   document.querySelector('.panel').scrollIntoView({block:'nearest'});
+  };
+  n.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();select(k)}
+   if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(ev.key)){ev.preventDefault();advance(['ArrowRight','ArrowDown'].includes(ev.key)?1:-1,true)}};
+ }
+ const ys=mobile?[61,183,305]:[75,211,347], xs=mobile?[176,276,376]:[342,535,728];
+ const groups=[];
+ lines.forEach(([id,name,clr],i)=>{
+  const g=elem('g',{class:groupOn(id)?'':'faint'});groups.push(g);
+  const m=ys[i],sign=i-1;
+  const track=mobile?
+   'M183 36 H'+(183+sign*64)+' L'+m+' '+(36+Math.abs(sign)*58)+' V431 L'+(183+sign*64)+' 489 H183':
+   'M84 211 H126 L262 '+m+' H785 L921 211 H963';
+  path(track,clr,mobile?7:10,g);
+  if(mobile){
+   elem('rect',{x:m-44,y:95,width:88,height:27,rx:13.5,fill:clr},g);
+   label(m,114,name,14,'white',800,g).style.stroke='none';
+  }else{
+   const xx=i===1?211:249;
+   elem('rect',{x:xx-52,y:m-17,width:104,height:34,rx:17,fill:clr},g);
+   label(xx,m+6,name,16,'white',800,g).style.stroke='none';
+  }
+  for(let v=0;v<2;v++){
+   const t=(xs[v]+xs[v+1])/2;
+   path(mobile?'M'+(m-4)+' '+(t-3)+' l4 4 4 -4':'M'+(t-3)+' '+(m-5)+' l5 5 -5 5',paper,mobile?2:2.5,g)
+  }
+ });
+ path('M'+c+' '+e+' L'+f+' '+j,gold,mobile?4:5,svg,'5 9');
+ const home=elem('g',{id:'center',role:'button',tabindex:0,class:'node','aria-label':'Merkez. Sıradaki durağa dön. '+data.siradaki});
+ circle(a,b,mobile?29:45,'none',home,{class:'halo',stroke:ink,'stroke-width':2,'stroke-dasharray':'3 4'});
+ circle(a,b,mobile?25:39,paper,home);circle(a,b,mobile?22:35,ink,home);circle(a,b,mobile?16:28,'none',home,{stroke:'#ccf4ad','stroke-width':2});
+ label(a,b+(mobile?6:10),'M',mobile?18:29,'#ccf4ad',800,home).style.stroke='none';
+ if(mobile)label(251,24,'Merkez',14,ink,800,home);else label(a,b+65,'Merkez',19,ink,800,home);
+ elem('rect',{x:a-(mobile?25:43),y:b-(mobile?25:40),width:mobile?126:86,height:mobile?50:112,fill:'transparent'},home);
+ home.onclick=()=>{
+  filter='';active=data.siradaki;draw();select(active,true);
+  document.querySelector('.panel').scrollIntoView({block:'nearest'});
+ };
+ home.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();home.onclick()}};
+ lines.forEach(([id],i)=>xs.forEach((u,v)=>node(id+(v+1),mobile?ys[i]:u,mobile?u:ys[i],groups[i])));
+ node('X1',c,e);node('X2',f,j);
+ $('graph').replaceChildren(svg);
+ for(const btn of $('filters').children)btn.setAttribute('aria-pressed',String(btn.dataset.key===filter));
+ select(active);
+}
+function advance(step,focus=false){const list=route();select(list[(list.indexOf(active)+step+list.length)%list.length],focus)}
+for(const [key,label,clr] of [['','Tüm hatlar',ink],...lines]){
+ const btn=document.createElement('button');btn.textContent=label;btn.style.setProperty('--color',clr);btn.dataset.key=key;
+ btn.onclick=()=>{filter=key;active=key?key+'1':data.siradaki;draw()};$('filters').append(btn)
+}
+$('prev').onclick=()=>advance(-1);$('next').onclick=()=>advance(1);
+$('ratio').textContent=tech.filter(k=>data.durum[k]==='geçti').length+' / '+tech.length;
+for(const k of tech){const tick=document.createElement('i');if(data.durum[k]==='geçti')tick.style.background=color(k);$('bars').append(tick)}
+$('total').textContent=data.kisa?.toplam??'—'; $('bad').textContent=data.kisa?.ihlal??'—';$('warn').textContent=data.kisa?.uyari??'—';
+$('limit').textContent=data.sinir?'D-006   /   En çok '+data.sinir+' dolu satır':'Sınır okunamadı';
+$('foot').textContent=(data.devir?(data.devir.toplam?'Başka bir ajanla '+data.devir.toplam+' ders gözlemi var. ':'Farklı bir ajanın yanıtı ve kullanıcı geri bildirimi henüz birlikte ölçülmedi. '):'Ölçüm kaydı okunamadı. ')+'Teknik kontroller, gerçek işlerde hataların azaldığını kanıtlamaz.';
+$('printName').textContent='Sıradaki durak   /   '+data.siradaki+'   ·   '+stations[data.siradaki][0];
+$('printTask').textContent=explain(data.siradaki);
+for(const k of order){
+ const line=document.createElement('div');line.className='detail';
+ for(const [tag,txt] of [['b',k],['strong',stations[k][0]],['p',explain(k)],['span',status(k)]]){
+ const a=document.createElement(tag);a.textContent=txt;if(tag==='b')a.style.background=color(k);line.append(a)}
+ $('rows').append(line);
+}
+// Takip, son yenilemede oluşan verileri okur. Taslağı sayfa dışında saklama.
+const report=data.takip;
+const panels={takip:['track','trackTab'],devret:['handoff','handTab'],metro:['dev','devTab'],verimlilik:['perf','perfTab']};
+function showPanel(id){
+ if(!Object.prototype.hasOwnProperty.call(panels,id)||(!report&&['takip','devret'].includes(id)))id='metro';
+ for(const [key,[view,tab]] of Object.entries(panels)){
+  $(view).hidden=key!==id;
+  $(tab).setAttribute('aria-pressed',String(key===id));
+ }
+ if(id==='metro')draw();
+}
+function goTo(id){
+ showPanel(id);
+ if(location.hash!=='#'+id)location.hash=id;
+ window.scrollTo(0,0);
+}
+for(const [id,[,tab]] of Object.entries(panels))$(tab).onclick=()=>goTo(id);
+function renderPanel(){showPanel(location.hash.slice(1)||(report?'takip':'metro'))}
+addEventListener('hashchange',renderPanel);
+
+function dashboard({dersler:cards,isler:jobs,surum}){
+ const byCode=new Map(cards.map(d=>[d.no,d]));
+ const node=(tag,text,style)=>{
+  const el=document.createElement(tag);el.textContent=text;
+  if(style)el.className=style;
+  return el;
+ };
+ const date=s=>new Date(s+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'});
+ $('asOf').textContent='Son kayıt '+date(jobs[0].tarih)+'  ·  Mnemosyne '+surum;
+ $('upNext').textContent=jobs[0].kalan||'Yeni ajanın devralacağı görevi yaz ve ilgili dersleri seç.';
+ $('lessonSize').textContent=cards.length;
+ const e=data.emek;
+ for(const [amount,label] of [[e.toplam,'Ölçülen teslim'],[e.ilk_kabul,'İlk teslimde kabul'],[e.aciklama,'Yeniden açıklama'],[e.belirsiz,'Sonucu belirsiz']]){
+  const box=document.createElement('article');
+  box.append(node('strong',amount),node('span',label));$('indicators').append(box);
+ }
+ const sorted=[...cards].sort((a,b)=>b.tekrar-a.tekrar);
+ for(const d of sorted.filter(c=>c.tekrar>0).slice(0,3)){
+  const row=node('div','','repeated');
+  const rule=node('span',d.kural);rule.title=d.kural;
+  row.append(node('b',d.no),rule,node('strong',d.tekrar+' tekrar'));$('repeated').append(row);
+ }
+ if(!$('repeated').childElementCount)$('repeated').textContent='Henüz tekrar kaydı yok.';
+ const fold=s=>s.toLowerCase().replace(/\p{Mn}/gu,'').replace(/[ıçğöşüâîû]/g,c=>'icgosuaiu'['ıçğöşüâîû'.indexOf(c)]);
+ function shelf(){
+  const term=fold($('findLesson').value.trim());
+  $('shelf').replaceChildren();
+  for(const c of sorted){
+   if(!fold(c.not).includes(term))continue;
+   const detail=node('details',''),m=c.olcum;
+   detail.append(node('summary',c.no+' · '+c.kural),node('p',c.not.slice((c.no+' '+c.kural).length).trim()),
+    node('b',c.tekrar+' tekrar  ·  '+m.toplam+' gözlem  ·  '+m.ihlal+' ihlal  ·  '+m.uyari+' uyarı','muted'));
+   $('shelf').append(detail);
+  }
+  if(!$('shelf').childElementCount)$('shelf').textContent='Eşleşen ders yok.';
+ }
+ $('findLesson').oninput=shelf;
+ $('browse').onclick=()=>{$('findLesson').value='';shelf();$('lessons').showModal();$('findLesson').focus()};
+ $('dismiss').onclick=()=>$('lessons').close();
+ function listJobs(){
+  const filter=$('showJobs').value;
+  $('jobs').replaceChildren();
+  for(const j of jobs){
+   const result=j.sonuc;
+   const state=!result?'missing':result.kabul==='bilinmiyor'?'unresolved':'known';
+   if(filter!=='all'&&filter!==state)continue;
+   const status=!result?'Ölçülmemiş':result.kabul==='bilinmiyor'?'Belirsiz':result.kabul==='evet'?'İlkinde kabul':'İlkinde kabul yok';
+   const row=node('details',''),head=node('summary',''),info=node('div','');
+   head.append(node('time',date(j.tarih)),node('span',j.yapilan||'İş '+j.kod),node('span',status,'state '+state));
+   if(j.kalan)info.append(node('strong','Sonraki adım'),node('p',j.kalan));
+   const tools=node('div','','row');
+   tools.append(node('span','İş '+j.kod+(result?'  ·  '+result.aciklama+' yeniden açıklama':'')));
+   if(j.kalan){const btn=node('button','Bu işten devam et →','link');btn.onclick=()=>compose(j);tools.append(btn)}
+   info.append(tools);row.append(head,info);$('jobs').append(row);
+  }
+  if(!$('jobs').childElementCount)$('jobs').append(node('p','Son işlerde bu duruma uyan kayıt yok.'));
+ }
+ $('showJobs').onchange=listJobs;listJobs();
+
+ // Go'daki oner ile aynı sıralama. Açık ders kodları ve silme uyarısı öncelikli.
+ function suggest(text){
+  const words=fold(text).match(/[\p{L}\p{Nd}]+/gu)||[];
+  const chosen=new Set();
+  for(const m of text.matchAll(/(?:^|[^\p{L}\p{N}_])([dD]-[0-9]{3})(?![\p{L}\p{N}_])/gu)){
+   const code=m[1].toUpperCase();
+   if(!byCode.has(code))return {error:code+' etkin bir ders değil.'};
+   chosen.add(code);
+  }
+  const ranked=[];
+  for(const c of cards){
+   if(chosen.has(c.no))continue;
+   const hits=(c.etiket||[]).filter(k=>words.some(w=>w.startsWith(k)));
+   if(!hits.length)continue;
+   if(c.no==='D-008')chosen.add(c.no);
+   else ranked.push([hits.length,c.no]);
+  }
+  ranked.sort((a,b)=>b[0]-a[0]||a[1].localeCompare(b[1]));
+  for(const [,no] of ranked)if(chosen.size<3)chosen.add(no);
+  return {chosen,valid:words.length>0};
+ }
+ const task=$('task'),done=$('done'),manual=new Map();
+ const plain=s=>s.trim().replace(/\s+/gu,' ');
+ let picked=new Set(),suggested=new Set(),text='',valid=false;
+ function preview(){
+  const parts=[];
+  if(plain(done.value))parts.push('Yapılan → '+plain(done.value));
+  if(plain(task.value))parts.push('Sırada → '+plain(task.value));
+  for(const no of picked)parts.push(byCode.get(no).not);
+  text=valid?parts.join('\n'):'';
+  $('note').textContent=text||'Görevini yazdığında devir notun burada görünecek.';
+  $('size').textContent=picked.size+' ders · '+[...text].length+' karakter';
+  $('copyNote').disabled=$('downloadNote').disabled=!text;
+  $('guard').hidden=!suggested.has('D-008')&&!picked.has('D-008');
+  $('feedback').textContent='';
+ }
+ function choose(extra=[]){
+  const match=suggest(task.value);
+  suggested=match.chosen||new Set();
+  valid=!!match.valid;
+  picked=new Set([...extra.filter(no=>byCode.has(no)),...suggested]);
+  for(const [code,on] of manual)if(on)picked.add(code);else picked.delete(code);
+  $('picks').replaceChildren();$('choices').replaceChildren();
+  $('suggestion').textContent=match.error||(!valid?'Bir görev yaz ya da bir örnek seç.':!picked.size?'Otomatik eşleşme yok. İstersen ders seç.':'Notta kalmasını istediğin dersleri işaretle.');
+  for(const no of new Set([...picked,...byCode.keys()])){
+   const c=byCode.get(no),box=document.createElement('input'),label=document.createElement('label');
+   box.type='checkbox';box.value=no;box.checked=picked.has(no);
+   box.onchange=()=>{manual.set(no,box.checked);if(box.checked)picked.add(no);else picked.delete(no);preview()};
+   label.append(box,node('span',no+' · '+c.kural));
+   $(box.checked?'picks':'choices').append(label);
+  }
+  $('more').hidden=!$('choices').childElementCount;
+  preview();
+ }
+ function compose(j){
+  manual.clear();task.value=j?.kalan||'';done.value=j?.yapilan||'';
+  $('more').open=false;choose(j?.dersler||[]);goTo('devret');
+  requestAnimationFrame(()=>task.focus({preventScroll:true}));
+ }
+ $('resume').onclick=()=>compose(jobs[0]);$('compose').onclick=()=>compose();
+ task.oninput=()=>choose();done.oninput=preview;$('suggest').onclick=()=>{manual.clear();choose()};
+ const examples=['Telefon ekranındaki düğmeyi düzelt.','Kısa bir Türkçe yanıt yaz.','Eski dosyaları sil.'];
+ document.querySelectorAll('.examples button').forEach((b,i)=>b.onclick=()=>{manual.clear();task.value=examples[i];choose()});
+ $('copyNote').onclick=async()=>{
+  const snapshot=text;
+  try{
+   await navigator.clipboard.writeText(snapshot);
+   if(text===snapshot)$('feedback').textContent='Not kopyalandı.';
+  }catch{
+   if(text!==snapshot)return;
+   const range=document.createRange(),sel=window.getSelection();
+   range.selectNodeContents($('note'));sel.removeAllRanges();sel.addRange(range);
+   let copied=false;
+   try{copied=document.execCommand('copy')}catch{}
+   $('feedback').textContent=copied?'Not kopyalandı.':'Notu seçtim. Kopyala komutunu kullanabilirsin.';
+  }
+ };
+ $('downloadNote').onclick=()=>{
+  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text+'\n'],{type:'text/plain;charset=utf-8'}));
+  a.href=url;a.download='Mnemosyne-devir.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+ };
+ choose();
+}
+if(report)dashboard(report);
+else {$('trackTab').hidden=$('handTab').hidden=true}
+renderPanel();
+const number=n=>n.toLocaleString('tr-TR',{maximumFractionDigits:2});
+function reading(id,value,unit){
+ const small=document.createElement('small');
+ small.textContent=unit;
+ $(id).replaceChildren(number(value),small);
+}
+function bars(id,rows){
+ const ceiling=Math.max(1,...rows.map(r=>r[1]));
+ $(id).replaceChildren();
+ for(const [text,value] of rows){
+  const label=document.createElement('div'),num=document.createElement('b');
+  label.className='row';num.textContent=number(value);label.append(text,num);
+  const meter=document.createElement('div'),fill=document.createElement('i');
+  meter.className='meter';fill.style.width=value*100/ceiling+'%';meter.append(fill);
+  $(id).append(label,meter);
+ }
+}
+function showPerformance(results){
+ const {boyut:b,tekrar:r,hiz:h,birim:u}=results;
+ if(!b||!r||!h||!u){
+  $('perfError').hidden=false;$('perfBody').hidden=true;return;
+ }
+ reading('sizeRead',b.kisa,u);
+ reading('reuseRead',r.ayni,u);
+ reading('timeRead',h.hazir_ms,'ms');
+ bars('sizeBars',[['Normal not',b.normal],['Kısa not',b.kisa]]);
+ bars('reuseBars',[['İlk okuma',r.kisa],['Sürüm kontrolü',r.ayni]]);
+ const motor=h.motor==='Go'?'Go':'Python';
+ bars('timeBars',[['Her seferinde açınca',h.kisa_ms],['Mnemosyne açıkken',h.hazir_ms]]);
+ const change=(b.normal-b.kisa)*100/b.normal;
+ $('sizeText').textContent=change===0?'İki not aynı uzunlukta.':'Kısa notta toplam metin %'+number(Math.abs(change))+(change>0?' azaldı.':' arttı.')+' İlgili kurallar ve istisnalar korundu.';
+ $('timeText').textContent='Mnemosyne’nin '+motor+' sürümünde '+h.tur+' yerel denemenin ortancası. Model süresi hariç.'+(Number.isFinite(h.acilis_ms)?' Açılış '+number(h.acilis_ms)+' ms.':'');
+ $('perfFoot').textContent=(u==='token'?'Token sayacı o200k_base. ':'Token sayacı kullanılmadı. Boyutlar karakter olarak gösteriliyor. ')+'Yalnızca dönen metin sayıldı. Komut, sohbet geçmişi ve ek okumalar toplam maliyeti değiştirir.';
+ function scenario(){
+  const n=Number($('reads').value),all=n*r.kisa,reuse=r.kisa+(n-1)*r.ayni;
+  $('readNum').textContent=n+' kez';
+  bars('sumBars',[['Her seferinde kısa not',all],['İlk not ve sürüm kontrolleri',reuse]]);
+  $('sumText').textContent='Dönen metinler arasındaki fark '+number(Math.abs(all-reuse))+' '+u+'. Notun güncel olduğu biliniyorsa tekrar çağrı gerekmez.';
+ }
+ $('reads').oninput=scenario;scenario();
+}
+showPerformance(JSON.parse($('performansVeri').textContent));
+const decision=data.kararlar?.['D-002'],effort=data.emek;
+$('decisionState').textContent=decision==='aynı'?'Son kontrolde ekran kodu aynıydı.':
+ decision?'Ekran kodu '+decision+'. Yeniden incele.':'Ekran henüz doğrulanmadı.';
+$('effortState').textContent=!effort?'Teslimler okunamadı.':!effort.toplam?'Henüz teslim kaydı yok.':
+ effort.toplam+' işte '+effort.aciklama+' yeniden açıklama var. İlk teslimde açıkça kabul edilen iş sayısı '+effort.ilk_kabul+'. Sonucu belirsiz iş sayısı '+effort.belirsiz+'.';
+function showCase(title,intro,label,rows){
+ $('caseTitle').textContent=title;$('caseIntro').textContent=intro;$('caseLabel').textContent=label;
+ const choice=$('caseChoice');
+ choice.replaceChildren(...rows.map(([name],i)=>new Option(name,String(i))));
+ choice.onchange=()=>{$('caseAnswer').textContent=rows[choice.selectedIndex][1]};
+ choice.onchange();$('caseBox').showModal();
+}
+$('decisionDemo').onclick=()=>showCase('Bir kararı devret','Telefonda iki durağın adına dokunmak işe yaramıyordu. Simgeyle yazının dokunma alanını birleştirdik.','Haritada ne değişti?',[
+ ['Yalnızca sayaçlar','Önceki karar hâlâ aynı ekran için geçerli. Dokunma testini tekrarlamak gerekmiyor.'],
+ ['Ekran kodu','Önceki kararı yeniden incele. Telefonda hem simgeye hem durak adına dokunup kontrol et.'],
+ ['Dosyaya ulaşılamıyor','Karar doğrulanamadı. Eski sonucu güncel sayma.']
+]);
+$('effortDemo').onclick=()=>showCase('Bir işi kaç kez anlattın?','Bir iş iki kuralla kontrol edildi. İki kural da aynı teslimin parçası.','Teslimden sonra ne oldu?',[
+ ['Henüz yanıt yok','1 iş, 0 yeniden açıklama. İlk kabul belirsiz.'],
+ ['İlk teslimi açıkça kabul ettim','1 iş, 0 yeniden açıklama. İlk teslim kabul edildi.'],
+ ['İki kez yeniden anlattım','1 iş, 2 yeniden açıklama. İlk teslim kabul edilmedi.']
+]);
+$('caseClose').onclick=()=>$('caseBox').close();
+function count(){
+ const n=$('draft').value.split(/\r\n?|\n/).filter(l=>l.trim()).length;
+ const skip=$('detail').checked,once=$('once');
+ once.disabled=skip;
+ const cap=once.value?once.valueAsNumber:data.sinir;
+ $('ruleInfo').textContent=!data.sinir?'Kayıtlı sınır doğrulanamadı.':'Kayıtlı sınır '+data.sinir+' satır. Bu pencere kapanınca özel sınır sıfırlanır.';
+ if(!skip&&!once.validity.valid){
+  $('count').dataset.alert='true';$('count').textContent='Pozitif tam sayı yaz.';return;
+ }
+ $('count').dataset.alert=String(!!cap&&n>cap&&!skip);
+ $('count').textContent=!cap?'Sınır doğrulanamadı.':!n?'Yanıt boş.':skip?'Ayrıntı istendi. Ölçüm dışında.':n+' dolu satır. '+(n<=cap?'Sınır içinde.':'En az '+(n-cap)+' satır kısalt.');
+}
+$('draft').oninput=count;$('detail').onchange=count;$('once').oninput=count;
+$('once').placeholder=data.sinir||'';
+function practice(limit=''){
+ $('once').value=limit;$('detail').checked=false;count();$('try').showModal();
+}
+$('practice').onclick=()=>practice();$('demo').onclick=()=>practice(3);
+$('close').onclick=()=>$('try').close();
+$('print').onclick=()=>window.print();
+media.addEventListener('change',draw);
+addEventListener('beforeprint',()=>{printing=true;draw()});
+addEventListener('afterprint',()=>{printing=false;draw()});
+draw();
+</script>
+</body>
+</html>

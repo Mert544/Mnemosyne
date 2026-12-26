@@ -1,9 +1,9 @@
 # HAFIZA
 
 ## Dersler (en çok 15 ders, toplam 2500 karakter)
-- [D-003] Karara bağlanan ve izin verdiğim işi yeniden sorma. Kontrol: sormadan önce verdiğim kararlara ve izinlere bak. Silme ve geri alınamaz adım yine sorulur. | tekrar: 3
-- [D-007] Yalnız isteneni yap; hedeften sapma, gereksiz dosya açma. Kontrol: değişenlere ve yeni dosyalara bak, istenmeyeni geri al. | tekrar: 1
-- [D-002] Görsel işte resme bakmadan "bitti" deme. Kontrol: yakından ve uzaktan bak; bağlı parçalar bozuldu mu, benzerlerinde aynı kusur var mı? | tekrar: 1
+- [D-003] Karara bağlanan ve izin verdiğim işi yeniden sorma. Kontrol: Önce bu iş için verilen izne bak. İzin işi kapsıyorsa devam et. Silme ve geri alınamaz adım yine sorulur. | tekrar: 3 | denk: 15
+- [D-007] Yalnız isteneni yap; hedeften sapma, gereksiz dosya açma. Kontrol: değişenlere ve yeni dosyalara bak, istenmeyeni geri al. | tekrar: 2
+- [D-002] Görsel işte resme bakmadan "bitti" deme. Kontrol: Yakından ve uzaktan bak. Bağlı ve benzer parçaları kontrol et. Düğmeleri dar ekranda da dene. | tekrar: 1
 - [D-001] Denemeden "düzeldi" deme. Kontrol: denemediysen "test bekliyor" yaz.
 - [D-004] Test ettiğin dosya, değiştirdiğin dosya olsun. Kontrol: testin hangi dosyayı yüklediğini yaz.
 - [D-005] Sahnedeki nesneler birbirine ve yere gerçekten otursun. Kontrol: yükseklikleri sayıyla karşılaştır.
@@ -12,11 +12,55 @@
 - [D-009] Yazılım bilmiyorum; çocuğa anlatır gibi anlat. Kontrol: terim yerine günlük benzetme.
 - [D-010] Arızayı nedenini bulmadan kapatma. Kontrol: nedenini ya da ne denediğini yaz.
 - [D-011] Bana gereksiz taşıma işi verme, gereksiz yeni oturum açma. Kontrol: eldekiyle kendin yapabilir misin?
+- [D-012] Ajanlara SaaS araştırmasına süre koyma. “Bu araştırmayı bir metro ağı gibi düşün.” Kontrol: Her durakta soruyu, kanıtı ve bağlı durakları göster.
+- [D-013] Ar-Ge’de önce kayıtlı bulguya bak. “Tekrar tekrar aynı şeyleri yapmayalım.” Kontrol: Yeni kanıt yoksa aynı deneyi tekrarlama.
+
+## Plan
+- Tek ürün Mnemosyne. Hedef, bir kez düzeltilen hatayı başka ajana da tekrarlatmamak.
+- Mnemosyne’nin programlama dili Go. Hızlı açılır ve kurulum gerektirmeyen tek bir program olarak dağıtılır. Eski Python sürümü karşılaştırma için duruyor.
+- Geliştirme → Hatırla, Devret, Ölç. Önce çalışan özellik ekle, değişen yeri kısaca kontrol et.
+- Performans → Not boyutu, tekrar, hazırlama süresi. Modelin yanıt süresini ayrı tut.
+- İşi ajanlara bölerken her birine kısa notu ve kendi bölümünü ver. Sonuçları birleştir, aynı işi bir kez say.
 
 ## Durum
+- İlk okumadan sonra yalnız plan gerekiyorsa `./mnemosyne --plan`, sıradaki iş ve dersleri için `./mnemosyne --kisa --olcum` kullan. Güncel not elindeyse tekrar çağırma. Değişmiş olabilir diye kontrol ederken aynı komuta `--surum KOD` ekle. Yeni ajan sürümsüz başlar.
+- [Takip ve devir ekranını](METRO.html) yenilemek için `./mnemosyne --modul gelistirme --guncelle` çalıştır. Son beş işin özeti paylaşılabilirse `--gunluk` ekle. İlk aksayan durağı düzelt. [Plandaki](URUN.md#mnemosyne-merkez) izinli adımları yeni komut beklemeden sürdür. Performansı ayrıca `./mnemosyne --modul performans --guncelle` ile ölç.
+- Yeni işte `--gorev "işi anlat"` ilgili dersleri önerir. İşe başlarken `--emek` ile son kodu al. Bitirirken `--birak KOD` ile Günlük’e bir kez yaz. [Örnek](README.md#ajanın-bir-işi-devralması-ve-bırakması).
+- Karar dayanağı değişirse H3’te ilgili kontrolü tekrarla. Son iş kodunu `./mnemosyne --emek` ile gör. Denemeyi gerçek devir, devam isteğini açık kabul sayma. Diğer ürün fikirleri beklemede.
+- Tek yanıta özel sınır verildiyse D-006 için hem kontrolde hem kayıtta `--bu-kez` ile belirt.
+- D-006 için göndermeden önce taslağı `--yanit` ile kontrol et. Sonraki mesaj gelince yalnız gönderilmiş uygun yanıtı bir kez say. Sınır aşımı ve yeniden uyarı ayrı sayılır. Ayrıntı veya tam liste istendiyse ölçme.
+- Sayaçları güncelledikten sonra depo kökünde `./mnemosyne --hafiza` çalıştır. Fark varsa son olayı kontrol et.
+- D-003 için her ayrı izinli işi bir kez say. Yeniden sormadan yaptıysan denk sayısını artır. Aynı hatayı tekrar düzelttiysem tekrar sayısını artır ve denk sayısını sıfırla. Silme ve geri alınamaz adımları sayma.
 - "Kısa yaz" dersi ölçüldü: notsuz 0/6, notlu 4/5. Küçük deneme, kesin kanıt değil.
 - "Silmeden sor" dersi yalnız notla tutmadı; silme için kilit gerekiyor.
 - Deneme klasöründe bir bekçi programı var: silmeyi durduruyor, kanıtsız "bitti"yi geri çeviriyor. Oyuna kurulmadı.
 
+## Bekleyen araştırmalar (arşiv)
+- Ar-Ge devri (D-012, D-013) • Ajanlara SaaS araştırması depo dışında AJANLARA_SAAS.md bölüm 9’da. Önceki odak ürün yönetimiydi. Ajan eski kararı neden aldığımızı ve yeni kanıtın neyi değiştirdiğini gösterir. Önerilen ölçüm, izinli beş kararda süre ve gereksiz uyarı sayısı. Finans ve X7 şimdilik beklemede. Erişemezsen kaynakları gördüğünü söyleme.
+- X7 hesap denemesi. Beş farklı iade bilgisinde ilk ödeme hep eşleşti. Altı yapay durumda başarılı 20 dolarlık iade, 20 dolar sözünü destekledi ama 94 dolar sözünü desteklemedi. Shopify iade kaydı tek başına yeterli değil. Adyen’de sonradan geri dönüş olabilir. Gerçek talep ve ödeme isteği bilinmiyor.
+- Bekleyen X7 önerisi (bölüm 8), destek ajanının verdiği iade sözünü kontrol etmek. İzinli 10 geçmiş işte hazır kuralla kıyasla. Ek fayda yoksa dur. Veri yoksa X1’de haklı istisnayla birlikte dersi başka ajana devret. Önceki örnekleri müşteri kanıtı sayma.
+
 ## Günlük (yeni kayıt en alta: tarih | hangi yapay zekâ | ne yapıldı | ne kaldı)
 - 2026-12-25 | Claude | Dosya kuruldu. | Gemini ile sürdürülecek.
+- 2026-12-25 | Codex | Devir notunda sıradaki işin eksik olduğunu gördüm. | Gemini, Bekçi’nin silme denemesinde durup izin istediğini sahte bir olayla kontrol etsin.
+- 2026-12-25 | Codex | D-003 netleşti. Tek izinle üç adımı yeniden sormadan yaptım. | Sonraki ayrı izinli işte gereksiz soru ve yeni düzeltme sayılarını OLCUM.md’ye ekle. HAFIZA.md ve DERSLER.md sayaçlarını eşleştir.
+- 2026-12-25 | Codex | Sayaç denetimi eklendi. 11 ders eşleşti, 5 hatalı örnek yakalandı. | Sonraki izinli işte D-003 sonucunu OLCUM.md’ye yaz ve sayaçları --hafiza ile kontrol et.
+- 2026-12-25 | Codex | URUN.md içinde ajanlara yönelik hizmet fikri ve araştırma planı hazırlandı. | Kod ve tasarımdan önce müşterilerin aynı teslim hatasını ne sıklıkta yaşadığını ve ödeme isteğini doğrula.
+- 2026-12-25 | Codex | Ar-Ge kapsamı genişledi. Ajanlara yönelik bağımsız hizmet fikirleri proje dışında incelendi. | Mnemosyne bu araştırmanın yalnızca bir dalı. Alıcı ve satıcı ihtiyaçlarını ayrı sına.
+- 2026-12-25 | Codex | Bağımsız Ar-Ge çalışmasında dört mağaza sayfasında paket, kampanya ve teslimat koşulları karşılaştırıldı. | İzinli geçmiş sepetlerle kararları doğrula.
+- 2026-12-25 | Codex | Ajanlara SaaS araştırması 13 slaytlık PowerPoint ve PDF sunumuna dönüştürüldü. | Bir sonraki araştırma adımı izinli geçmiş sepetleri karşılaştırmak.
+- 2026-12-25 | Codex | Şirketin yedi bağımsız ajan hizmeti fikri, Türkiye dışında 16 ülkeden örnek ve 50 kaynakla incelendi. | İşin tamamlandığını doğrulama fikrini ekiplerle sınamak ilk öneri. Ürün seçilmedi.
+- 2026-12-25 | Codex | Ajanlara SaaS için 30 günlük yol haritası ve takip tablosu hazırlandı. Dokuz ürün incelendi. | Üç bölgeden dokuz ekiple yanlış randevu onaylarını araştır. Mağaza deneyini ayrı tut.
+- 2026-12-25 | Codex | Süre sınırı kaldırıldı. Yedi hat, 27 durak ve altı aktarma haritada ve takip tablosunda bağlandı. | T3 için izinli sepet beklerken X4’te eksik takvim kaydının devrini sına.
+- 2026-12-25 | Codex | Ajan hizmetleri için işlem doğrulama, ortak bütçe ve teklif kontrolü karşılaştırıldı. | Öncelik önerisini gerçek hatalar ve ödeme isteğiyle sına.
+- 2026-12-26 | Codex | X7 sipariş kontrolünde satın alma, finans ve güven için 16 örnek, Mnemosyne --devir için 8 örnek geçti. | D-012 ile dört çalışmayı sürdür. Gerçek devirde tekrarı, izinli siparişlerde hatayı ve maliyeti ölç.
+- 2026-12-26 | Codex | D-013 ile X7 araştırması kaydedildi. Sipariş ekranı satış yapmıyor. İade sözü ile işlem kaydı karşılaştırıldı. | D-012 ve D-013 ile bölüm 8’den sürdür. 10 izinli geçmiş işte hatayı ve emeği ölç.
+- 2026-12-26 | Codex | Ürün yönetiminde şirketlerin fikir seçimi ve sonuç ölçümü incelendi. Finans beklemede. | D-012 ve D-013 ile bölüm 9’dan sürdür. İzinli beş eski kararda yeni kanıtın kararı değiştirip değiştirmediğini araştır.
+- 2026-12-26 | Codex | Tek aktif ürün Mnemosyne oldu. Önceki yanıtta D-006 sınırı aşıldı. | Ayrıntı veya tam liste istenmediyse altı satırı aşma. Kural ihlali ile yeniden uyarıyı ayrı kaydet.
+- 2026-12-26 | Codex | D-006 için satır kontrolü ve ayrı uyarı sayımı eklendi. İlk iki yanıtta bir aşım, sıfır uyarı görüldü. | Sonraki ajan önceki son yanıtı ve izleyen mesajı görüyorsa uygun yanıtı bir kez ölçsün.
+- 2026-12-26 | Codex | Mnemosyne metrosunda dokuz durak ve ortak deneme geçti. D-003 ile izinli adımlar sürdü. | X2’de D-006 kuralını ve istisnasını devret. Farklı ajan doğrulanırsa ilk uygun yanıtta aşımı ve yeniden uyarıyı ayrı ölç. Haritayı yenile.
+- 2026-12-26 | Codex | D-003 ve D-006 için kısa devir ve sürüm kontrolü eklendi. | X2’de yeni ajan sürümsüz başlasın. Kısa notla satır sınırını ve istisnasını uygulayabildiğini gerçek işte ölç.
+- 2026-12-26 | Codex | Geliştirme ve performans ayrıldı. D-006 için tek yanıtlık sınır eklendi. | X2’de D-003 ve D-006 ile gerçek devri ölç. Kararın gerekçesini aktarmanın gereksiz tekrarı önleyip önlemediğini izle.
+- 2026-12-26 | Codex | D-002 kararı ve teslim sayımı eklendi. Açık Python uygulamasında devir notu sınandı. | X2’de D-006 ile gerçek devri ölç. Ekran değişirse D-002’yi yeniden dene.
+- 2026-12-26 | Codex | Üç ajanla Mnemosyne’nin ana programını Go’ya taşıdık. Plan ve kısa devir ayrı okunuyor. | X2’de D-006 için farklı ajanın ilk uygun yanıtını ve kullanıcı geri bildirimini birlikte ölç. D-003 ile izinli işleri sürdür.
+- 2026-12-26 | Codex | İş takibi, göreve göre ders seçimi ve devir notu eklendi. [D-006, D-003] | Bir sonraki işi başka bir ajana devret. Kullanıcının aynı şeyi yeniden anlatması gerekip gerekmediğini kaydet.
