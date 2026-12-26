@@ -104,6 +104,7 @@ type ders struct {
 	Tekrar       string `json:"tekrar"`
 	Karar        *karar `json:"karar,omitempty"`
 	etiketler    []string
+	yalniz       []string // doluysa ders yalnız bu köklerden biri geçen göreve önerilir
 	tekrar, denk int
 	son          time.Time
 }
@@ -147,6 +148,12 @@ func dersOku(no string, a map[string]string) (ders, error) {
 		}
 		if !slices.Contains(d.etiketler, kok) {
 			d.etiketler = append(d.etiketler, kok)
+		}
+	}
+	d.yalniz = strings.Fields(sadelestir(a["yalniz"]))
+	if t := a["tasma"]; t != "" {
+		if _, err := dogal(t); err != nil {
+			return d, err
 		}
 	}
 	for _, ad := range []string{"karar", "gerekce", "dayanak", "iz"} {
@@ -418,6 +425,9 @@ func (f defter) oner(gorev string) ([]ders, error) {
 	var adaylar []aday
 	for _, d := range f.liste {
 		if ekli[d.No] {
+			continue
+		}
+		if len(d.yalniz) > 0 && !slices.ContainsFunc(d.yalniz, func(k string) bool { return kokVar(sozler, k) }) {
 			continue
 		}
 		puan := 0

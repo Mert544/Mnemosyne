@@ -14,6 +14,7 @@
 - [D-011] Bana gereksiz taşıma işi verme, gereksiz yeni oturum açma, limit harcatma. Kontrol: oturum, ajan ya da sınav açmadan önce şart mı diye bak. | tekrar: 1
 - [D-012] Ajanlara SaaS araştırmasına süre koyma. “Bu araştırmayı bir metro ağı gibi düşün.” Kontrol: Her durakta soruyu, kanıtı ve bağlı durakları göster.
 - [D-013] Ar-Ge’de önce kayıtlı bulguya bak. “Tekrar tekrar aynı şeyleri yapmayalım.” Kontrol: Yeni kanıt yoksa aynı deneyi tekrarlama.
+- [D-014] Bir yer için söylediğim sözü bütün projeye yayma. Kontrol: belirsizse kapsamı dar yaz; kapsam dışında uygulamak da hata (tasma).
 
 ## Plan
 - Ortam değişince GitHub’daki `main` dalından devam et. Önce yerel değişiklikleri koru ve son sürümü kontrol et. Her geliştirme sonunda kodu, hafızayı ve sıradaki adımı birlikte gönderip doğrula.
@@ -71,3 +72,4 @@
 - 2026-12-26 | Codex | Teslim sonucu, yeniden açıklama sayısı ve kısa yanıt ölçümü aynı işe bağlandı. Sonuç dosyası panodan açılabiliyor. [D-006, D-003] | İlk gerçek devirde farklı ajanın notu aldığını doğrula. İlk kısa yanıtı ve sonraki kullanıcı mesajını görünce sonucu bir kez kaydet.
 - 2026-12-26 | Claude | Devri HAFIZA.md’den aldım. Testler geçti, sayaçlar eşleşti. D-011 güncellendi, çekirdek kısaldı. [D-006, D-003] | Sonraki kullanıcı mesajından sonra ilk kısa yanıtı farklı ajan olarak kaydet.
 - 2026-12-26 | Claude | Codex’ten Claude’a ilk devir kaydedildi: D-006 ve D-003 ihlalsiz, yeniden uyarı yok. Devralan bu dersleri önceden de biliyordu. | Gerçek oyun projesinde dersleri dene; dersi önceden bilmeyen ajanla devri ölç.
+- 2026-12-26 | Claude | Kapsam dersi D-014 eklendi; yalniz alanı ve tasma sayacı geldi. D-005, D-006 kapsamı daraltıldı. | Gerçek işte kapsam dışı uygulamayı izle; görürsen dersin tasma sayısını artır.

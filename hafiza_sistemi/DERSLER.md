@@ -3,6 +3,7 @@
 Alanlar: kural, kontrol, kapsam (ne zaman geçerli; her yerde geçerliyse "her zaman"), kaynak, tekrar (kullanıcı aynı kusuru ayrı bir olayda yine gördü; aynı olaya art arda sözler tek sayılır, ortada kusur yokken ilke hatırlatması sayılmaz; her tekrar için kaynak'ta bir kayıt durur), yakaladi (kontrol teslimden önce kusur buldu), denk (son hatadan beri o durum kaç kez yaşandı ve hata çıkmadı; tekrar artınca 0 olur), son (son değiştiği gün).
 yakaladi 0'dan büyükse bir de kanit satırı ister: neyle görüldü (diff, ekran görüntüsü, test çıktısı).
 Durum: aktif | emekli.
+Kapsam dar başlar: söz hangi iş, ekran ya da parça için söylendiyse o. Kuralı kapsamı dışında uygulamak da hatadır ve unutmaktan ayrı sayılır: tasma (isteğe bağlı sayı) 1 artar, denk 0 olur. yalniz (isteğe bağlı kökler) doluysa ders yalnız o kök geçen göreve önerilir.
 İsteğe bağlı etiket satırına görevi anlatan sözcük köklerini boşlukla ayırarak yaz. Her kök bir kez sayılır.
 Karar aktarılacaksa karar, gerekce, dayanak ve iz birlikte yazılır. Gerekçeye yalnızca paylaşılabilir kısa bulguyu yaz. Dosyanın güncel izini ancak kontrolü gerçekten yaptıktan sonra kaydet.
 
@@ -20,7 +21,7 @@ son: 2026-12-24
 ## D-002 | aktif
 etiket: görsel ekran düğme buton resim telefon mobil dokun tasarım arayüz
 kural: Görsel işte resme bakmadan "bitti" deme; düzeltmenin çevresine ve benzerlerine de bak.
-kontrol: Yakından ve uzaktan bak. Bağlı ve benzer parçaları kontrol et. Düğmeleri dar ekranda da dene.
+kontrol: Yakından ve uzaktan bak; bağlı ve benzer parçalar, dar ekranda düğmeler.
 kapsam: görsel çıktılı işler.
 karar: X1 ve X2’de simge ve yazının dokunma alanını birleştir.
 gerekce: Telefonda yazıya dokununca durak seçilemiyordu. Dört ekran boyutunda seçim geçti.
@@ -59,7 +60,8 @@ son: 2026-12-24
 etiket: sahne nesne zemin yüzey yükseklik
 kural: Nesneler birbirine ve yere gerçekten otursun.
 kontrol: Alt yüzey ile zemin yüksekliğini sayıyla karşılaştır.
-kapsam: sahneye nesne yerleştirme.
+kapsam: oyun sahnesinde oturması gereken nesneler.
+yalniz: sahne zemin yüzey
 kaynak: kullanıcı düzeltmesi, 2026-12-24.
 tekrar: 0
 yakaladi: 0
@@ -70,7 +72,7 @@ son: 2026-12-24
 etiket: kısa türkçe yanıt cevap özet satır
 kural: Türkçe, kısa yaz; sonuç ilk satırda.
 kontrol: Telefonda kaydırmadan okunuyor mu (en çok 6 satır)?
-kapsam: ayrıntı ya da tam liste istenirse sınır yok.
+kapsam: sohbet yanıtı; ayrıntı, liste ya da dosya istenirse sınır yok.
 kaynak: kullanıcı düzeltmesi, 2026-12-23.
 tekrar: 0
 yakaladi: 0
@@ -80,7 +82,7 @@ son: 2026-12-26
 ## D-007 | aktif
 etiket: kapsam hedef odak gereksiz
 kural: Yalnız isteneni yap; ana hedeften sapma, gereksiz dosya ya da klasör açma.
-kontrol: Diff'e ve yeni dosyalara bak; istenmeyeni geri al, fikrini ayrıca yaz.
+kontrol: Diff'e ve yeni dosyalara bak; istenmeyeni geri al.
 kapsam: istek "hepsini" diyorsa hepsini yap.
 kaynak: kullanıcı düzeltmesi, 2026-12-24; kullanıcı düzeltmesi, 2026-12-25; kullanıcı düzeltmesi, 2026-12-25 (proje yerine araca odaklanma).
 tekrar: 2
@@ -102,7 +104,7 @@ son: 2026-12-24
 ## D-009 | aktif
 etiket: anlat açıkla basit çocuk çocuğ
 kural: Kullanıcı yazılım bilmiyor; çocuğa anlatır gibi anlat.
-kontrol: Terim yerine günlük benzetme; her seçeneğin ona kazancını söyle.
+kontrol: Terim yerine benzetme; seçeneğin ona kazancını söyle.
 kapsam: ona yazarken; kod ve dosyada değil.
 kaynak: kullanıcı düzeltmesi, 2026-12-24.
 tekrar: 0
@@ -113,7 +115,7 @@ son: 2026-12-24
 ## D-010 | aktif
 etiket: arıza hata bozuk aksak çök çalışmıyor
 kural: Arızayı nedenini bulmadan kapatma.
-kontrol: "Geçiciydi" ya da "tekrar denedim geçti" diyorsan nedenini ya da ne denediğini yaz.
+kontrol: "Geçiciydi" diyorsan nedenini ya da ne denediğini yaz.
 kapsam: hata görülen işler.
 kaynak: AvenoxBeyin geçiştirme denetçisi fikri (avonex/KAYNAK.md); kullanıcı düzeltmesi değil, henüz ölçülmedi.
 tekrar: 0
@@ -137,6 +139,7 @@ etiket: saas metro durak
 kural: SaaS araştırmasına süre koyma; durakları bulguyla bağla.
 kontrol: Her durakta soru, kanıt, bağlantı.
 kapsam: Ajanlara SaaS araştırması.
+yalniz: saas
 kaynak: kullanıcı düzeltmesi, 2026-12-25, "bu araştırmayı bir metro ağı gibi düşün".
 tekrar: 0
 yakaladi: 0
@@ -148,8 +151,21 @@ etiket: araştır arge deney bulgu kanıt
 kural: Ar-Ge'de önce kayıtlı bulguya bak.
 kontrol: Yeni kanıt yoksa aynı deneyi tekrarlama.
 kapsam: Ar-Ge.
+yalniz: araştır arge
 kaynak: 2026-12-26, "Tekrar tekrar aynı şeyleri yapmayalım".
 tekrar: 0
 yakaladi: 0
+denk: 0
+son: 2026-12-26
+
+## D-014 | aktif
+etiket: ders kural genel
+kural: Bir yer için söylenen sözü bütün projeye yayma.
+kontrol: Kapsama söylendiği işi yaz, belirsizse dar; "her yerde" denirse ya da başka yerde de gelirse genişlet.
+kapsam: ders yazarken ve uygularken.
+kaynak: kullanıcı düzeltmesi, 2026-12-26.
+tekrar: 0
+yakaladi: 0
+tasma: 0
 denk: 0
 son: 2026-12-26
