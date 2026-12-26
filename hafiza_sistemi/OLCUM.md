@@ -69,3 +69,7 @@ Kısa devir geçmiş işin ayrıntılarını atlar. Yeni ajan sürüm kodu kulla
 - [D-003/6] ihlal yok, yeniden uyarı yok, ajan bilinmiyor.
 - 2026-12-26 | Codex | D-006/8 önceki altı satırlık yanıt. D-003/6 görev seçimi, iş takibi ve devir geliştirmesi. Devam isteği önceki teslimin açık kabulü sayılmadı.
 - 2026-12-26 | Codex | Mnemosyne v0.1.0 için METRO.html içinde 1320, 768, 390 ve 330 pikselde X1 ile X2 hem simgeden hem yazıdan açıldı. Göreve göre ders seçildi. Geçici kopyada aynı kodla ikinci devir durdu. Günlük metinleri varsayılan yenilemede gizli kaldı. Bu denemeler gerçek kullanıcı devri sayılmadı.
+- [D-006/9] 5 dolu satır, sınır 6, yeniden uyarı yok, ajan bilinmiyor.
+- [İş/a1cc137b1c406343] ilk kabul bilinmiyor, yeniden açıklama 0.
+- [D-003/7] ihlal yok, yeniden uyarı yok, ajan bilinmiyor.
+- 2026-12-26 | Codex | D-006/9 önceki beş satırlık yanıt. D-003/7 v0.1.0 paketinin paylaşımı ve iş takibinin güncellenmesi. Önceki teslim için açık kabul bildirilmedi. Farklı ajana gerçek devir henüz ölçülmedi.

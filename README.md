@@ -6,6 +6,10 @@ Yapay zekâya bir şeyi bir kez düzeltince onu ikinci kez düzelttirmemek için
 
 ## İş takibi ve devir · v0.1.0
 
+[**Hazır paketi indir · Linux ve Windows x64**](https://raw.githubusercontent.com/Mert544/Mnemosyne/8b4b02224f35e029fff3545fa35c907feda7c6a0/Mnemosyne-v0.1.0.zip) · [Sürüm notları](https://github.com/Mert544/Mnemosyne/releases/tag/v0.1.0)
+
+Paket, v0.1.0 yayımlandığı günün kayıtlarını içerir. En son işleri görmek için aşağıdaki güncel takip ekranını kullan.
+
 [**METRO.html dosyasını indir**](https://raw.githubusercontent.com/Mert544/Mnemosyne/main/METRO.html) ve tarayıcıda aç. Dosya tek başına, internetsiz çalışır. [Üç hattın planı](URUN.md#mnemosyne-merkez) aynı depoda.
 
 - **Takip** son beş işi, bekleyen adımı, tekrarlanan dersleri ve teslimlerin durumunu gösterir. Bir satırı açıp **Bu işten devam et** seçeneğini kullan. **Tüm dersleri gör** ile kod veya kelime ara.

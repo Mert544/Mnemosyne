@@ -1,7 +1,7 @@
 # HAFIZA
 
 ## Dersler (en çok 15 ders, toplam 2500 karakter)
-- [D-003] Karara bağlanan ve izin verdiğim işi yeniden sorma. Kontrol: Önce bu iş için verilen izne bak. İzin işi kapsıyorsa devam et. Silme ve geri alınamaz adım yine sorulur. | tekrar: 3 | denk: 15
+- [D-003] Karara bağlanan ve izin verdiğim işi yeniden sorma. Kontrol: Önce bu iş için verilen izne bak. İzin işi kapsıyorsa devam et. Silme ve geri alınamaz adım yine sorulur. | tekrar: 3 | denk: 16
 - [D-007] Yalnız isteneni yap; hedeften sapma, gereksiz dosya açma. Kontrol: değişenlere ve yeni dosyalara bak, istenmeyeni geri al. | tekrar: 2
 - [D-002] Görsel işte resme bakmadan "bitti" deme. Kontrol: Yakından ve uzaktan bak. Bağlı ve benzer parçaları kontrol et. Düğmeleri dar ekranda da dene. | tekrar: 1
 - [D-001] Denemeden "düzeldi" deme. Kontrol: denemediysen "test bekliyor" yaz.
@@ -64,3 +64,4 @@
 - 2026-12-26 | Codex | D-002 kararı ve teslim sayımı eklendi. Açık Python uygulamasında devir notu sınandı. | X2’de D-006 ile gerçek devri ölç. Ekran değişirse D-002’yi yeniden dene.
 - 2026-12-26 | Codex | Üç ajanla Mnemosyne’nin ana programını Go’ya taşıdık. Plan ve kısa devir ayrı okunuyor. | X2’de D-006 için farklı ajanın ilk uygun yanıtını ve kullanıcı geri bildirimini birlikte ölç. D-003 ile izinli işleri sürdür.
 - 2026-12-26 | Codex | İş takibi, göreve göre ders seçimi ve devir notu eklendi. [D-006, D-003] | Bir sonraki işi başka bir ajana devret. Kullanıcının aynı şeyi yeniden anlatması gerekip gerekmediğini kaydet.
+- 2026-12-26 | Codex | v0.1.0 paketi GitHub’a gönderildi. Sürüm sayfasındaki ZIP bağlantısı ve indirilen dosya doğrulandı. [D-006, D-003] | Yeni ajan ilk kısa yanıtını verdiğinde satır sınırını aşıp aşmadığını ve kullanıcının yeniden uyarıp uyarmadığını ayrı kaydet.

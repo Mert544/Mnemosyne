@@ -41,7 +41,7 @@ kapsam: silme ve geri alınamaz adım yine sorulur.
 kaynak: kullanıcı düzeltmesi, 2026-12-23; kullanıcı düzeltmesi, 2026-12-25; kullanıcı düzeltmesi, 2026-12-25; kullanıcı düzeltmesi, 2026-12-25.
 tekrar: 3
 yakaladi: 0
-denk: 15
+denk: 16
 son: 2026-12-26
 
 ## D-004 | aktif
@@ -74,7 +74,7 @@ kapsam: ayrıntı ya da tam liste istenirse sınır yok.
 kaynak: kullanıcı düzeltmesi, 2026-12-23.
 tekrar: 0
 yakaladi: 0
-denk: 7
+denk: 8
 son: 2026-12-26
 
 ## D-007 | aktif
