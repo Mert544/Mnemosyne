@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -105,6 +106,7 @@ type ders struct {
 	Karar        *karar `json:"karar,omitempty"`
 	etiketler    []string
 	yalniz       []string // doluysa ders yalnız bu köklerden biri geçen göreve önerilir
+	turler       map[string]int
 	tekrar, denk int
 	son          time.Time
 }
@@ -151,10 +153,15 @@ func dersOku(no string, a map[string]string) (ders, error) {
 		}
 	}
 	d.yalniz = strings.Fields(sadelestir(a["yalniz"]))
-	if t := a["tasma"]; t != "" {
-		if _, err := dogal(t); err != nil {
-			return d, err
+	// Hata türü adları serbesttir: yeni bir tür için yalnız "ad=sayı" yazılır.
+	d.turler = map[string]int{}
+	for _, cift := range strings.Fields(a["turler"]) {
+		ad, sayi, var_ := strings.Cut(cift, "=")
+		n, err := strconv.Atoi(sayi)
+		if !var_ || ad == "" || ad == "unuttu" || err != nil || n < 0 {
+			return d, errors.New("turler alanı ad=sayı olmalı; unuttu yerine tekrar kullan.")
 		}
+		d.turler[ad] += n
 	}
 	for _, ad := range []string{"karar", "gerekce", "dayanak", "iz"} {
 		if _, varMi := a[ad]; !varMi {
@@ -458,4 +465,21 @@ func (f defter) oner(gorev string) ([]ders, error) {
 		sonuc = append(sonuc, f.indeks[a.no])
 	}
 	return sonuc, nil
+}
+
+// turSayimi hataları türüne göre toplar; "unuttu" derslerin tekrar sayacıdır.
+func (f defter) turSayimi() string {
+	toplam := map[string]int{}
+	unuttu := 0
+	for _, d := range f.liste {
+		unuttu += d.tekrar
+		for ad, n := range d.turler {
+			toplam[ad] += n
+		}
+	}
+	y := fmt.Sprintf("Hata türleri: unuttu %d", unuttu)
+	for _, ad := range slices.Sorted(maps.Keys(toplam)) {
+		y += fmt.Sprintf(", %s %d", ad, toplam[ad])
+	}
+	return y
 }

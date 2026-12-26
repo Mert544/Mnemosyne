@@ -637,6 +637,12 @@ def main():
                 print(f"{d['no']}: {denk} kez denk geldi, hata yok: tutuyor (işaret). Emekli etmeden önce tek soruluk notsuz sınav")
             elif gun >= 14 and denk == 0 and int(d["tekrar"]) < 2:
                 print(f"{d['no']}: {gun} gündür hiç denk gelmedi, ölçülemedi (emekli etme)")
+        toplam = {"unuttu": sum(int(d["tekrar"]) for d in aktif)}
+        for d in aktif:
+            for cift in d.get("turler", "").split():
+                ad, _, sayi = cift.partition("=")
+                toplam[ad] = toplam.get(ad, 0) + int(sayi)
+        print("Hata türleri: " + ", ".join(f"{a} {n}" for a, n in toplam.items()))
     print(f"Tamam: {len(aktif)} aktif ders, çekirdek {len(sayfa)} karakter")
     return 0
 

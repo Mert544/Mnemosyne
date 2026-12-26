@@ -14,4 +14,4 @@ Teslimden önce her maddeyi uygula. Kullanıcı bir şeyi düzeltirse DERSLER.md
 - [D-010] Arızayı nedenini bulmadan kapatma. Kontrol: "Geçiciydi" diyorsan nedenini ya da ne denediğini yaz. Kapsam: hata görülen işler.
 - [D-012] SaaS araştırmasına süre koyma; durakları bulguyla bağla. Kontrol: Her durakta soru, kanıt, bağlantı. Kapsam: Ajanlara SaaS araştırması.
 - [D-013] Ar-Ge'de önce kayıtlı bulguya bak. Kontrol: Yeni kanıt yoksa aynı deneyi tekrarlama. Kapsam: Ar-Ge.
-- [D-014] Bir yer için söylenen sözü bütün projeye yayma. Kontrol: Kapsama söylendiği işi yaz, belirsizse dar; "her yerde" denirse ya da başka yerde de gelirse genişlet. Kapsam: ders yazarken ve uygularken.
+- [D-014] Sözü kural yapmadan sınırını belirle. Kontrol: Nerede, ne zamana dek, emir mi fikir mi, neden, eskiyle çakışıyor mu? Emin değilsen dar yaz. Kapsam: ders yazarken ve uygularken.

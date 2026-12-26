@@ -3,7 +3,9 @@
 Alanlar: kural, kontrol, kapsam (ne zaman geçerli; her yerde geçerliyse "her zaman"), kaynak, tekrar (kullanıcı aynı kusuru ayrı bir olayda yine gördü; aynı olaya art arda sözler tek sayılır, ortada kusur yokken ilke hatırlatması sayılmaz; her tekrar için kaynak'ta bir kayıt durur), yakaladi (kontrol teslimden önce kusur buldu), denk (son hatadan beri o durum kaç kez yaşandı ve hata çıkmadı; tekrar artınca 0 olur), son (son değiştiği gün).
 yakaladi 0'dan büyükse bir de kanit satırı ister: neyle görüldü (diff, ekran görüntüsü, test çıktısı).
 Durum: aktif | emekli.
-Kapsam dar başlar: söz hangi iş, ekran ya da parça için söylendiyse o. Kuralı kapsamı dışında uygulamak da hatadır ve unutmaktan ayrı sayılır: tasma (isteğe bağlı sayı) 1 artar, denk 0 olur. yalniz (isteğe bağlı kökler) doluysa ders yalnız o kök geçen göreve önerilir.
+Kapsam dar başlar: söz hangi iş, ekran ya da parça için söylendiyse o. Kuralı kapsamı dışında uygulamak da hatadır ve unutmaktan ayrı sayılır: turler alanına "ad=sayı" yazılır, denk 0 olur.
+Hata türleri (turler): yaydi (fazla yaydı), daraltti (fazla daralttı), gecici (geçici sözü kalıcı sandı), eski (yeni söz varken eskide kaldı), emir (fikri emir sandı), amac (kelimeye takılıp amacı kaçırdı), uydurdu (söylenmeyeni kural yaptı), cakisti (iki sözden birini sormadan seçti). Unutmak ayrı yazılmaz, tekrar sayacıdır. Yeni tür için bu satıra adını eklemek yeter.
+İki söz çakışırsa yenisi geçer; yalnız gerçekten bağdaşmıyorlarsa sor. yalniz (isteğe bağlı kökler) doluysa ders yalnız o kök geçen göreve önerilir.
 İsteğe bağlı etiket satırına görevi anlatan sözcük köklerini boşlukla ayırarak yaz. Her kök bir kez sayılır.
 Karar aktarılacaksa karar, gerekce, dayanak ve iz birlikte yazılır. Gerekçeye yalnızca paylaşılabilir kısa bulguyu yaz. Dosyanın güncel izini ancak kontrolü gerçekten yaptıktan sonra kaydet.
 
@@ -160,12 +162,11 @@ son: 2026-12-26
 
 ## D-014 | aktif
 etiket: ders kural genel
-kural: Bir yer için söylenen sözü bütün projeye yayma.
-kontrol: Kapsama söylendiği işi yaz, belirsizse dar; "her yerde" denirse ya da başka yerde de gelirse genişlet.
+kural: Sözü kural yapmadan sınırını belirle.
+kontrol: Nerede, ne zamana dek, emir mi fikir mi, neden, eskiyle çakışıyor mu? Emin değilsen dar yaz.
 kapsam: ders yazarken ve uygularken.
 kaynak: kullanıcı düzeltmesi, 2026-12-26.
 tekrar: 0
 yakaladi: 0
-tasma: 0
 denk: 0
 son: 2026-12-26

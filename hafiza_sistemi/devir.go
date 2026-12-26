@@ -415,6 +415,7 @@ func (r rapor) normalNot(a ayar) string {
 			}
 		}
 	}
+	fmt.Fprintln(&y, f.turSayimi())
 	fmt.Fprintf(&y, "Tamam: %d aktif ders, çekirdek %d karakter", len(f.liste), utf8.RuneCountInString(sayfa))
 	return y.String()
 }

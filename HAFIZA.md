@@ -14,7 +14,7 @@
 - [D-011] Bana gereksiz taşıma işi verme, gereksiz yeni oturum açma, limit harcatma. Kontrol: oturum, ajan ya da sınav açmadan önce şart mı diye bak. | tekrar: 1
 - [D-012] Ajanlara SaaS araştırmasına süre koyma. “Bu araştırmayı bir metro ağı gibi düşün.” Kontrol: Her durakta soruyu, kanıtı ve bağlı durakları göster.
 - [D-013] Ar-Ge’de önce kayıtlı bulguya bak. “Tekrar tekrar aynı şeyleri yapmayalım.” Kontrol: Yeni kanıt yoksa aynı deneyi tekrarlama.
-- [D-014] Bir yer için söylediğim sözü bütün projeye yayma. Kontrol: belirsizse kapsamı dar yaz; kapsam dışında uygulamak da hata (tasma).
+- [D-014] Sözümü kural yapmadan sınırını belirle. Kontrol: nerede, ne zamana dek, emir mi fikir mi, neden, eskiyle çakışıyor mu? Emin değilsen dar yaz; yanlış anlamak da hata (turler).
 
 ## Plan
 - Ortam değişince GitHub’daki `main` dalından devam et. Önce yerel değişiklikleri koru ve son sürümü kontrol et. Her geliştirme sonunda kodu, hafızayı ve sıradaki adımı birlikte gönderip doğrula.
