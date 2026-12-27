@@ -89,6 +89,8 @@ go build -trimpath -o mnemosyne ./hafiza_sistemi
 ./mnemosyne --plan
 ```
 
+**Test hattı** GitHub'daki `Paket denemesi` iş akışı elle tetiklenir. Linux ve Windows'ta paket ikililerini dener. Linux'ta ayrıca iki açık kaynak projeyi bağlar; birinin kaydının ötekine karışmadığını ve yanlış proje sonucunun reddedildiğini doğrular.
+
 ## Ajanın bir işi devralması ve bırakması
 
 1. `./mnemosyne --devral` komutu son iş kodunu, sıradaki adımı, dersleri ve ölçümleri birlikte verir. `--json` ile makineye uygun çıktı alırsın. `--gorev "geliştir"` ve `--gorev "devam"` aynı işlevi görür. Yeni bir iş için `./mnemosyne --gorev "Telefon ekranındaki düğmeyi düzelt" --json` çalıştır. Girdiden okumak için `--gorev -` kullan. Sonuçta kısa not, seçilen ders kodları ve sürüm gelir. Elinde önceki not varsa `--surum KOD` ekleyebilirsin.

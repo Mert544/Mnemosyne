@@ -24,6 +24,23 @@ jobs:
           sleep 2
           curl -fsS "$(grep -o 'http://[^ ]*' pano.log | head -1)" -o /dev/null
           kill %1
+      - name: Test hattı (iki açık kaynak proje)
+        working-directory: paket
+        run: |
+          git clone --depth 1 https://github.com/fatih/color.git renk
+          git clone --depth 1 https://github.com/octocat/Spoon-Knife.git catal
+          ./mnemosyne --bagla renk
+          ./mnemosyne --bagla catal
+          KOD=$(./mnemosyne --kok renk --emek --json | jq -r .son_is)
+          printf '%s\n' '{"ajan":"TestHatti","yapilan":"test-hatti-izlenesi kelimesiyle deneme kaydı.","kalan":"Deneme bitti.","dersler":["D-001"]}' | ./mnemosyne --kok renk --birak "$KOD" --json
+          test "$(./mnemosyne --kok renk --is-ara test-hatti-izlenesi --json | jq .toplam)" -ge 1
+          test "$(./mnemosyne --kok catal --is-ara test-hatti-izlenesi --json | jq .toplam)" = "0"
+          if printf '%s\n' "{\"is\":\"$KOD\",\"kabul\":\"evet\",\"aciklama\":0,\"ajan\":\"aynı\"}" | ./mnemosyne --kok catal --sonuc - --json; then
+            echo "Yanlış proje sonucu reddedilmedi"; exit 1
+          fi
+          ./mnemosyne --kok renk --hafiza
+          ./mnemosyne --kok catal --hafiza
+          echo "Test hattı geçti: hafızalar ayrı, yanlış proje reddedildi."
   windows:
     runs-on: windows-latest
     steps:
