@@ -137,7 +137,8 @@ Proje kökünde Mnemosyne programı ile çalış. Program PATH içinde değilse 
 2. Gerekirse "mnemosyne --kok .mnemosyne --is-ara KELİME --json" ile önceki işleri bul. Eski bir seçimi güncel talimat sayma.
 3. Yalnızca istenen işi yap. İzin kapsamını koru. Kişisel bilgi, sır veya sohbet yazma.
 4. Bitirirken "mnemosyne --kok .mnemosyne --birak KOD --json" komutuna standart girdiden {"ajan":"Ajan","yapilan":"Kısa özet","kalan":"Sonraki adım"} biçiminde güncel bilgiyi ver. KOD ilk adımdaki son_is değeridir. Eski kod reddedilirse notu yeniden oku.
-5. Örnek veriyi gerçek ölçüm sayma. "mnemosyne --kok .mnemosyne --hafiza" ile uyumu denetle.
+5. Teslimin sonucu belliyse "mnemosyne --kok .mnemosyne --sonuc - --json" ile bir kez kaydet: {"is":"KOD","kabul":"evet|hayır|bilinmiyor","aciklama":0,"ajan":"aynı|farklı|bilinmiyor"}. Sessizliği kabul sayma; sonucu sonradan netleştirebilirsin.
+6. Örnek veriyi gerçek ölçüm sayma. "mnemosyne --kok .mnemosyne --hafiza" ile uyumu denetle.
 `
 
 func yeniDosya(ad, veri string) error {

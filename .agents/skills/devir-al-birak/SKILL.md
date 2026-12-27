@@ -23,4 +23,5 @@ Günlük'e tek satır yaz. `yapilan`: ne değişti. `kalan`: sıradaki adım, de
 ```sh
 printf '%s\n' '{"ajan":"ADIN","yapilan":"...","kalan":"...","dersler":["D-014"]}' | ./mnemosyne --birak KOD --json
 ```
+Teslimin sonucu belliyse README'deki `--sonuc` biçimiyle bir kez kaydet; kabul, yeniden açıklama ve ajanı ayrı yaz. Sessizliği kabul sayma.
 Sonra `./mnemosyne --hafiza` çalıştır.
