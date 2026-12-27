@@ -14,11 +14,11 @@ Yeni ajana şu cümle yeterli.
 
 Mevcut kopyada önce `git status` ile yerel çalışmayı kontrol et. Temiz bir `main` dalında `git pull --ff-only origin main` ile güncelle. İki yerde ayrı değişiklikler varsa ikisini de koru. Bitirirken yapılan işi ve sıradaki adımı Günlük’e yaz. Kodla birlikte gönder ve GitHub’da son kaydı doğrula.
 
-## Proje hafızası ve ajan ağı · v0.3.1
+## Proje hafızası ve ajan ağı · v0.3.2
 
-[**Hazır paketi indir · Linux ve Windows x64**](https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-v0.3.1.zip) · [Sürüm notları](https://github.com/Mert544/Mnemosyne/releases/tag/v0.3.1)
+[**Hazır paketi indir · Linux, Windows x64 ve macOS (Apple Silicon)**](https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-v0.3.2.zip) · [Sürüm notları](https://github.com/Mert544/Mnemosyne/releases/tag/v0.3.2)
 
-Paket, v0.3.1 yayımlandığı günün kayıtlarını içerir. En son işleri görmek için aşağıdaki güncel takip ekranını kullan.
+Paket, v0.3.2 yayımlandığı günün kayıtlarını içerir. En son işleri görmek için aşağıdaki güncel takip ekranını kullan.
 
 [**METRO.html dosyasını indir**](https://raw.githubusercontent.com/Mert544/Mnemosyne/main/METRO.html) ve tarayıcıda aç. Dosya tek başına, internetsiz çalışır. [Üç hattın planı](URUN.md#mnemosyne-merkez) aynı depoda.
 
@@ -32,7 +32,7 @@ Ekran her yenilendiğinde günlük metinleri varsayılan olarak gizlenir. Yalnı
 
 ### Kendi projemde nasıl kullanırım?
 
-Örneğin paketin yanında `Ornek` adlı mevcut bir proje klasörün olsun. Paketi aç. Paket klasöründe aşağıdaki komutları çalıştır. Windows’ta `./mnemosyne` yerine `.\mnemosyne.exe` yaz.
+Örneğin paketin yanında `Ornek` adlı mevcut bir proje klasörün olsun. Paketi aç. Paket klasöründe aşağıdaki komutları çalıştır. Windows’ta `./mnemosyne` yerine `.\mnemosyne.exe`, macOS’ta (Apple Silicon) `./mnemosyne-macos` yaz.
 
 ```sh
 ./mnemosyne --bagla "../Ornek"
@@ -57,7 +57,7 @@ Bu sürüm kurallarla çalışan yerel bir hafıza yardımcısıdır. Kendi kend
 
 ### Teslim sonucunu panodan kaydet
 
-1. Paketi aç. Klasöründe `./mnemosyne --pano` çalıştır. Windows’ta `.\mnemosyne.exe --pano` yaz. Ekrana gelen adresi aynı bilgisayarda tarayıcıya yapıştır. İşlerin açıklamalarını da görmek için başlatırken `--gunluk` ekle.
+1. Paketi aç. Klasöründe `./mnemosyne --pano` çalıştır. Windows’ta `.\mnemosyne.exe --pano`, macOS’ta `./mnemosyne-macos --pano` yaz. Ekrana gelen adresi aynı bilgisayarda tarayıcıya yapıştır. İşlerin açıklamalarını da görmek için başlatırken `--gunluk` ekle.
 2. **Takip → Sonuç ekle** ile işi seç. İlk teslim kabul edildi mi, kaç kez tekrar anlattın, kim devam etti? Kabul belli değilse **Henüz belli değil** seç. **Farklı ajan** için devir notunun ona ulaştığını doğrula.
 3. İşte D-006 dersi varsa **İlk kısa yanıtı da ölç** seçeneğini kullanabilirsin. İlk uygun yanıtı ve sonraki kullanıcı mesajını görmüş olmalısın. Daha önce sayılan yanıtı tekrar ekleme. Yanıtı satır sayımı alanına yapıştırırsan tarayıcı boş satırları atlar. Yanıt metni sonuç dosyasına ve sunucuya gitmez.
 4. **Sonucu kaydet** seçilince sonuç `hafiza_sistemi/OLCUM.md` dosyasına yazılır. Pano aynı ajanın ve notu alan farklı ajanın işlerini ayrı gösterir. Ajanı bilinmeyen işler karşılaştırmaya girmez. Sonucu belirsiz bir teslimi sonra netleştirebilirsin.
@@ -79,9 +79,9 @@ Codex gibi skill okuyan ajanlar için aynı akışın kısa hali: [devir-al-bira
 | Hangi işe devam edeceğiz? | `./mnemosyne --kisa --olcum` |
 | Defterle kısa hafıza uyuşuyor mu? | `./mnemosyne --hafiza` |
 
-Windows PowerShell’de `./mnemosyne` yerine `.\mnemosyne.exe` yaz. Program önce bulunduğun klasörde, orada HAFIZA.md yoksa çalıştırılabilir dosyanın yanında arar. Başka bir kopya için `--kok KLASÖR` ekle.
+Windows PowerShell’de `./mnemosyne` yerine `.\mnemosyne.exe`, macOS’ta `./mnemosyne-macos` yaz. Program önce bulunduğun klasörde, orada HAFIZA.md yoksa çalıştırılabilir dosyanın yanında arar. Başka bir kopya için `--kok KLASÖR` ekle.
 
-**Kaynak koddan kurulum** için Go 1.23 veya daha yeni bir sürümle depo kökünde çalıştır. Go tarafında ek kütüphane gerekmiyor. Windows’ta çıktı adını `mnemosyne.exe` yap.
+**Kaynak koddan kurulum** için Go 1.23 veya daha yeni bir sürümle depo kökünde çalıştır. Go tarafında ek kütüphane gerekmiyor. Windows’ta çıktı adını `mnemosyne.exe`, macOS’ta `mnemosyne-macos` yap.
 
 ```sh
 go test ./...

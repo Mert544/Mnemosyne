@@ -104,3 +104,6 @@ Kısa devir geçmiş işin ayrıntılarını atlar. Yeni ajan sürüm kodu kulla
 - 2026-12-27 | Codex | v0.3.0 ve v0.3.1 için aynı son iş (012f78fe37524383) ve örnek günlükte --devral --json çalıştırıldı. Isınma sonrası dokuz dönüşümlü başlatmanın ortancası 10 kayıtta 3,310 ve 2,936 ms, 5.000 kayıtta 5,286 ve 4,507 ms. Dört çıktı da 766 bayt ve aynıydı. Model süresi ve ücret ölçülmedi.
 - 2026-12-27 | Codex | METRO.html ve ondan üretilen örnek yerel pano denendi. Dar ekranda arşiv açıldı. Hızlı kapatıp açınca silinen sorgu düzeltildi. D-002 üzerinden arama, sayfa geçişi ve son işe dönüş günlük kaydını korudu. Gizli panoda tam arama reddedildi. 5.000 örnek işte “odeme ekrani” için ikinci sayfa 4.998 eşleşmeden 6 iş verdi. İlk yanıt 23,14 ms, sonraki dokuzun ortancası 3,28 ms. Yerel istek ve okuma dahil, tarayıcı çizimi hariç.
 - 2026-12-27 | Codex | v0.3.1 son işinde normal not 353, kısa not 209, değişmedi yanıtı 5 token. Aynı işe ait iki komut 255, tek devral komutu 219 token verdi. o200k_base ile yalnız program çıktısı sayıldı.
+- [İş/ee4779bb641eaf17] ilk kabul evet, yeniden açıklama 0.
+- [D-006/17] 5 dolu satır, sınır 6, yeniden uyarı yok, ajan farklı.
+- [Sonuç/ee4779bb641eaf17] ajan farklı, D-006/17.
