@@ -26,7 +26,7 @@ const programSurumu = "v0.3.3"
 type ayar struct {
 	bagla, isAra                                                                               string
 	sayfa                                                                                      int
-	pano, devral                                                                               bool
+	pano, devral, otomatik                                                                     bool
 	sonuc                                                                                      string
 	gorev, birak                                                                               string
 	gunluk, versiyon                                                                           bool
@@ -56,6 +56,7 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 	f.StringVar(&a.isAra, "is-ara", "", "Geçmiş işleri metin, ders veya iş koduyla ara")
 	tamSayi(&a.sayfa, "sayfa", "İş aramasında sayfa numarası")
 	f.BoolVar(&a.devral, "devral", false, "Son işi, kısa dersleri ve ölçümü tek çağrıda al")
+	f.BoolVar(&a.otomatik, "otomatik", false, "Devral notuna bekleyen teslimleri, ders karnesini ve farklı ajansa devir kartını ekle")
 	f.BoolVar(&a.pano, "pano", false, "Yerel takip ve sonuç kaydı ekranını başlat")
 	f.StringVar(&a.sonuc, "sonuc", "", "Teslim sonucu dosyasını kaydet (- ile girdiden oku)")
 	f.StringVar(&a.gorev, "gorev", "", "Göreve uygun kısa devir notu hazırla (- ile girdiden oku)")
@@ -129,6 +130,21 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 		}
 		return a, izin("is-ara", "json", "sayfa")
 	case a.devral:
+		if a.otomatik {
+			if varlar["surum"] {
+				return a, errors.New("--otomatik ile --surum birlikte kullanılmaz.")
+			}
+			if varlar["ajan"] {
+				ad, err := ajanAdiKontrol(a.ajan)
+				if err != nil {
+					return a, err
+				}
+				a.ajan = ad
+			} else {
+				a.ajan = ""
+			}
+			return a, izin("devral", "json", "otomatik", "ajan")
+		}
 		if varlar["surum"] && !surumKodu.MatchString(a.surum) {
 			return a, errors.New("Devir sürümü hatalı.")
 		}
@@ -266,7 +282,11 @@ func calis(a ayar, in io.Reader) (string, int, error) {
 	} else if a.isAra != "" {
 		s, err = isAraKomutu(a)
 	} else if a.devral {
-		s, err = devral(a)
+		if a.otomatik {
+			s, err = devralOtomatik(a)
+		} else {
+			s, err = devral(a)
+		}
 	} else if a.birak != "" {
 		s, err = birak(a.birak, in, a.json)
 	} else if a.gorev != "" {

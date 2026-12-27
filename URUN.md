@@ -44,6 +44,21 @@ v0.3.2'den sonra main'e eklenenler bu pakete girdi: `--veri` (kalıcı ölçüm 
 
 **Sınırlar:** Sayılar kendi koşumlarımızdır; iç deneme, bağımsız doğrulama değildir. Az gözlemden genelleme çıkmaz. Farklı ajan gözlemi toplam 3'tür (D-006 2, D-003 1); devir kartı bu sayıyı kendiliğinden artırmaz, yalnız doğru numara ve komutla kaydı kolaylaştırır. Bekleyen listede iş metni gösterilmez; kabul veya ret gelince `--teslim KOD --ilk-kabul evet|hayır --aciklama N` ile kaydedilir. `--karne` durumları: `gozlem-yok`, `temiz`, `uyari-var`, `ihlal-var`, `ihlal-ve-uyari-var`.
 
+## Otomatik devir · `--devral --otomatik` (main, 27 Aralık 2026)
+
+**Geliştirme isteği:** Üç eklenti (`--bekleyen`, `--karne`, `--devir-karti`) gerçek devirde kendiliğinden çalışsın; kullanıcı ayrıca söylemesin. Otomatik kısım yalnız okusun; sonuç, sayaç, ders veya kabul yazmasın.
+
+**Ürün kararı:** Devralma tek çağrıda üç eki de getirir: `./mnemosyne --devral --otomatik --ajan ADIN`. `--ajan` verilmezse veya son günlük yazarıyla aynıysa (büyük/küçük harf farkı sayılmaz) devir kartı eklenmez; farklıysa kart kendiliğinden eklenir. `--json` çıktısı `bekleyen`, `karne` ve yalnız farklı ajanda `devir_karti` alanlarını taşır. Mevcut `--devral`, `--bekleyen`, `--karne`, `--devir-karti` çıktıları değişmedi. Depodaki `devir-al-birak` becerisi ve bağlı projelere eklenen `mnemosyne` becerisi devralmada bu komutu kullanmayı, kendi ajan adını `--ajan` ve günlükteki `ajan` alanına aynı yazmayı söyler; eklerin hiçbirini kendiliğinden kaydetmez. Değişiklikler `main` dalındadır; yayımlanmış v0.3.3 paketinde yoktur.
+
+| Ne değişti? | Kanıt (27 Aralık 2026) |
+|---|---|
+| Üç ek tek çıktıda | Gerçek dosyalarda `--devral --otomatik`: 7 bekleyen teslim, 15 etkin derslik karne (28 gözlem, 3 ihlal, 0 yeniden uyarı), kart yok (ad verilmedi). |
+| Kart yalnız farklı ajanda | `--ajan OpenCode` (son yazar OpenCode) kart eklemedi; `--ajan Codex` devir kartını ekledi (D-001, D-004, D-006, D-014; sıradaki gözlem 1, 1, 18, 1). |
+| Eski çıktılar korundu | On kayıtlı çıktının (devral, bekleyen, karne, devir kartı; metin ve JSON) tamamı önceki tabanla bayt bayt aynı. |
+| Okur kaldı | Otomatik metin ve JSON çağrıları öncesi/sonrası dosya özetleri aynı; `HAFIZA.md`, `OLCUM.md` veya sayaçlar değişmedi. |
+
+**Sınırlar:** Bu bir otomasyon kolaylığıdır; ajanın gerçekten farklı biri olduğunu program doğrulamaz, `--ajan` adına güvenir. Kart yalnız işi gerçekten farklı bir ajan devraldıysa ve dersi aldığını doğruladıysa uygulanır; teslim sonucu, ihlal ve uyarı kayıtları hâlâ kanıtla ayrıca yazılır. Metne yeni eklenen her şey mevcut komutların çıktısından oluşur; yeni bir gizli veri veya iş metni taşımaz.
+
 ## v0.3.2 · Üç platformda tek paket ve kalıcı ölçüm verisi
 
 ### Geliştirme isteği

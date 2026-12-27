@@ -422,3 +422,190 @@ func TestDevirKartiKomutu(t *testing.T) {
 		t.Errorf("Eski çekirdek atlandı • %v", err)
 	}
 }
+
+func TestOtomatikSecenekleri(t *testing.T) {
+	for _, args := range [][]string{
+		{"--otomatik"},
+		{"--bekleyen", "--otomatik"},
+		{"--devral", "--otomatik", "--surum", "0123456789abcdef"},
+		{"--devral", "--otomatik", "--kisa"},
+		{"--devral", "--otomatik", "--ajan"},
+		{"--devral", "--otomatik", "--ajan="},
+		{"--devral", "--otomatik", "--ajan", "bilinmiyor"},
+		{"--devral", "--otomatik", "--ajan", "a|b"},
+		{"--devral", "--otomatik", "--ajan", "a\nb"},
+		{"--devral", "--otomatik", "--ajan", strings.Repeat("a", 41)},
+		{"--devral", "--ajan", "Codex"},
+		{"--gorev", "x", "--otomatik"},
+	} {
+		if _, err := secenekler(args, io.Discard); err == nil {
+			t.Errorf("Geçersiz seçenekler kabul edildi • %v", args)
+		}
+	}
+	for _, s := range []string{
+		"--devral --otomatik", "--devral --otomatik --json", "--devral --otomatik --ajan Codex",
+		"--devral --otomatik --ajan=Codex --json",
+	} {
+		if _, err := secenekler(strings.Fields(s), io.Discard); err != nil {
+			t.Errorf("Geçerli seçenekler reddedildi • %s • %v", s, err)
+		}
+	}
+	a, err := secenekler([]string{"--devral", "--otomatik", "--ajan", "  Codex  "}, io.Discard)
+	if err != nil || !a.devral || !a.otomatik || a.ajan != "Codex" {
+		t.Fatalf("Otomatik bayraklar okunmadı • %+v %v", a, err)
+	}
+	a, err = secenekler([]string{"--devral", "--otomatik"}, io.Discard)
+	if err != nil || a.ajan != "" {
+		t.Fatalf("Ajansız otomatik ajan adı boş olmalı • %+v %v", a, err)
+	}
+}
+
+func TestOtomatikDevral(t *testing.T) {
+	geciciDefter(t)
+	ekDefterKur(t)
+	p1 := "- 2026-01-01 | Ajan | Gizli A işi D-006 | D-003 kontrol et."
+	p2 := "- 2026-01-02 | Başka | Gizli B işi D-003 | D-014 ve D-006 silme işi."
+	son := "- 2026-01-04 | Codex | Gizli son iş tamam. | D-006 ve D-008 kontrol et."
+	ekYaz(t, hafizaYolu, ekHafiza(p1, p2, son))
+	ekYaz(t, olcumYolu, "# Ölçüm\n"+
+		"- [İş/"+isKodu(p1)+"] ilk kabul bilinmiyor, yeniden açıklama 0.\n"+
+		"- [İş/"+isKodu(p2)+"] ilk kabul bilinmiyor, yeniden açıklama 2.\n"+
+		"- [İş/"+isKodu(son)+"] ilk kabul evet, yeniden açıklama 0.\n"+
+		"- [D-006/1] 5 dolu satır, sınır 6, yeniden uyarı yok, ajan aynı.\n"+
+		"- [D-006/2] 7 dolu satır, sınır 6, yeniden uyarı yok, ajan farklı.\n"+
+		"- [D-003/1] ihlal yok, yeniden uyarı yok, ajan farklı.\n")
+	once := ekDosyalar(t)
+
+	devralMetin, err := devral(ayar{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	bekleyenMetin, err := bekleyenKomutu(ayar{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	karneMetin, err := karneKomutu(ayar{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	kartMetin, err := devirKartiKomutu(ayar{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	beklenen := devralMetin + "\n\n" + bekleyenMetin + "\n\n" + karneMetin
+
+	// Ajan adı verilmezse kart eklenmez; isteyen üç blok tek çıktıda gelir.
+	metin, kod, err := calis(ayar{devral: true, otomatik: true}, strings.NewReader(""))
+	if err != nil || kod != 0 {
+		t.Fatalf("Otomatik devral üretilemedi • %d %v", kod, err)
+	}
+	if metin != beklenen || strings.Contains(metin, "Farklı ajan devir kartı") || strings.Contains(metin, "Gizli") {
+		t.Errorf("Ajansız otomatik metin hatalı •\n%s", metin)
+	}
+	if !strings.Contains(metin, isKodu(p2)+" • 2026-01-02 • D-003, D-014, D-006 • 2 yeniden açıklama") {
+		t.Errorf("Bekleyen satırı eksik •\n%s", metin)
+	}
+	// Son günlük yazarıyla aynı ad (büyük/küçük harf farkıyla) kart eklemez.
+	ayni, kod, err := calis(ayar{devral: true, otomatik: true, ajan: "codex"}, strings.NewReader(""))
+	if err != nil || kod != 0 || ayni != beklenen {
+		t.Errorf("Aynı ajan kart ekledi • %d %v\n%s", kod, err, ayni)
+	}
+	// Farklı ajan adı kartı kendiliğinden ekler; yine hiçbir şey yazmaz.
+	farkli, kod, err := calis(ayar{devral: true, otomatik: true, ajan: "Claude"}, strings.NewReader(""))
+	if err != nil || kod != 0 || farkli != beklenen+"\n\n"+kartMetin || strings.Contains(farkli, "Gizli") {
+		t.Errorf("Farklı ajan otomatik metni hatalı • %d %v\n%s", kod, err, farkli)
+	}
+	if !maps.Equal(once, ekDosyalar(t)) {
+		t.Fatal("Otomatik devral dosyaları veya sayaçları değiştirdi.")
+	}
+
+	// JSON: iç bloklar tek komutların JSON'uyla aynı; kart yalnız farklı ajanda var.
+	js, kod, err := calis(ayar{devral: true, otomatik: true, json: true}, strings.NewReader(""))
+	if err != nil || kod != 0 {
+		t.Fatalf("Otomatik JSON üretilemedi • %d %v", kod, err)
+	}
+	var paket struct {
+		SonIs      string          `json:"son_is"`
+		Surum      string          `json:"surum"`
+		Degisti    bool            `json:"degisti"`
+		Dersler    []string        `json:"dersler"`
+		Not        string          `json:"not"`
+		Bekleyen   json.RawMessage `json:"bekleyen"`
+		Karne      json.RawMessage `json:"karne"`
+		DevirKarti json.RawMessage `json:"devir_karti"`
+	}
+	if err := json.Unmarshal([]byte(js), &paket); err != nil {
+		t.Fatalf("Otomatik JSON okunamadı • %v", err)
+	}
+	devralJS, err := devral(ayar{json: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var tek struct {
+		SonIs   string   `json:"son_is"`
+		Surum   string   `json:"surum"`
+		Degisti bool     `json:"degisti"`
+		Dersler []string `json:"dersler"`
+		Not     string   `json:"not"`
+	}
+	if err := json.Unmarshal([]byte(devralJS), &tek); err != nil {
+		t.Fatal(err)
+	}
+	bekleyenJS, err := bekleyenKomutu(ayar{json: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	karneJS, err := karneKomutu(ayar{json: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if paket.SonIs != tek.SonIs || paket.Surum != tek.Surum || !paket.Degisti || paket.Not != tek.Not ||
+		!maps.Equal(slicesSet(paket.Dersler), slicesSet(tek.Dersler)) || len(paket.DevirKarti) != 0 ||
+		string(paket.Bekleyen) != bekleyenJS || string(paket.Karne) != karneJS || strings.Contains(js, "Gizli") {
+		t.Errorf("Ajansız otomatik JSON hatalı • %s", js)
+	}
+	jsFarkli, kod, err := calis(ayar{devral: true, otomatik: true, json: true, ajan: "Claude"}, strings.NewReader(""))
+	if err != nil || kod != 0 {
+		t.Fatalf("Farklı ajan JSON üretilemedi • %d %v", kod, err)
+	}
+	var farkliPaket struct {
+		DevirKarti json.RawMessage `json:"devir_karti"`
+	}
+	if err := json.Unmarshal([]byte(jsFarkli), &farkliPaket); err != nil {
+		t.Fatal(err)
+	}
+	kartJS, err := devirKartiKomutu(ayar{json: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(farkliPaket.DevirKarti) != kartJS {
+		t.Errorf("Farklı ajan kartı JSON'u tek komutla aynı değil • %s", jsFarkli)
+	}
+	jsAyni, err := devralOtomatik(ayar{json: true, ajan: "CODEX"})
+	if err != nil || strings.Contains(jsAyni, `"devir_karti"`) {
+		t.Errorf("Aynı ajanın JSON'unda kart var • %s %v", jsAyni, err)
+	}
+	if !maps.Equal(once, ekDosyalar(t)) {
+		t.Fatal("Otomatik JSON dosyaları veya sayaçları değiştirdi.")
+	}
+
+	// Ölçüm defteri bozulursa otomatik akış eksik sonuç vermez.
+	ekYaz(t, olcumYolu, "- [D-006/2] 5 dolu satır, sınır 6, yeniden uyarı yok, ajan aynı.\n")
+	if _, err := devralOtomatik(ayar{}); err == nil {
+		t.Fatal("Bozuk ölçümle otomatik akış kabul edildi.")
+	}
+}
+
+func TestBeceriOtomatikDevir(t *testing.T) {
+	depo, err := os.ReadFile("../.agents/skills/devir-al-birak/SKILL.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for ad, m := range map[string]string{"gömülü beceri": projeBecerisi, "depo becerisi": string(depo)} {
+		for _, aranan := range []string{"--devral --otomatik --ajan", "--bekleyen", "--karne", "--devir-karti"} {
+			if !strings.Contains(m, aranan) {
+				t.Errorf("%s otomatik akışı anmıyor • eksik: %s", ad, aranan)
+			}
+		}
+	}
+}

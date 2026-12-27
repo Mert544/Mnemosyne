@@ -238,12 +238,14 @@ func (d ders) metin(kisa bool) string {
 }
 
 type rapor struct {
-	sonIs   string
-	kaynak  defter
-	sayfa   string
-	devir   is
-	bulunan []ders
-	olcum   olcumler
+	sonIs       string
+	kaynak      defter
+	sayfa       string
+	devir       is
+	bulunan     []ders
+	olcum       olcumler
+	hafizaMetni string
+	olcumMetni  string
 }
 
 func (r rapor) kisaIcerik() string {
@@ -327,7 +329,7 @@ func raporHazirla(a ayar) (rapor, error) {
 			return rapor{}, errors.New("CEKIRDEK.md güncel değil. Dersleri kontrol edip --uret --devir çalıştır.")
 		}
 	}
-	r := rapor{kaynak: f, sayfa: sayfa}
+	r := rapor{kaynak: f, sayfa: sayfa, hafizaMetni: hafiza}
 	if a.devir {
 		son, hata := sonGunluk(hafiza)
 		if hata != nil {
@@ -350,6 +352,7 @@ func raporHazirla(a ayar) (rapor, error) {
 		if err != nil {
 			return rapor{}, err
 		}
+		r.olcumMetni = m
 		r.olcum, err = olcumOku(m)
 		if err != nil {
 			return rapor{}, err
@@ -453,16 +456,14 @@ func (r rapor) devirDersleri() ([]ders, error) {
 	return dersler, nil
 }
 
-// İş kodu ve kısa not aynı günlük okumasından gelir. Sürüm, içerik aynı
-// kalsa bile başka bir işin kapatılmasını önlemek için iş kodunu da kapsar.
-func devral(a ayar) (string, error) {
+func devralRaporu() (rapor, string, []string, error) {
 	r, err := raporHazirla(ayar{devir: true, kisa: true, olcum: true})
 	if err != nil {
-		return "", err
+		return rapor{}, "", nil, err
 	}
 	r.devir.Dersler, err = r.devirDersleri()
 	if err != nil {
-		return "", err
+		return rapor{}, "", nil, err
 	}
 	not := r.kisaIcerik()
 	kodlar := make([]string, 0, len(r.devir.Dersler))
@@ -471,6 +472,16 @@ func devral(a ayar) (string, error) {
 		if r.olcum[d.No].incele {
 			not += "\n" + d.No + " • Son devirde ihlal veya uyarı vardı. Önce bu dersi kontrol et."
 		}
+	}
+	return r, not, kodlar, nil
+}
+
+// İş kodu ve kısa not aynı günlük okumasından gelir. Sürüm, içerik aynı
+// kalsa bile başka bir işin kapatılmasını önlemek için iş kodunu da kapsar.
+func devral(a ayar) (string, error) {
+	r, not, kodlar, err := devralRaporu()
+	if err != nil {
+		return "", err
 	}
 	metin := "İş " + r.sonIs + "\n" + not
 	if !a.json {

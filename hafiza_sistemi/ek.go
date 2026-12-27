@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 const (
@@ -43,18 +45,29 @@ func bekleyenKomutu(a ayar) (string, error) {
 }
 
 func bekleyenRaporu(f defter, hafiza, olcumMetni string, makine bool) (string, error) {
-	satirlar, err := gunluk(hafiza)
+	bilgi, err := bekleyenHesapla(f, hafiza, olcumMetni)
 	if err != nil {
 		return "", err
 	}
+	if makine {
+		return jsonMetni(bilgi)
+	}
+	return bekleyenMetni(bilgi), nil
+}
+
+func bekleyenHesapla(f defter, hafiza, olcumMetni string) (bekleyenBilgi, error) {
+	satirlar, err := gunluk(hafiza)
+	if err != nil {
+		return bekleyenBilgi{}, err
+	}
 	son := satirlar[len(satirlar)-1]
 	if _, err := isiAyir(son); err != nil {
-		return "", err
+		return bekleyenBilgi{}, err
 	}
 	sonIs := isKodu(son)
 	teslimler, err := teslimKayitlari(olcumMetni, "")
 	if err != nil {
-		return "", err
+		return bekleyenBilgi{}, err
 	}
 	bekleyenler := map[string]teslimKaydi{}
 	for _, t := range teslimler {
@@ -71,11 +84,11 @@ func bekleyenRaporu(f defter, hafiza, olcumMetni string, makine bool) (string, e
 			continue
 		}
 		if gorulen[k] {
-			return "", errors.New("Günlükte aynı iş kodu iki kez var.")
+			return bekleyenBilgi{}, errors.New("Günlükte aynı iş kodu iki kez var.")
 		}
 		p, err := isiAyir(satirlar[i])
 		if err != nil {
-			return "", err
+			return bekleyenBilgi{}, err
 		}
 		gorulen[k] = true
 		metin := p.Yapilan + " " + p.Kalan
@@ -89,19 +102,19 @@ func bekleyenRaporu(f defter, hafiza, olcumMetni string, makine bool) (string, e
 		liste = append(liste, bekleyenKaydi{Kod: k, Tarih: p.Tarih, Dersler: dersler, Aciklama: t.Aciklama})
 	}
 	if len(gorulen) != len(bekleyenler) {
-		return "", errors.New("Teslim kaydı günlükteki bir işle eşleşmiyor.")
+		return bekleyenBilgi{}, errors.New("Teslim kaydı günlükteki bir işle eşleşmiyor.")
 	}
-	bilgi := bekleyenBilgi{SonIs: sonIs, Toplam: len(liste), Bekleyen: liste}
-	if makine {
-		return jsonMetni(bilgi)
-	}
+	return bekleyenBilgi{SonIs: sonIs, Toplam: len(liste), Bekleyen: liste}, nil
+}
+
+func bekleyenMetni(bilgi bekleyenBilgi) string {
 	var b strings.Builder
-	if len(liste) == 0 {
-		fmt.Fprintf(&b, "Son iş %s • Bekleyen teslim yok.", sonIs)
-		return b.String(), nil
+	if len(bilgi.Bekleyen) == 0 {
+		fmt.Fprintf(&b, "Son iş %s • Bekleyen teslim yok.", bilgi.SonIs)
+		return b.String()
 	}
-	fmt.Fprintf(&b, "Son iş %s • %d bekleyen teslim", sonIs, len(liste))
-	for _, k := range liste {
+	fmt.Fprintf(&b, "Son iş %s • %d bekleyen teslim", bilgi.SonIs, bilgi.Toplam)
+	for _, k := range bilgi.Bekleyen {
 		fmt.Fprintf(&b, "\n%s • %s", k.Kod, k.Tarih)
 		if len(k.Dersler) > 0 {
 			fmt.Fprintf(&b, " • %s", strings.Join(k.Dersler, ", "))
@@ -111,7 +124,7 @@ func bekleyenRaporu(f defter, hafiza, olcumMetni string, makine bool) (string, e
 		}
 	}
 	b.WriteString("\nKaydetmek için: ./mnemosyne --teslim KOD --ilk-kabul evet --aciklama N (ret için evet yerine hayır; N en az kayıttaki sayı)")
-	return b.String(), nil
+	return b.String()
 }
 
 type karneDersi struct {
@@ -185,9 +198,16 @@ func karneRaporu(f defter, olcumMetni string, makine bool) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	bilgi := karneHesapla(f, gruplar)
+	if makine {
+		return jsonMetni(bilgi)
+	}
+	return karneMetni(bilgi), nil
+}
+
+func karneHesapla(f defter, gruplar olcumler) karneBilgi {
 	bilgi := karneBilgi{Dersler: make([]karneDersi, 0, len(f.liste)), Not: karneNotu}
 	bilgi.Toplam.Ders = len(f.liste)
-	var gozlemsiz []string
 	for _, d := range f.liste {
 		o := gruplar[d.No]
 		durum := karneDurumu(o)
@@ -202,18 +222,20 @@ func karneRaporu(f defter, olcumMetni string, makine bool) (string, error) {
 		bilgi.Toplam.FarkliAjan.Uyari += o.Farkli.Uyari
 		if o.Toplam == 0 {
 			bilgi.Toplam.Gozlemsiz++
-			gozlemsiz = append(gozlemsiz, d.No)
 		}
 	}
-	if makine {
-		return jsonMetni(bilgi)
-	}
+	return bilgi
+}
+
+func karneMetni(bilgi karneBilgi) string {
 	var b strings.Builder
 	t := bilgi.Toplam
 	fmt.Fprintf(&b, "Ders karnesi • %d etkin ders: %d gözlem, %d ihlal, %d yeniden uyarı, farklı ajan %d (%d ihlal, %d uyarı).",
 		t.Ders, t.Gozlem, t.Ihlal, t.Uyari, t.FarkliAjan.Toplam, t.FarkliAjan.Ihlal, t.FarkliAjan.Uyari)
+	var gozlemsiz []string
 	for _, k := range bilgi.Dersler {
 		if k.Gozlem == 0 {
+			gozlemsiz = append(gozlemsiz, k.No)
 			continue
 		}
 		fmt.Fprintf(&b, "\n%s • %d gözlem, %d ihlal, %d yeniden uyarı, farklı ajan %d (%d ihlal, %d uyarı) • %s",
@@ -223,7 +245,7 @@ func karneRaporu(f defter, olcumMetni string, makine bool) (string, error) {
 		fmt.Fprintf(&b, "\nGözlem yok (%d): %s", len(gozlemsiz), strings.Join(gozlemsiz, ", "))
 	}
 	b.WriteString("\nNot: " + karneNotu)
-	return b.String(), nil
+	return b.String()
 }
 
 type kartDersi struct {
@@ -252,6 +274,14 @@ func devirKartiKomutu(a ayar) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	kart := kartBilgisi(r)
+	if a.json {
+		return jsonMetni(kart)
+	}
+	return kartMetni(kart), nil
+}
+
+func kartBilgisi(r rapor) devirKartiBilgi {
 	kart := devirKartiBilgi{
 		Is: r.sonIs, Kalan: r.devir.Kalan, Ajan: "farklı",
 		Dersler: make([]kartDersi, 0, len(r.devir.Dersler)),
@@ -263,9 +293,10 @@ func devirKartiKomutu(a ayar) (string, error) {
 			No: d.No, Sonraki: sonraki, Komut: kartKayitKomutu(d.No, sonraki), Incele: r.olcum[d.No].incele,
 		})
 	}
-	if a.json {
-		return jsonMetni(kart)
-	}
+	return kart
+}
+
+func kartMetni(kart devirKartiBilgi) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "Farklı ajan devir kartı • İş %s\nSırada → %s", kart.Is, kart.Kalan)
 	if len(kart.Dersler) == 0 {
@@ -280,7 +311,7 @@ func devirKartiKomutu(a ayar) (string, error) {
 		b.WriteString("\nVar yaz: D-006 dışındaki derslerde kural aşıldıysa --ihlal var, kullanıcı aynı konuyu yeniden uyardıysa --uyari var. D-006'da yanıtı standart girdiden ver; satır sınırı aşımını komut sayar.")
 	}
 	b.WriteString("\nTeslim sonucu: ./mnemosyne --sonuc - --json komutunda \"ajan\":\"farklı\" yaz (kabul evet, hayır veya bilinmiyor).\n" + kartNotu)
-	return b.String(), nil
+	return b.String()
 }
 
 func kartKayitKomutu(no string, sonraki int) string {
@@ -288,4 +319,68 @@ func kartKayitKomutu(no string, sonraki int) string {
 		return fmt.Sprintf("./mnemosyne --kaydet %d --uyari yok --ajan farklı", sonraki)
 	}
 	return fmt.Sprintf("./mnemosyne --ders %s --kaydet %d --ihlal yok --uyari yok --ajan farklı", no, sonraki)
+}
+
+// Ajan adı günlükteki adla aynı biçimde yazılmalı: tek satır, en çok 40 karakter.
+func ajanAdiKontrol(ad string) (string, error) {
+	ad = strings.TrimSpace(ad)
+	if ad == "" || !utf8.ValidString(ad) || utf8.RuneCountInString(ad) > 40 ||
+		strings.ContainsAny(ad, "|\u2028\u2029\ufffd") || strings.IndexFunc(ad, unicode.IsControl) >= 0 ||
+		strings.EqualFold(ad, "bilinmiyor") {
+		return "", errors.New("--ajan için tek satırlık kısa bir ajan adı yaz; bilinmiyor yazma.")
+	}
+	return ad, nil
+}
+
+// Gelen ajanın adı son günlük kaydındaki yazandan farklıysa devir kartı eklenir.
+func ajanFarkliMi(gelen, son string) bool {
+	return gelen != "" && !strings.EqualFold(strings.TrimSpace(gelen), strings.TrimSpace(son))
+}
+
+type otomatikBilgi struct {
+	SonIs      string           `json:"son_is"`
+	Surum      string           `json:"surum"`
+	Degisti    bool             `json:"degisti"`
+	Dersler    []string         `json:"dersler"`
+	Not        string           `json:"not"`
+	Bekleyen   bekleyenBilgi    `json:"bekleyen"`
+	Karne      karneBilgi       `json:"karne"`
+	DevirKarti *devirKartiBilgi `json:"devir_karti,omitempty"`
+}
+
+// Devral notuna bekleyen teslimleri ve ders karnesini ekler; gelen ajan son
+// yazardan farklıysa devir kartını da ekler. Hiçbir dosyaya veya sayaca yazmaz.
+func devralOtomatik(a ayar) (string, error) {
+	r, not, kodlar, err := devralRaporu()
+	if err != nil {
+		return "", err
+	}
+	bekleyen, err := bekleyenHesapla(r.kaynak, r.hafizaMetni, r.olcumMetni)
+	if err != nil {
+		return "", err
+	}
+	karne := karneHesapla(r.kaynak, r.olcum)
+	var kart *devirKartiBilgi
+	if ajanFarkliMi(a.ajan, r.devir.Ajan) {
+		k := kartBilgisi(r)
+		kart = &k
+	}
+	metin := "İş " + r.sonIs + "\n" + not
+	if a.json {
+		return jsonMetni(otomatikBilgi{
+			SonIs: r.sonIs, Surum: iz(metin), Degisti: true, Dersler: kodlar, Not: not,
+			Bekleyen: bekleyen, Karne: karne, DevirKarti: kart,
+		})
+	}
+	var b strings.Builder
+	b.WriteString(notuSun(metin, "", false))
+	b.WriteString("\n\n")
+	b.WriteString(bekleyenMetni(bekleyen))
+	b.WriteString("\n\n")
+	b.WriteString(karneMetni(karne))
+	if kart != nil {
+		b.WriteString("\n\n")
+		b.WriteString(kartMetni(*kart))
+	}
+	return b.String(), nil
 }

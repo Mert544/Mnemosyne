@@ -79,6 +79,7 @@ Codex gibi skill okuyan ajanlar için aynı akışın kısa hali: [devir-al-bira
 | Hangi işe devam edeceğiz? | `./mnemosyne --kisa --olcum` |
 | Defterle kısa hafıza uyuşuyor mu? | `./mnemosyne --hafiza` |
 | Ölçümlerden paylaşılabilir kanıt sayfası | `./mnemosyne --kanit` |
+| Devralırken bekleyen teslimler, ders karnesi ve farklı ajansa devir kartı | `./mnemosyne --devral --otomatik --ajan ADIN` |
 | Sonucu belirsiz teslimler | `./mnemosyne --bekleyen` |
 | Ders başına gözlem, ihlal ve farklı ajan özeti | `./mnemosyne --karne` |
 | Farklı ajana devrederken dersler ve kayıt komutları | `./mnemosyne --devir-karti` |
@@ -97,7 +98,7 @@ go build -trimpath -o mnemosyne ./hafiza_sistemi
 
 ## Ajanın bir işi devralması ve bırakması
 
-1. `./mnemosyne --devral` komutu son iş kodunu, sıradaki adımı, dersleri ve ölçümleri birlikte verir. `--json` ile makineye uygun çıktı alırsın. `--gorev "geliştir"` ve `--gorev "devam"` aynı işlevi görür. Yeni bir iş için `./mnemosyne --gorev "Telefon ekranındaki düğmeyi düzelt" --json` çalıştır. Girdiden okumak için `--gorev -` kullan. Sonuçta kısa not, seçilen ders kodları ve sürüm gelir. Elinde önceki not varsa `--surum KOD` ekleyebilirsin.
+1. `./mnemosyne --devral` komutu son iş kodunu, sıradaki adımı, dersleri ve ölçümleri birlikte verir. `--json` ile makineye uygun çıktı alırsın. Devralırken bekleyen teslimleri, ders karnesini ve adın son günlük yazarından farklıysa farklı ajan devir kartını da kendiliğinden almak için `./mnemosyne --devral --otomatik --ajan ADIN` çalıştır. ADIN kendi ajan adındır; `--birak` kaydındaki `ajan` alanıyla aynı yazılır. Bu ekler yalnız okur. `--gorev "geliştir"` ve `--gorev "devam"` aynı işlevi görür. Yeni bir iş için `./mnemosyne --gorev "Telefon ekranındaki düğmeyi düzelt" --json` çalıştır. Girdiden okumak için `--gorev -` kullan. Sonuçta kısa not, seçilen ders kodları ve sürüm gelir. Elinde önceki not varsa `--surum KOD` ekleyebilirsin.
 2. Görev sözcükleri `DERSLER.md` içindeki etiketlerle karşılaştırılır. Bir sözcüğün başındaki her farklı etiket bir puandır. En çok üç ders önerilir. Açıkça yazdığın etkin kodlar ve eşleşen silme uyarısı bu sayı aşılsa da korunur. Eşleşme yoksa ders listesi boş gelir. Özellikle riskli işlerde önerileri mutlaka gözden geçir. Bir öneri izin vermez.
 3. Başlangıçta aldığın `son_is` kodunu sakla. Sadece teslim sayıları ve kod gerekiyorsa `./mnemosyne --emek --json` kullan. Bitirirken **yalnız paylaşılabilir bir özet** bırak. Aşağıdaki KOD yerine işe başlarken aldığın kodu yaz. Komut `HAFIZA.md` içindeki Günlük’e bir satır ekler. Aynı işi elle ikinci kez yazma.
 
@@ -146,6 +147,8 @@ Bu komut ve sayfa güncel kaynak kodda (`main`) vardır; yayımlanmış v0.3.3 p
 ### Bekleyen teslimler, ders karnesi ve devir kartı
 
 Üç komut da yalnız okur; kayıt veya sayaç değiştirmez. Hepsi `--json` kabul eder. Güncel kaynak kodda (`main`) vardır; yayımlanmış v0.3.3 paketinde yoktur.
+
+**Otomatik devir:** `./mnemosyne --devral --otomatik --ajan ADIN` üç eki devral yanıtına kendiliğinden ekler; ayrıca `--bekleyen`, `--karne` veya `--devir-karti` çağırmak gerekmez. Metin çıktısı devral notu, bekleyen listesi, ders karnesi ve (adın son günlük yazarından farklıysa) devir kartının arka arkaya hâlidir. `--json` çıktısında aynı bilgiler `bekleyen`, `karne` ve yalnız farklı ajanda `devir_karti` alanlarındadır. `--ajan` verilmezse veya son yazarla aynıysa (büyük/küçük harf farkı sayılmaz) kart eklenmez. `--otomatik` yalnız `--devral` ile kullanılır; `--surum` ile birleşmez. Bütün akış okurdur: dosyalara, sayaca, teslim sonucuna veya kabule yazmaz; yazma adımları yalnız gerçek kanıtla ayrıca çalıştırılır. 27 Aralık 2026'da gerçek dosyalarda `--ajan OpenCode` kart eklemedi (son yazar OpenCode), `--ajan Codex` kartı ekledi; ajansız çıktı 7 bekleyen teslim ve 15 derslik karneyi içerdi. Depodaki `devir-al-birak` becerisi ile bağlı projelere eklenen `mnemosyne` becerisi devralmada bu komutu kullanmayı söyler.
 
 **Bekleyen kabul listesi:** `./mnemosyne --bekleyen` teslim kayıtlarına bakar, son durumu hâlâ `bilinmiyor` olan işleri en yeniden eskiye sıralar. Her satırda yalnız iş kodu, tarih ve etkin ders kodları bulunur; yapılan veya kalan iş metni yazılmaz. 27 Aralık 2026'da 7 bekleyen teslim görünür (9 işin 2'si ilk kabul). Sonucu öğrenince aynı kodla `./mnemosyne --teslim KOD --ilk-kabul evet --aciklama N` (ret için `hayır`) çalıştır. `--json` çıktısı `son_is`, `toplam` ve `bekleyen` listesini verir.
 
