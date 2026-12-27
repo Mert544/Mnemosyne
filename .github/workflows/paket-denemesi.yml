@@ -11,7 +11,7 @@ jobs:
     steps:
       - name: Paketi indir
         run: |
-          curl -fsSL -o paket.zip "https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-${{ inputs.surum }}.zip"
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 -o paket.zip "https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-${{ inputs.surum }}.zip"
           unzip -q paket.zip -d paket
       - name: Linux ikilisini dene
         working-directory: paket
@@ -29,7 +29,7 @@ jobs:
     steps:
       - name: Paketi indir
         run: |
-          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-${{ inputs.surum }}.zip" -OutFile paket.zip
+          Invoke-WebRequest -MaximumRetryCount 5 -Uri "https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-${{ inputs.surum }}.zip" -OutFile paket.zip
           Expand-Archive paket.zip -DestinationPath paket
       - name: Windows ikilisini dene
         working-directory: paket
