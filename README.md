@@ -79,6 +79,9 @@ Codex gibi skill okuyan ajanlar için aynı akışın kısa hali: [devir-al-bira
 | Hangi işe devam edeceğiz? | `./mnemosyne --kisa --olcum` |
 | Defterle kısa hafıza uyuşuyor mu? | `./mnemosyne --hafiza` |
 | Ölçümlerden paylaşılabilir kanıt sayfası | `./mnemosyne --kanit` |
+| Sonucu belirsiz teslimler | `./mnemosyne --bekleyen` |
+| Ders başına gözlem, ihlal ve farklı ajan özeti | `./mnemosyne --karne` |
+| Farklı ajana devrederken dersler ve kayıt komutları | `./mnemosyne --devir-karti` |
 
 Windows PowerShell’de `./mnemosyne` yerine `.\mnemosyne.exe`, macOS’ta `./mnemosyne-macos` yaz. Program önce bulunduğun klasörde, orada HAFIZA.md yoksa çalıştırılabilir dosyanın yanında arar. Başka bir kopya için `--kok KLASÖR` ekle.
 
@@ -139,6 +142,16 @@ P3 aynı kısa notu iki yolla hazırlar. Birinde Mnemosyne her defasında açıl
 Sayfa yalnız toplu sayıları taşır; görev metni, kişisel bilgi veya ham `OLCUM.md` satırı içermez. Kayıtlar **iç denemedir; bağımsız doğrulama değildir**. 27 Aralık 2026'daki 4 iç deneme kaydıyla (3'ü v0.3.2, 1'i v0.3.3; darwin/arm64) üretilen [KANIT.html](KANIT.html) sayfasında medyan normal not 370, kısa not 143 token (≈ %61 azalma); iki çağrı 191, tek çağrı 157 token (≈ %18 azalma); değişmeyen not 5 token. D-006 gözlem/ihlal/yeniden uyarı 17/3/0, farklı ajan 2/0/0; teslim kaydı 9 iş, 2 ilk kabul, 7 belirsiz, 0 yeniden açıklama. Küçük örneklemle genelleme yapılmaz.
 
 Bu komut ve sayfa güncel kaynak kodda (`main`) vardır; yayımlanmış v0.3.3 paketinde yoktur.
+
+### Bekleyen teslimler, ders karnesi ve devir kartı
+
+Üç komut da yalnız okur; kayıt veya sayaç değiştirmez. Hepsi `--json` kabul eder. Güncel kaynak kodda (`main`) vardır; yayımlanmış v0.3.3 paketinde yoktur.
+
+**Bekleyen kabul listesi:** `./mnemosyne --bekleyen` teslim kayıtlarına bakar, son durumu hâlâ `bilinmiyor` olan işleri en yeniden eskiye sıralar. Her satırda yalnız iş kodu, tarih ve etkin ders kodları bulunur; yapılan veya kalan iş metni yazılmaz. 27 Aralık 2026'da 7 bekleyen teslim görünür (9 işin 2'si ilk kabul). Sonucu öğrenince aynı kodla `./mnemosyne --teslim KOD --ilk-kabul evet --aciklama N` (ret için `hayır`) çalıştır. `--json` çıktısı `son_is`, `toplam` ve `bekleyen` listesini verir.
+
+**Ders karnesi:** `./mnemosyne --karne` etkin derslerin gözlem, ihlal, yeniden uyarı ve farklı ajan sayılarını sade dille yorumlar. 27 Aralık 2026'da 15 etkin dersten 2'sinde gözlem var: D-003 11 gözlem/0 ihlal, D-006 17 gözlem/3 ihlal; toplam 28 gözlem, 3 ihlal, 0 yeniden uyarı, farklı ajan 3 (0 ihlal, 0 uyarı). 13 derste gözlem yoktur. JSON her ders için sayıları ve durumu (`gozlem-yok`, `temiz`, `uyari-var`, `ihlal-var`, `ihlal-ve-uyari-var`) verir. Sayılar iç ölçümdür; az gözlemden genelleme çıkmaz, bağımsız doğrulama değildir.
+
+**Farklı ajan devir kartı:** `./mnemosyne --devir-karti` son devrin derslerini `--devral` ile aynı kuralla seçer; iş kodunu, sıradaki adımı ve her ders için sıradaki gözlem numarasını verir. Temiz kayıt komutu D-006 için `./mnemosyne --kaydet N --uyari yok --ajan farklı`, diğer dersler için `./mnemosyne --ders KOD --kaydet N --ihlal yok --uyari yok --ajan farklı` biçimindedir. Kural aşıldıysa veya kullanıcı yeniden uyardıysa `yok` yerine `var` yazılır; D-006'da satır sınırı aşımını komut yanıttan sayar. Teslim sonucu `./mnemosyne --sonuc - --json` ile kaydedilirken `"ajan":"farklı"` kullanılır. Kart yalnız işi gerçekten farklı bir ajan devraldıysa geçerlidir; sayaçları kendiliğinden artırmaz. 27 Aralık 2026'da farklı ajan gözlemi yalnız 3'tür (D-006 2, D-003 1).
 
 ### Ajanlar için tekrar okumayı azalt
 

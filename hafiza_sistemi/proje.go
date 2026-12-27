@@ -139,6 +139,7 @@ Proje kökünde Mnemosyne programı ile çalış. Program PATH içinde değilse 
 4. Bitirirken "mnemosyne --kok .mnemosyne --birak KOD --json" komutuna standart girdiden {"ajan":"Ajan","yapilan":"Kısa özet","kalan":"Sonraki adım"} biçiminde güncel bilgiyi ver. KOD ilk adımdaki son_is değeridir. Eski kod reddedilirse notu yeniden oku.
 5. Teslimin sonucu belliyse "mnemosyne --kok .mnemosyne --sonuc - --json" ile bir kez kaydet: {"is":"KOD","kabul":"evet|hayır|bilinmiyor","aciklama":0,"ajan":"aynı|farklı|bilinmiyor"}. Sessizliği kabul sayma; sonucu sonradan netleştirebilirsin.
 6. Örnek veriyi gerçek ölçüm sayma. "mnemosyne --kok .mnemosyne --hafiza" ile uyumu denetle.
+7. Farklı ajana devrederken "mnemosyne --kok .mnemosyne --devir-karti --json" ile dersleri ve sıradaki gözlem numaralarını al. Kart yalnız okur; işi gerçekten farklı bir ajan devraldıysa uygula. Sonucu belirsiz teslimler için "mnemosyne --kok .mnemosyne --bekleyen --json", gözlem özeti için "mnemosyne --kok .mnemosyne --karne --json" kullan.
 `
 
 func yeniDosya(ad, veri string) error {

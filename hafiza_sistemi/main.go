@@ -32,6 +32,7 @@ type ayar struct {
 	gunluk, versiyon                                                                           bool
 	plan, akis                                                                                 bool
 	hafiza, uret, devir, durum, olcum, emek, kisa, json, yanit, ayrinti, guncelle, veri, kanit bool
+	bekleyen, karne, devirKarti                                                                bool
 	teslim, kabul, bul, surum, ders, ihlal, ajan, uyari, modul, alt, kok                       string
 	kaydet, buKez, aciklama                                                                    int
 }
@@ -89,6 +90,9 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 	f.BoolVar(&a.guncelle, "guncelle", false, "Seçilen modülün haritasını yenile")
 	f.BoolVar(&a.veri, "veri", false, "Performans ölçümünü veri setine ekle veya birikmiş veriyi özetle")
 	f.BoolVar(&a.kanit, "kanit", false, "Ölçümlerden paylaşılabilir KANIT.html sayfası üret")
+	f.BoolVar(&a.bekleyen, "bekleyen", false, "Sonucu belirsiz teslimleri listele")
+	f.BoolVar(&a.karne, "karne", false, "Ders başına gözlem, ihlal ve farklı ajan özeti")
+	f.BoolVar(&a.devirKarti, "devir-karti", false, "Farklı ajana devredilecek dersleri ve kayıt adımlarını göster")
 	f.StringVar(&a.kok, "kok", "", "Proje veya Mnemosyne defterinin yolu")
 	if err := f.Parse(args); err != nil {
 		return a, err
@@ -160,6 +164,12 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 		return a, izin("plan", "surum", "json")
 	case a.kanit:
 		return a, izin("kanit", "json")
+	case a.bekleyen:
+		return a, izin("bekleyen", "json")
+	case a.karne:
+		return a, izin("karne", "json")
+	case a.devirKarti:
+		return a, izin("devir-karti", "json")
 	case a.guncelle || varlar["modul"] || varlar["alt"] || varlar["veri"]:
 		if !varlar["modul"] {
 			a.modul = "gelistirme"
@@ -272,6 +282,12 @@ func calis(a ayar, in io.Reader) (string, int, error) {
 		s, err = planOku(a)
 	} else if a.emek || a.teslim != "" {
 		s, err = teslim(a)
+	} else if a.bekleyen {
+		s, err = bekleyenKomutu(a)
+	} else if a.karne {
+		s, err = karneKomutu(a)
+	} else if a.devirKarti {
+		s, err = devirKartiKomutu(a)
 	} else {
 		s, err = raporOku(a)
 	}

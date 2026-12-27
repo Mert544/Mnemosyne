@@ -433,6 +433,26 @@ func (r rapor) normalNot(a ayar) string {
 	return y.String()
 }
 
+// Önce açıkça devredilmiş dersleri kullan. Silme uyarısı ayrıca korunur.
+func (r rapor) devirDersleri() ([]ders, error) {
+	secilen, err := r.kaynak.oner(r.devir.Kalan)
+	if err != nil && len(r.devir.Dersler) == 0 {
+		return nil, err
+	}
+	if len(r.devir.Dersler) == 0 {
+		return secilen, nil
+	}
+	dersler := r.devir.Dersler
+	if !slices.ContainsFunc(dersler, func(d ders) bool { return d.No == "D-008" }) {
+		for _, d := range secilen {
+			if d.No == "D-008" {
+				dersler = append(dersler, d)
+			}
+		}
+	}
+	return dersler, nil
+}
+
 // İş kodu ve kısa not aynı günlük okumasından gelir. Sürüm, içerik aynı
 // kalsa bile başka bir işin kapatılmasını önlemek için iş kodunu da kapsar.
 func devral(a ayar) (string, error) {
@@ -440,19 +460,9 @@ func devral(a ayar) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	// Önce açıkça devredilmiş dersleri kullan. Silme uyarısı ayrıca korunur.
-	secilen, err := r.kaynak.oner(r.devir.Kalan)
-	if err != nil && len(r.devir.Dersler) == 0 {
+	r.devir.Dersler, err = r.devirDersleri()
+	if err != nil {
 		return "", err
-	}
-	if len(r.devir.Dersler) == 0 {
-		r.devir.Dersler = secilen
-	} else if !slices.ContainsFunc(r.devir.Dersler, func(d ders) bool { return d.No == "D-008" }) {
-		for _, d := range secilen {
-			if d.No == "D-008" {
-				r.devir.Dersler = append(r.devir.Dersler, d)
-			}
-		}
 	}
 	not := r.kisaIcerik()
 	kodlar := make([]string, 0, len(r.devir.Dersler))

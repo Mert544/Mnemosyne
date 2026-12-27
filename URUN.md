@@ -32,6 +32,18 @@ v0.3.2'den sonra main'e eklenenler bu pakete girdi: `--veri` (kalıcı ölçüm 
 
 **GitHub projesi denemesi (27 Aralık 2026):** `fatih/color` yerel klonunda eklenen 7 API testiyle `go test ./... -cover` yeniden geçti; kapsam %95,0 (önceki %86,6). Değişiklikler yalnız yerel kopyada; upstream'e gönderilmedi.
 
+## Üç eklenti · `--bekleyen`, `--karne`, `--devir-karti` (main, 27 Aralık 2026)
+
+Üç komut da aynı gerçek dosyaları okur, dosyalara ve sayaçlara yazmaz; `--json` kabul eder. Kaynak kodda ve `main` dalındadır; yayımlanmış v0.3.3 paketinde yoktur. Her biri üç temelden birini güçlendirir: bekleyen kabul listesi Ölç'e, ders karnesi Ölç'e, farklı ajan devir kartı Devret'e.
+
+| İhtiyaç | Komut | Bugünkü gerçek sonuç (27 Aralık 2026) |
+|---|---|---|
+| Hangi teslimin sonucu belirsiz? | `./mnemosyne --bekleyen` | 9 işin 7'si belirsiz (2 ilk kabul). En yeni: `012f78fe37524383`, 27 Aralık, D-014 ve D-006. Yalnız kod, tarih, ders kodu; iş metni yok. |
+| Hangi ders ne kadar sınandı? | `./mnemosyne --karne` | 15 etkin ders, 2'sinde gözlem var: D-003 11/0/0 (farklı ajan 1), D-006 17/3/0 (farklı ajan 2). Toplam 28 gözlem, 3 ihlal, 0 yeniden uyarı, farklı ajan 3; 13 derste gözlem yok. |
+| Başka ajana neyi ölçerek devredeceğim? | `./mnemosyne --devir-karti` | Son iş `5da33206743dcba2`; seçilen dersler D-001, D-004, D-006, D-014; sıradaki gözlem numaraları 1, 1, 18, 1; her ders için `--ajan farklı` kayıt komutu ve `--sonuc - --json` hatırlatması. |
+
+**Sınırlar:** Sayılar kendi koşumlarımızdır; iç deneme, bağımsız doğrulama değildir. Az gözlemden genelleme çıkmaz. Farklı ajan gözlemi toplam 3'tür (D-006 2, D-003 1); devir kartı bu sayıyı kendiliğinden artırmaz, yalnız doğru numara ve komutla kaydı kolaylaştırır. Bekleyen listede iş metni gösterilmez; kabul veya ret gelince `--teslim KOD --ilk-kabul evet|hayır --aciklama N` ile kaydedilir. `--karne` durumları: `gozlem-yok`, `temiz`, `uyari-var`, `ihlal-var`, `ihlal-ve-uyari-var`.
+
 ## v0.3.2 · Üç platformda tek paket ve kalıcı ölçüm verisi
 
 ### Geliştirme isteği

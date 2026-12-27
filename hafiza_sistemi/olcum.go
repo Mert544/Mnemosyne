@@ -140,13 +140,20 @@ func emekOku(m string) (emek, error) {
 	return teslimleriSay(m, "")
 }
 
-func teslimleriSay(m, yeni string) (emek, error) {
+type teslimKaydi struct {
+	Kod      string
+	Kabul    string
+	Aciklama int
+}
+
+// Sonuç güncellemeleri aynı işin son durumunu taşır. Liste ilk görülme sırasındadır.
+func teslimKayitlari(m, yeni string) ([]teslimKaydi, error) {
 	type kayit struct {
 		kabul string
 		adet  int
 	}
 	isler := map[string]kayit{}
-	var e emek
+	var sira []string
 	satirlar := olcumSatirlari(m, yeni)
 	for i, s := range satirlar {
 		aday := yeni != "" && i == len(satirlar)-1
@@ -155,35 +162,53 @@ func teslimleriSay(m, yeni string) (emek, error) {
 		}
 		a := teslimSatiri.FindStringSubmatch(s)
 		if a == nil {
-			return e, fmt.Errorf("OLCUM.md satır %d teslim kaydı bozuk.", i+1)
+			return nil, fmt.Errorf("OLCUM.md satır %d teslim kaydı bozuk.", i+1)
 		}
 		n, err := dogal(a[3])
 		if err != nil {
-			return e, err
+			return nil, err
 		}
 		if a[2] == "evet" && n > 0 {
-			return e, errors.New("Yeniden açıklanan iş ilk teslimde kabul edilmiş sayılamaz.")
+			return nil, errors.New("Yeniden açıklanan iş ilk teslimde kabul edilmiş sayılamaz.")
 		}
-		if eski, ok := isler[a[1]]; ok && (eski.kabul != "bilinmiyor" || a[2] == "bilinmiyor" || eski.adet > n) {
-			return e, fmt.Errorf("OLCUM.md satır %d aynı işi tekrar veya çelişkili kaydediyor.", i+1)
+		if eski, ok := isler[a[1]]; ok {
+			if eski.kabul != "bilinmiyor" || a[2] == "bilinmiyor" || eski.adet > n {
+				return nil, fmt.Errorf("OLCUM.md satır %d aynı işi tekrar veya çelişkili kaydediyor.", i+1)
+			}
+		} else {
+			sira = append(sira, a[1])
 		}
 		isler[a[1]] = kayit{a[2], n}
 	}
-	for _, s := range isler {
+	liste := make([]teslimKaydi, 0, len(sira))
+	for _, kod := range sira {
+		r := isler[kod]
+		liste = append(liste, teslimKaydi{Kod: kod, Kabul: r.kabul, Aciklama: r.adet})
+	}
+	return liste, nil
+}
+
+func teslimleriSay(m, yeni string) (emek, error) {
+	liste, err := teslimKayitlari(m, yeni)
+	if err != nil {
+		return emek{}, err
+	}
+	var e emek
+	for _, s := range liste {
 		e.Toplam++
-		if s.kabul == "evet" {
+		if s.Kabul == "evet" {
 			e.Kabul++
 		}
-		if s.kabul == "bilinmiyor" {
+		if s.Kabul == "bilinmiyor" {
 			e.Belirsiz++
 		}
-		if s.adet > 0 {
+		if s.Aciklama > 0 {
 			e.Tekrar++
 		}
-		if s.adet > math.MaxInt-e.Aciklama {
+		if s.Aciklama > math.MaxInt-e.Aciklama {
 			return emek{}, errors.New("Yeniden açıklama toplamı çok büyük.")
 		}
-		e.Aciklama += s.adet
+		e.Aciklama += s.Aciklama
 	}
 	return e, nil
 }

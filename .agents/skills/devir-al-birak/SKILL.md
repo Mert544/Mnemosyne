@@ -25,3 +25,6 @@ printf '%s\n' '{"ajan":"ADIN","yapilan":"...","kalan":"...","dersler":["D-014"]}
 ```
 Teslimin sonucu belliyse README'deki `--sonuc` biçimiyle bir kez kaydet; kabul, yeniden açıklama ve ajanı ayrı yaz. Sessizliği kabul sayma.
 Sonra `./mnemosyne --hafiza` çalıştır.
+
+## Farklı ajana devrederken
+`./mnemosyne --devir-karti` son işin kodunu, sıradaki adımı, seçilen dersleri ve farklı ajan gözlemi için sıradaki numarayı/komutu gösterir; dosyaları değiştirmez. Yalnız işi gerçekten farklı bir ajan devraldıysa ve dersi aldığını doğruladıysan uygula. Teslim sonucunu `"ajan":"farklı"` ile kaydet. Sonucu belirsiz teslimler için `./mnemosyne --bekleyen`, derslerin gözlem özeti için `./mnemosyne --karne` çalıştır.
