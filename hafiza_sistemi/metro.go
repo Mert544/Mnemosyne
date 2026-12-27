@@ -314,6 +314,9 @@ func gelistirme(a ayar) (veri, string, int, error) {
 func raporKisa(p is) rapor { return rapor{devir: p} }
 
 func metro(a ayar) (string, int, error) {
+	if a.veri && !a.guncelle {
+		return veriOzet(a.json)
+	}
 	var r veri
 	var s string
 	var rc int
@@ -341,6 +344,11 @@ func metro(a ayar) (string, int, error) {
 	if a.guncelle {
 		if err := haritaYaz(alan, j); err != nil {
 			return "", 1, err
+		}
+		if a.veri && a.modul == "performans" {
+			if err := veriEkle(r); err != nil {
+				return "", 1, err
+			}
 		}
 	}
 	if a.json {

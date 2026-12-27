@@ -21,6 +21,7 @@ const (
 	asil         = klasor + "DERSLER.md"
 	cekirdekYolu = klasor + "CEKIRDEK.md"
 	olcumYolu    = klasor + "OLCUM.md"
+	veriYolu     = klasor + "VERI.jsonl"
 	hafizaYolu   = "HAFIZA.md"
 	haritaYolu   = "METRO.html"
 )

@@ -1,0 +1,169 @@
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"maps"
+	"math"
+	"os"
+	"runtime"
+	"slices"
+	"strings"
+	"time"
+)
+
+// Ölçüm geçmişi kalıcı veri setinde birikir. Her kayıt iç denemedir;
+// bağımsız şirket veya müşteri doğrulaması sayılmaz. Görev metni ve
+// kişisel bilgi yazılmaz.
+func veriEkle(olcum veri) error {
+	kayit := veri{
+		"tarih":    time.Now().UTC().Format(time.RFC3339),
+		"surum":    programSurumu,
+		"platform": runtime.GOOS + "/" + runtime.GOARCH,
+		"kaynak":   "ic-deneme",
+		"olcum":    olcum,
+	}
+	j, err := jsonMetni(kayit)
+	if err != nil {
+		return err
+	}
+	if _, err := os.Stat(veriYolu); os.IsNotExist(err) {
+		f, err := os.OpenFile(veriYolu, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+		if err != nil && !os.IsExist(err) {
+			return err
+		}
+		if f != nil {
+			if err := f.Close(); err != nil {
+				return err
+			}
+		}
+	}
+	f, err := kilitliAc(veriYolu)
+	if err != nil {
+		return err
+	}
+	_, yaz := fmt.Fprintln(f, j)
+	return errors.Join(yaz, f.Close())
+}
+
+type veriKaydi struct {
+	Tarih    string `json:"tarih"`
+	Surum    string `json:"surum"`
+	Platform string `json:"platform"`
+	Kaynak   string `json:"kaynak"`
+	Olcum    veri   `json:"olcum"`
+}
+
+func veriOku() ([]veriKaydi, error) {
+	m, err := oku(veriYolu)
+	if err != nil {
+		return nil, errors.New("Veri seti yok. Önce --modul performans --guncelle --veri çalıştır.")
+	}
+	var kayitlar []veriKaydi
+	for i, s := range strings.Split(strings.TrimSpace(m), "\n") {
+		if s == "" {
+			continue
+		}
+		var k veriKaydi
+		if err := json.Unmarshal([]byte(s), &k); err != nil || k.Tarih == "" || k.Kaynak != "ic-deneme" || k.Olcum == nil {
+			return nil, fmt.Errorf("Veri satırı %d bozuk.", i+1)
+		}
+		kayitlar = append(kayitlar, k)
+	}
+	if len(kayitlar) == 0 {
+		return nil, errors.New("Veri seti boş. Önce --modul performans --guncelle --veri çalıştır.")
+	}
+	return kayitlar, nil
+}
+
+func medyan(degerler []float64) float64 {
+	if len(degerler) == 0 {
+		return 0
+	}
+	slices.Sort(degerler)
+	n := len(degerler)
+	if n%2 == 1 {
+		return degerler[n/2]
+	}
+	return (degerler[n/2-1] + degerler[n/2]) / 2
+}
+
+// İç içe JSON alanından sayı al. Okunan kayıtlarda sayılar float64'tür.
+func sayiAl(v veri, yol ...string) (float64, bool) {
+	var cur any = map[string]any(v)
+	for _, ad := range yol {
+		m, ok := cur.(map[string]any)
+		if !ok {
+			return 0, false
+		}
+		cur, ok = m[ad]
+		if !ok {
+			return 0, false
+		}
+	}
+	f, ok := cur.(float64)
+	return f, ok
+}
+
+var veriAlanlari = []string{
+	"boyut.normal", "boyut.kisa", "devral.once", "devral.simdi",
+	"tekrar.ayni", "hiz.normal_ms", "hiz.kisa_ms", "hiz.hazir_ms", "hiz.akista_ms",
+}
+
+func veriOzet(jsonIste bool) (string, int, error) {
+	kayitlar, err := veriOku()
+	if err != nil {
+		return "", 1, err
+	}
+	gruplar := map[string][]veriKaydi{}
+	for _, k := range kayitlar {
+		birim, _ := k.Olcum["birim"].(string)
+		if birim == "" {
+			birim = "bilinmiyor"
+		}
+		gruplar[birim] = append(gruplar[birim], k)
+	}
+	ozet := veri{
+		"kayit": len(kayitlar), "ilk": kayitlar[0].Tarih, "son": kayitlar[len(kayitlar)-1].Tarih,
+		"kaynak": "ic-deneme", "birimler": veri{},
+	}
+	var metin strings.Builder
+	fmt.Fprintf(&metin, "Veri seti • %d kayıt, %s .. %s. Kaynak: iç deneme; bağımsız doğrulama değil.\n",
+		len(kayitlar), kayitlar[0].Tarih[:10], kayitlar[len(kayitlar)-1].Tarih[:10])
+	for _, birim := range slices.Sorted(maps.Keys(gruplar)) {
+		g := gruplar[birim]
+		medyanlar := veri{}
+		for _, alan := range veriAlanlari {
+			var degerler []float64
+			for _, k := range g {
+				if f, ok := sayiAl(k.Olcum, strings.Split(alan, ".")...); ok {
+					degerler = append(degerler, f)
+				}
+			}
+			if len(degerler) > 0 {
+				medyanlar[alan] = math.Round(medyan(degerler)*100) / 100
+			}
+		}
+		b := veri{"kayit": len(g), "medyan": medyanlar}
+		kisa, ok1 := medyanlar["boyut.kisa"].(float64)
+		normal, ok2 := medyanlar["boyut.normal"].(float64)
+		if ok1 && ok2 && normal > 0 {
+			b["kisaOran"] = math.Round(kisa/normal*1000) / 1000
+		}
+		simdi, ok3 := medyanlar["devral.simdi"].(float64)
+		once, ok4 := medyanlar["devral.once"].(float64)
+		if ok3 && ok4 && once > 0 {
+			b["tekCagriOran"] = math.Round(simdi/once*1000) / 1000
+		}
+		ozet["birimler"].(veri)[birim] = b
+		fmt.Fprintf(&metin, "%s • %d kayıt medyan: normal not %.0f, kısa not %.0f; tek çağrı %.0f, iki çağrı %.0f; hız %.2f ms, açık program %.2f ms.\n",
+			birim, len(g), medyanlar["boyut.normal"], medyanlar["boyut.kisa"],
+			medyanlar["devral.simdi"], medyanlar["devral.once"], medyanlar["hiz.normal_ms"], medyanlar["hiz.akista_ms"])
+	}
+	if jsonIste {
+		j, err := jsonMetni(ozet)
+		return j, 0, err
+	}
+	return strings.TrimSpace(metin.String()), 0, nil
+}

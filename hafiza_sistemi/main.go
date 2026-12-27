@@ -31,7 +31,7 @@ type ayar struct {
 	gorev, birak                                                                  string
 	gunluk, versiyon                                                              bool
 	plan, akis                                                                    bool
-	hafiza, uret, devir, durum, olcum, emek, kisa, json, yanit, ayrinti, guncelle bool
+	hafiza, uret, devir, durum, olcum, emek, kisa, json, yanit, ayrinti, guncelle, veri bool
 	teslim, kabul, bul, surum, ders, ihlal, ajan, uyari, modul, alt, kok          string
 	kaydet, buKez, aciklama                                                       int
 }
@@ -87,6 +87,7 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 	f.StringVar(&a.modul, "modul", "", "gelistirme veya performans")
 	f.StringVar(&a.alt, "alt", "", "hatirla, devret, olc veya boyut, tekrar, hiz")
 	f.BoolVar(&a.guncelle, "guncelle", false, "Seçilen modülün haritasını yenile")
+	f.BoolVar(&a.veri, "veri", false, "Performans ölçümünü veri setine ekle veya birikmiş veriyi özetle")
 	f.StringVar(&a.kok, "kok", "", "Proje veya Mnemosyne defterinin yolu")
 	if err := f.Parse(args); err != nil {
 		return a, err
@@ -156,7 +157,7 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 			return a, errors.New("Plan için geçerli bir sürüm kodu gerekli.")
 		}
 		return a, izin("plan", "surum", "json")
-	case a.guncelle || varlar["modul"] || varlar["alt"]:
+	case a.guncelle || varlar["modul"] || varlar["alt"] || varlar["veri"]:
 		if !varlar["modul"] {
 			a.modul = "gelistirme"
 		}
@@ -169,7 +170,13 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 		if a.gunluk && (!a.guncelle || a.modul != "gelistirme") {
 			return a, errors.New("--gunluk yalnız geliştirme haritasını yenilerken kullanılabilir.")
 		}
-		return a, izin("modul", "guncelle", "alt", "json", "gunluk")
+		if a.veri && a.modul != "performans" {
+			return a, errors.New("--veri yalnız performans modülüyle kullanılır.")
+		}
+		if a.veri && a.alt != "" {
+			return a, errors.New("--veri ile --alt kullanma; bütün modül ölçülür.")
+		}
+		return a, izin("modul", "guncelle", "alt", "json", "gunluk", "veri")
 	case a.emek:
 		return a, izin("emek", "json")
 	case varlar["teslim"] || varlar["ilk-kabul"] || varlar["aciklama"]:

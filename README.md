@@ -121,6 +121,12 @@ Tek bölümü denemek için `--guncelle` yerine geliştirmede `--alt hatirla`, `
 
 Boyut ölçümü varsayılan olarak **karakter** sayar. Token saymak için Node.js ve güvendiğin bir `js-tiktoken` kurulumu gerekir. `MNEMOSYNE_TOKENIZER` değişkenine paketin kendi klasörünün tam yolunu ver. Örneğin `/opt/sayac/node_modules/js-tiktoken`. Bu isteğe bağlı sayaç `o200k_base` kullanır. Çalışmazsa bütün metinler karakterle ölçülür.
 
+### Ölçüm veri seti
+
+`./mnemosyne --modul performans --guncelle --veri` her ölçümü `hafiza_sistemi/VERI.jsonl` dosyasına tek satır olarak ekler. Kayıtta tarih, sürüm, platform ve birim bulunur; görev metni veya kişisel bilgi yoktur. `./mnemosyne --modul performans --veri` birikmiş kayıtların medyanlarını ve kısa not kazancını özetler; `--json` makineye okunabilir çıktı verir.
+
+Kayıtlar **iç denemedir**; bağımsız şirket veya müşteri doğrulaması sayılmaz. Pazarlamada örnek sayısı, tarih ve platformla birlikte ve "kendi denememiz" etiketiyle kullanılır. İlk gerçek token ölçümü (3 kayıt, darwin/arm64, v0.3.2): normal not 370, kısa not 143 token; tek çağrı 157, iki çağrı 191 token. Küçük örnekle genelleme yapılmaz.
+
 Verimlilik ekranında **normal not ile kısa not** aynı işten hesaplanır. **İki çağrı ile tek çağrı** karşılaştırması ise eski `--emek --json` ve `--kisa --olcum` çıktılarının toplamını yeni `--devral` çıktısıyla kıyaslar. Yeni çıktı teslim toplamlarını taşımaz. Modelin girdi ve çıktı ücreti, konuşma geçmişi ve beceri metni hesaba dahil değildir. Sayaç yoksa değerler karakter cinsindendir.
 
 P3 aynı kısa notu iki yolla hazırlar. Birinde Mnemosyne her defasında açılır. Diğerinde açık kalır ve aynı dosyaları yeniden okur. Gösterilen değer üç yerel ölçümün ortancasıdır. Model süresi ve ajanla veri alışverişi hesaba girmez.
