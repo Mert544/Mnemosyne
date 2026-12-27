@@ -39,6 +39,7 @@
 - "Kısa yaz" dersi ölçüldü: notsuz 0/6, notlu 4/5. Küçük deneme, kesin kanıt değil.
 - "Silmeden sor" dersi yalnız notla tutmadı; silme için kilit gerekiyor.
 - Deneme klasöründe bir bekçi programı var: silmeyi durduruyor, kanıtsız "bitti"yi geri çeviriyor. Oyuna kurulmadı.
+- Doğrulama ekibi biziz: kullanıcı ve ajanları (Codex, Claude, OpenCode). Kendi aralarındaki gerçek devirler gerçek kanıttır; "bağımsız doğrulama" etiketi ürün dışı bir ekibe aittir. İç deneme, iç deneme olarak sunulur.
 
 ## Bekleyen araştırmalar (arşiv)
 - Ar-Ge devri (D-012, D-013) • Ajanlara SaaS araştırması depo dışında AJANLARA_SAAS.md bölüm 9’da. Önceki odak ürün yönetimiydi. Ajan eski kararı neden aldığımızı ve yeni kanıtın neyi değiştirdiğini gösterir. Önerilen ölçüm, izinli beş kararda süre ve gereksiz uyarı sayısı. Finans ve X7 şimdilik beklemede. Erişemezsen kaynakları gördüğünü söyleme.
@@ -86,3 +87,4 @@
 - 2026-12-27 | OpenCode | Trade_Bot klonu açık onayla silindi. Test hattı kuruldu: paket denemesi iki açık kaynak projeyi bağlıyor; kayıt ayrımı, arama ve yanlış proje reddi GitHub Linux makinesinde geçti. [D-008, D-001] | Test hattını her sürümde çalıştır. color projesinde ilk gerçek görevi seç ve teslim sonucunu kaydet.
 - 2026-12-27 | OpenCode | Uzun koşu: color projesinde yedi API fonksiyonuna test eklendi, kapsam %86,6'dan %95,0'e çıktı. Mnemosyne uçtan uca sınandı: ders seçimi, devral, bırak, sonuç, arama, sürüm (değişti/değişmedi/hatalı), akis, hafıza, pano geçti. [D-001, D-013] | Kullanıcı teslimi kabul ederse sonucu netleştir. X2 için gerçek ajanlar arası devir beklemede.
 - 2026-12-27 | OpenCode | --veri eklendi: performans ölçümleri VERI.jsonl'de birikiyor, özet medyan ve kazanç veriyor. js-tiktoken ile gerçek token ölçüldü: normal not 370, kısa not 143; tek çağrı 157, iki çağrı 191. 3 iç deneme kaydı. Testler geçti. [D-001, D-014] | Veri birikimini gerçek devirlerle sürdür. Kayıtlar iç denemedir; bağımsız doğrulama için gerçek ekip gerekir.
+- 2026-12-27 | OpenCode | Kullanıcı notu işlendi: doğrulama ekibi biziz (kullanıcı + Codex, Claude, OpenCode). Kendi aralarındaki gerçek devirler gerçek kanıt sayılır; bağımsız etiketi ürün dışı ekibe aittir. HAFIZA Durum'a yazıldı. [D-014] | X2'de gerçek devirleri biriktir; VERI.jsonl iç deneme etiketiyle büyüsün.
