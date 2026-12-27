@@ -12,6 +12,10 @@ Hedefimiz, bir kez düzeltilen hatanın başka bir ajana geçince de tekrarlanma
 
 Diğer ürün fikirleri beklemede. Yeni bir dala ancak gerçek bir sorunu gösterip bu üç temelden hangisini güçlendirdiğini açıklayabildiğimizde dönelim.
 
+## v0.3.3 · Veri seti ve test hattı pakette
+
+v0.3.2'den sonra main'e eklenenler bu pakete girdi: `--veri` (kalıcı ölçüm veri seti ve özet), test hattı (iki açık kaynak projede ayrım denemesi) ve becerilerdeki teslim sonucu kaydı adımı. Uygulanabilir adımlar v0.3.2 bölümündeki tabloyla aynıdır; test hattı artık `surum=v0.3.3` ile çalışır. Yayım öncesi gerçek koşumlar VERI.jsonl'e iç deneme olarak eklendi.
+
 ## v0.3.2 · Üç platformda tek paket ve kalıcı ölçüm verisi
 
 ### Geliştirme isteği
@@ -22,7 +26,7 @@ Diğer ürün fikirleri beklemede. Yeni bir dala ancak gerçek bir sorunu göste
 
 Tek paket üç platformu kapsar; macOS'ta (Apple Silicon) program adı `mnemosyne-macos`. Her performans ölçümü isteğe bağlı olarak kalıcı veri setine eklenir. Veri iç denemedir; bağımsız doğrulama etiketi ürün dışı bir ekibe aittir. Doğrulama ekibi biziz: kullanıcı ve ajanları (Codex, Claude, OpenCode). Kendi aralarındaki gerçek devirler gerçek kanıttır.
 
-**Paket kapsamı:** v0.3.2 ZIP'i macOS ikilisini ve yayım gününün notlarını içerir. `--veri`, test hattı ve becerideki sonuç kaydı adımı v0.3.2 etiketinden sonra main'e eklendi; bir sonraki pakette dağıtılacak.
+**Paket kapsamı:** v0.3.2 ZIP'i macOS ikilisini ve yayım gününün notlarını içerir. `--veri`, test hattı ve becerideki sonuç kaydı adımı v0.3.2 etiketinden sonra main'e eklendi ve v0.3.3 paketinde dağıtıldı.
 
 | Hat | v0.3.2 döneminde yapılan | Kabul ölçütü |
 |---|---|---|
