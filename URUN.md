@@ -72,6 +72,8 @@ v0.3.2'den sonra main'e eklenenler bu pakete girdi: `--veri` (kalıcı ölçüm 
 | Kısa yanıt ve kapanış | Yanıt `--yanit` ile denetleniyor; iş sonu `--birak`, `--hafiza`, `--modul gelistirme --guncelle`, `main` ve GitHub doğrulaması sıraya bağlandı. |
 | Değişmeyen sınır | Kod değişmedi; testler ve `--hafiza` geçti. Yayımlanmış v0.3.3 paketi değişmedi. |
 
+**Kuru deneme (27 Aralık 2026):** Claude CLI haftalık sınırda, Codex oturumsuz olduğu için gerçek farklı ajan denenemedi. Temiz kopyada yeni bir OpenCode oturumu (farklı model) README promptuyla devraldı: `--devral --otomatik`, `--birak`, `--hafiza`, `--modul gelistirme --guncelle` ve `--yanit` kullandı; README, `OLCUM.md` ve `DERSLER.md` değişmedi. İki turda bulunan açıklar prompta işlendi: not varken tekrar çağırmama ve sürüm denetimi, ders kaynağı ile alıntı sınırı, ders defteriyle `HAFIZA.md` Dersler bölümünün birlikte güncellenmesi, emekli işareti, `--sonuc` ile `--kaydet` ayrımı, git/gönderim engelinde zorlamama, komut yoksa satırları elle sayma. Bu kuru deneme gerçek farklı ajan sayılmadı ve ölçümlere yazılmadı.
+
 **Sınırlar:** Bu bir metin iyileştirmesidir; program ajanın kurallara uyduğunu kendiliğinden doğrulamaz. Gerçek uyum ancak farklı ajanın devraldığı işte ölçülür. Değişiklik yalnız `main` dalındadır; yayımlanmış v0.3.3 paketinde yoktur.
 
 ## v0.3.2 · Üç platformda tek paket ve kalıcı ölçüm verisi
