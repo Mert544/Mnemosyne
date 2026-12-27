@@ -24,6 +24,7 @@ Diğer ürün fikirleri beklemede. Yeni bir dala ancak gerçek bir sorunu göste
 | Yeni okur komutları gerçek projede | `--bekleyen` 1 belirsiz teslimi listeledi; `--karne` 4 dersi gösterdi; `--devir-karti` D-001 komutunu verdi; `--kanit` performans verisiyle KANIT.html üretti. |
 | Bekçi doğrulandı | `python3 -B sina.py` 112/112 geçti. İzole denemede `rm onemli.txt` DURDURULDU, dosya kaldı, tek kerelik `onay <kod>` üretildi. |
 | Üç platform derlendi | Linux x64, Windows x64, macOS (Apple Silicon) ikilileri `v0.3.3.1` gösteriyor; `go vet` ve `go test` geçti. |
+| CI kapsamı genişletildi | Test hattına "v0.3.3.1 okur devir özellikleri" adımı eklendi: farklı ajan otomatik kartı, `--bekleyen`, `--karne`, `--devir-karti`, `--kanit`. Linux'ta geçti ([run 52155063611](https://github.com/Mert544/Mnemosyne/actions/runs/52155063611)); yeni özellikler artık pakette CI ile korunuyor. |
 
 **Sınırlar:** Gerçek proje denemeleri sentetik notlardır; gerçek teslim/kabul sayacına yazılmadı ve farklı-ajan gözlemi sayılmadı. Bekçi kazaya karşıdır, kötü niyete karşı değil; ajan bekçi dosyalarını değiştirirse kapı kalkar ve komut metniyle silmeyi görür, betik içini görmez. Canlı projeye kurulum ayrı onay ister. Paket SHA-256 ve test hattı koşumu yayım notlarında.
 
