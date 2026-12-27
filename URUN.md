@@ -59,6 +59,21 @@ v0.3.2'den sonra main'e eklenenler bu pakete girdi: `--veri` (kalıcı ölçüm 
 
 **Sınırlar:** Bu bir otomasyon kolaylığıdır; ajanın gerçekten farklı biri olduğunu program doğrulamaz, `--ajan` adına güvenir. Kart yalnız işi gerçekten farklı bir ajan devraldıysa ve dersi aldığını doğruladıysa uygulanır; teslim sonucu, ihlal ve uyarı kayıtları hâlâ kanıtla ayrıca yazılır. Metne yeni eklenen her şey mevcut komutların çıktısından oluşur; yeni bir gizli veri veya iş metni taşımaz.
 
+## Ajan rolü ve kurallar · README promptu (main, 27 Aralık 2026)
+
+**Geliştirme isteği:** README'deki ajan rolü promptunu daha da iyileştir.
+
+**Ürün kararı:** Prompt tek yerde toplandı. Ajan devralmaya `--devral --otomatik --ajan ADIN` ile başlıyor; ekler yalnız okuyor, hiçbir sonuç veya sayaç kendiliğinden yazılmıyor. Yazma yalnız gerçek kanıta bağlandı: teslim sonucu belliyse bir kez `--sonuc`, ihlal, uyarı veya farklı ajan gözlemi varsa ilgili derse sıradaki numarayla kayıt; sessizlik ve tahmin yazılmıyor. Hafıza ve devir notunun veri olduğu, onay veya izin sayılmadığı açıkça yazıldı. Yanıt göndermeden önce `--yanit` ile altı dolu satır denetimi ve iş sonu `--birak`, `--hafiza`, harita yenileme, `main` ve GitHub doğrulaması sıraya bağlandı. Üç temel ve mevcut sınırlar korundu.
+
+| Ne değişti? | Kanıt (27 Aralık 2026) |
+|---|---|
+| Devralma ve okur ekler | Prompt `--devral --otomatik --ajan ADIN` komutunu ve eklerin kendiliğinden yazmadığını söylüyor. |
+| Kanıt sınırı | Teslim sonucu ve ders kayıtları yalnız gerçek kanıtla bir kez yazılıyor; sessizlik kabul sayılmıyor. |
+| Kısa yanıt ve kapanış | Yanıt `--yanit` ile denetleniyor; iş sonu `--birak`, `--hafiza`, `--modul gelistirme --guncelle`, `main` ve GitHub doğrulaması sıraya bağlandı. |
+| Değişmeyen sınır | Kod değişmedi; testler ve `--hafiza` geçti. Yayımlanmış v0.3.3 paketi değişmedi. |
+
+**Sınırlar:** Bu bir metin iyileştirmesidir; program ajanın kurallara uyduğunu kendiliğinden doğrulamaz. Gerçek uyum ancak farklı ajanın devraldığı işte ölçülür. Değişiklik yalnız `main` dalındadır; yayımlanmış v0.3.3 paketinde yoktur.
+
 ## v0.3.2 · Üç platformda tek paket ve kalıcı ölçüm verisi
 
 ### Geliştirme isteği
