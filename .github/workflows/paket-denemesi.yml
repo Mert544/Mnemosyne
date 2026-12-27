@@ -1,0 +1,39 @@
+name: Paket denemesi
+on:
+  workflow_dispatch:
+    inputs:
+      surum:
+        description: Denenecek sürüm
+        default: v0.3.2
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Paketi indir
+        run: |
+          curl -fsSL -o paket.zip "https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-${{ inputs.surum }}.zip"
+          unzip -q paket.zip -d paket
+      - name: Linux ikilisini dene
+        working-directory: paket
+        run: |
+          chmod +x mnemosyne
+          ./mnemosyne --versiyon
+          ./mnemosyne --devral
+          ./mnemosyne --hafiza
+          ./mnemosyne --pano > pano.log 2>&1 &
+          sleep 2
+          curl -fsS "$(grep -o 'http://[^ ]*' pano.log | head -1)" -o /dev/null
+          kill %1
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Paketi indir
+        run: |
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-${{ inputs.surum }}.zip" -OutFile paket.zip
+          Expand-Archive paket.zip -DestinationPath paket
+      - name: Windows ikilisini dene
+        working-directory: paket
+        run: |
+          .\mnemosyne.exe --versiyon
+          .\mnemosyne.exe --devral
+          .\mnemosyne.exe --hafiza
