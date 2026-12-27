@@ -24,16 +24,16 @@ func jsonMetni(v any) (string, error) { b, e := json.Marshal(v); return string(b
 const programSurumu = "v0.3.3"
 
 type ayar struct {
-	bagla, isAra                                                                  string
-	sayfa                                                                         int
-	pano, devral                                                                  bool
-	sonuc                                                                         string
-	gorev, birak                                                                  string
-	gunluk, versiyon                                                              bool
-	plan, akis                                                                    bool
-	hafiza, uret, devir, durum, olcum, emek, kisa, json, yanit, ayrinti, guncelle, veri bool
-	teslim, kabul, bul, surum, ders, ihlal, ajan, uyari, modul, alt, kok          string
-	kaydet, buKez, aciklama                                                       int
+	bagla, isAra                                                                               string
+	sayfa                                                                                      int
+	pano, devral                                                                               bool
+	sonuc                                                                                      string
+	gorev, birak                                                                               string
+	gunluk, versiyon                                                                           bool
+	plan, akis                                                                                 bool
+	hafiza, uret, devir, durum, olcum, emek, kisa, json, yanit, ayrinti, guncelle, veri, kanit bool
+	teslim, kabul, bul, surum, ders, ihlal, ajan, uyari, modul, alt, kok                       string
+	kaydet, buKez, aciklama                                                                    int
 }
 
 func secenekler(args []string, cikti io.Writer) (ayar, error) {
@@ -88,6 +88,7 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 	f.StringVar(&a.alt, "alt", "", "hatirla, devret, olc veya boyut, tekrar, hiz")
 	f.BoolVar(&a.guncelle, "guncelle", false, "Seçilen modülün haritasını yenile")
 	f.BoolVar(&a.veri, "veri", false, "Performans ölçümünü veri setine ekle veya birikmiş veriyi özetle")
+	f.BoolVar(&a.kanit, "kanit", false, "Ölçümlerden paylaşılabilir KANIT.html sayfası üret")
 	f.StringVar(&a.kok, "kok", "", "Proje veya Mnemosyne defterinin yolu")
 	if err := f.Parse(args); err != nil {
 		return a, err
@@ -157,6 +158,8 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 			return a, errors.New("Plan için geçerli bir sürüm kodu gerekli.")
 		}
 		return a, izin("plan", "surum", "json")
+	case a.kanit:
+		return a, izin("kanit", "json")
 	case a.guncelle || varlar["modul"] || varlar["alt"] || varlar["veri"]:
 		if !varlar["modul"] {
 			a.modul = "gelistirme"
@@ -242,6 +245,9 @@ func calis(a ayar, in io.Reader) (string, int, error) {
 	}
 	if a.modul != "" {
 		return metro(a)
+	}
+	if a.kanit {
+		return kanitKomutu(a)
 	}
 	var s string
 	var err error

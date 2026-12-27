@@ -78,6 +78,7 @@ Codex gibi skill okuyan ajanlar için aynı akışın kısa hali: [devir-al-bira
 | Neden Go seçtik, hangi dallarda çalışıyoruz? | `./mnemosyne --plan` |
 | Hangi işe devam edeceğiz? | `./mnemosyne --kisa --olcum` |
 | Defterle kısa hafıza uyuşuyor mu? | `./mnemosyne --hafiza` |
+| Ölçümlerden paylaşılabilir kanıt sayfası | `./mnemosyne --kanit` |
 
 Windows PowerShell’de `./mnemosyne` yerine `.\mnemosyne.exe`, macOS’ta `./mnemosyne-macos` yaz. Program önce bulunduğun klasörde, orada HAFIZA.md yoksa çalıştırılabilir dosyanın yanında arar. Başka bir kopya için `--kok KLASÖR` ekle.
 
@@ -125,11 +126,19 @@ Boyut ölçümü varsayılan olarak **karakter** sayar. Token saymak için Node.
 
 `./mnemosyne --modul performans --guncelle --veri` her ölçümü `hafiza_sistemi/VERI.jsonl` dosyasına tek satır olarak ekler. Kayıtta tarih, sürüm, platform ve birim bulunur; görev metni veya kişisel bilgi yoktur. `./mnemosyne --modul performans --veri` birikmiş kayıtların medyanlarını ve kısa not kazancını özetler; `--json` makineye okunabilir çıktı verir.
 
-Kayıtlar **iç denemedir**; bağımsız şirket veya müşteri doğrulaması sayılmaz. Pazarlamada örnek sayısı, tarih ve platformla birlikte ve "kendi denememiz" etiketiyle kullanılır. İlk gerçek token ölçümü (3 kayıt, darwin/arm64, v0.3.2): normal not 370, kısa not 143 token; tek çağrı 157, iki çağrı 191 token. Küçük örnekle genelleme yapılmaz.
+Kayıtlar **iç denemedir**; bağımsız şirket veya müşteri doğrulaması sayılmaz. Pazarlamada örnek sayısı, tarih ve platformla birlikte ve "kendi denememiz" etiketiyle kullanılır. İlk gerçek token ölçümü (3 kayıt, darwin/arm64, v0.3.2): normal not 370, kısa not 143 token; tek çağrı 157, iki çağrı 191 token. 27 Aralık 2026'da dördüncü kayıt (v0.3.3) eklendi; medyanlar aynı kaldı. Küçük örnekle genelleme yapılmaz.
 
 Verimlilik ekranında **normal not ile kısa not** aynı işten hesaplanır. **İki çağrı ile tek çağrı** karşılaştırması ise eski `--emek --json` ve `--kisa --olcum` çıktılarının toplamını yeni `--devral` çıktısıyla kıyaslar. Yeni çıktı teslim toplamlarını taşımaz. Modelin girdi ve çıktı ücreti, konuşma geçmişi ve beceri metni hesaba dahil değildir. Sayaç yoksa değerler karakter cinsindendir.
 
 P3 aynı kısa notu iki yolla hazırlar. Birinde Mnemosyne her defasında açılır. Diğerinde açık kalır ve aynı dosyaları yeniden okur. Gösterilen değer üç yerel ölçümün ortancasıdır. Model süresi ve ajanla veri alışverişi hesaba girmez.
+
+### Kanıt sayfası
+
+`./mnemosyne --kanit` kalıcı veri seti (`hafiza_sistemi/VERI.jsonl`) ile ders gözlemlerini ve teslim sonuçlarını (`hafiza_sistemi/OLCUM.md`) okuyup tek başına açılan `KANIT.html` sayfasını üretir. Sayfa medyan token ve süre sonuçlarını, ders başına gözlem, ihlal, yeniden uyarı ve farklı ajan sayılarını, teslim özetini ve sınırları gösterir. Yeni sayfa önce geçici dosyaya yazılıp tek adımda yerine konur; kaynak bozuksa eski sayfa korunur. `./mnemosyne --kanit --json` yalnız dosya adını, kayıt sayısını, tarih aralığını, sürümü ve kaynağı verir.
+
+Sayfa yalnız toplu sayıları taşır; görev metni, kişisel bilgi veya ham `OLCUM.md` satırı içermez. Kayıtlar **iç denemedir; bağımsız doğrulama değildir**. 27 Aralık 2026'daki 4 iç deneme kaydıyla (3'ü v0.3.2, 1'i v0.3.3; darwin/arm64) üretilen [KANIT.html](KANIT.html) sayfasında medyan normal not 370, kısa not 143 token (≈ %61 azalma); iki çağrı 191, tek çağrı 157 token (≈ %18 azalma); değişmeyen not 5 token. D-006 gözlem/ihlal/yeniden uyarı 17/3/0, farklı ajan 2/0/0; teslim kaydı 9 iş, 2 ilk kabul, 7 belirsiz, 0 yeniden açıklama. Küçük örneklemle genelleme yapılmaz.
+
+Bu komut ve sayfa güncel kaynak kodda (`main`) vardır; yayımlanmış v0.3.3 paketinde yoktur.
 
 ### Ajanlar için tekrar okumayı azalt
 

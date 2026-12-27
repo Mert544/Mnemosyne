@@ -16,6 +16,22 @@ Diğer ürün fikirleri beklemede. Yeni bir dala ancak gerçek bir sorunu göste
 
 v0.3.2'den sonra main'e eklenenler bu pakete girdi: `--veri` (kalıcı ölçüm veri seti ve özet), test hattı (iki açık kaynak projede ayrım denemesi) ve becerilerdeki teslim sonucu kaydı adımı. Uygulanabilir adımlar v0.3.2 bölümündeki tabloyla aynıdır; test hattı artık `surum=v0.3.3` ile çalışır. Yayım öncesi gerçek koşumlar VERI.jsonl'e iç deneme olarak eklendi.
 
+## Kanıt sayfası · `--kanit` (main, 27 Aralık 2026)
+
+`./mnemosyne --kanit` gerçek `VERI.jsonl` ve `OLCUM.md` dosyalarından tek başına açılan [KANIT.html](KANIT.html) sayfasını üretir; `--kanit --json` özet bilgi verir. Sayfa iç deneme kayıtlarının medyan token ve süre sonuçlarını, ders başına gözlem, ihlal, yeniden uyarı ve farklı ajan sayılarını, teslim özetini, veri künyesini ve sınırları gösterir. Yalnız toplu sayılar paylaşılır; görev metni, kişisel bilgi veya ham ölçüm satırı yoktur. Yazma atomiktir: kaynak bozuk ya da eksikse eski sayfa korunur.
+
+| Soru | Bugünkü gerçek veri (27 Aralık 2026) |
+|---|---|
+| Veri künyesi | 4 iç deneme kaydı; 3 v0.3.2, 1 v0.3.3; darwin/arm64; tek gün |
+| Token (o200k_base, medyan) | Normal not 370 → kısa not 143 (≈ %61 azalma); iki çağrı 191 → tek çağrı 157 (≈ %18 azalma); değişmeyen not 5 |
+| Yerel süre (medyan) | Normal komut 9,28 ms; kısa komut 8,82 ms; açık program 1,25 ms; akışta çağrı 0,26 ms |
+| D-006 | 17 gözlem, 3 sınır aşımı, 0 yeniden uyarı; farklı ajan 2 gözlem, 0 ihlal, 0 uyarı |
+| Teslim | 9 kayıtlı iş: 2 ilk kabul, 7 belirsiz, 0 yeniden açıklanan iş, 0 açıklama |
+
+**Sınırlar:** Sayılar kendi koşumlarımızdır; bağımsız doğrulama değildir. Örneklem küçüktür, genelleme veya tasarruf sözü çıkarılamaz. Yalnız program çıktısının token ve yerel süresini ölçer; model yanıtı, konuşma geçmişi, ek okumalar, ağ ve ücret dahil değildir. Sayfa yayımlanmış v0.3.3 paketinde yoktur; kaynak kodda ve `main` dalındadır. Sürüm v0.3.3'te bırakıldı, yeni etiket veya paket çıkarılmadı.
+
+**GitHub projesi denemesi (27 Aralık 2026):** `fatih/color` yerel klonunda eklenen 7 API testiyle `go test ./... -cover` yeniden geçti; kapsam %95,0 (önceki %86,6). Değişiklikler yalnız yerel kopyada; upstream'e gönderilmedi.
+
 ## v0.3.2 · Üç platformda tek paket ve kalıcı ölçüm verisi
 
 ### Geliştirme isteği
