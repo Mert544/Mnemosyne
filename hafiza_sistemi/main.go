@@ -21,9 +21,11 @@ type veri map[string]any
 
 func jsonMetni(v any) (string, error) { b, e := json.Marshal(v); return string(b), e }
 
-const programSurumu = "v0.3.0"
+const programSurumu = "v0.3.1"
 
 type ayar struct {
+	bagla, isAra                                                                  string
+	sayfa                                                                         int
 	pano, devral                                                                  bool
 	sonuc                                                                         string
 	gorev, birak                                                                  string
@@ -49,6 +51,9 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 			return nil
 		})
 	}
+	f.StringVar(&a.bagla, "bagla", "", "Mevcut proje klasörüne ayrı bir hafıza ve devir becerisi kur")
+	f.StringVar(&a.isAra, "is-ara", "", "Geçmiş işleri metin, ders veya iş koduyla ara")
+	tamSayi(&a.sayfa, "sayfa", "İş aramasında sayfa numarası")
 	f.BoolVar(&a.devral, "devral", false, "Son işi, kısa dersleri ve ölçümü tek çağrıda al")
 	f.BoolVar(&a.pano, "pano", false, "Yerel takip ve sonuç kaydı ekranını başlat")
 	f.StringVar(&a.sonuc, "sonuc", "", "Teslim sonucu dosyasını kaydet (- ile girdiden oku)")
@@ -82,7 +87,7 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 	f.StringVar(&a.modul, "modul", "", "gelistirme veya performans")
 	f.StringVar(&a.alt, "alt", "", "hatirla, devret, olc veya boyut, tekrar, hiz")
 	f.BoolVar(&a.guncelle, "guncelle", false, "Seçilen modülün haritasını yenile")
-	f.StringVar(&a.kok, "kok", "", "Mnemosyne deposunun yolu")
+	f.StringVar(&a.kok, "kok", "", "Proje veya Mnemosyne defterinin yolu")
 	if err := f.Parse(args); err != nil {
 		return a, err
 	}
@@ -91,6 +96,9 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 	}
 	varlar := map[string]bool{}
 	f.Visit(func(p *flag.Flag) { varlar[p.Name] = true })
+	if varlar["kok"] && strings.TrimSpace(a.kok) == "" {
+		return a, errors.New("--kok için bir klasör gerekli.")
+	}
 	izin := func(adlar ...string) error {
 		for k := range varlar {
 			if k != "kok" && !slices.Contains(adlar, k) {
@@ -101,6 +109,19 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 	}
 	varYok := func(s string) bool { return s == "var" || s == "yok" }
 	switch {
+	case varlar["bagla"]:
+		if strings.TrimSpace(a.bagla) == "" || varlar["kok"] {
+			return a, errors.New("--bagla için tek bir proje klasörü seç.")
+		}
+		return a, izin("bagla")
+	case varlar["is-ara"]:
+		if !varlar["sayfa"] {
+			a.sayfa = 1
+		}
+		if err := aramaKontrol(a.isAra, a.sayfa); err != nil {
+			return a, err
+		}
+		return a, izin("is-ara", "json", "sayfa")
 	case a.devral:
 		if varlar["surum"] && !surumKodu.MatchString(a.surum) {
 			return a, errors.New("Devir sürümü hatalı.")
@@ -219,6 +240,8 @@ func calis(a ayar, in io.Reader) (string, int, error) {
 	var err error
 	if a.versiyon {
 		return "Mnemosyne " + programSurumu, 0, nil
+	} else if a.isAra != "" {
+		s, err = isAraKomutu(a)
 	} else if a.devral {
 		s, err = devral(a)
 	} else if a.birak != "" {
@@ -262,15 +285,17 @@ func baslat() int {
 			return 2
 		}
 	}
-	if a.kok == "" {
-		if _, err := os.Stat(hafizaYolu); os.IsNotExist(err) {
-			if exe, e := os.Executable(); e == nil {
-				a.kok = filepath.Dir(exe)
-			}
+	if a.bagla != "" {
+		m, hata := projeBagla(a.bagla)
+		if hata != nil {
+			fmt.Fprintln(os.Stderr, hata)
+			return 1
 		}
+		fmt.Println(m)
+		return 0
 	}
-	if a.kok != "" {
-		if err := os.Chdir(a.kok); err != nil {
+	if !a.versiyon {
+		if err = projeAc(a.kok); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			return 2
 		}

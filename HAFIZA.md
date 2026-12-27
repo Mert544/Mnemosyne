@@ -1,7 +1,7 @@
 # HAFIZA
 
 ## Dersler (en çok 15 ders, toplam 2500 karakter)
-- [D-003] Karara bağlanan ve izin verdiğim işi yeniden sorma. Kontrol: Önce bu iş için verilen izne bak. İzin işi kapsıyorsa devam et. Silme ve geri alınamaz adım yine sorulur. | tekrar: 3 | denk: 19
+- [D-003] Karara bağlanan ve izin verdiğim işi yeniden sorma. Kontrol: Önce bu iş için verilen izne bak. İzin işi kapsıyorsa devam et. Silme ve geri alınamaz adım yine sorulur. | tekrar: 3 | denk: 20
 - [D-007] Yalnız isteneni yap; hedeften sapma, gereksiz dosya açma. Kontrol: değişenlere ve yeni dosyalara bak, istenmeyeni geri al. | tekrar: 2
 - [D-002] Görsel işte resme bakmadan "bitti" deme. Kontrol: Yakından ve uzaktan bak. Bağlı ve benzer parçaları kontrol et. Düğmeleri dar ekranda da dene. | tekrar: 1
 - [D-001] Denemeden "düzeldi" deme. Kontrol: denemediysen "test bekliyor" yaz. Testin hata varken kaldığını da gör.
@@ -26,6 +26,7 @@
 - İşi ajanlara bölerken her birine kısa notu ve kendi bölümünü ver. Sonuçları birleştir, aynı işi bir kez say.
 
 ## Durum
+- v0.3.1 ile diğer bir projeyi yalnız bir kez `--bagla KLASÖR` ile bağla. `--kok KLASÖR --devral` son işi, `--kok KLASÖR --is-ara "konu"` geçmişi getirir. `--pano --gunluk` ile ağda tüm kayıtları ara. Arşiv seçimi son işi değiştirmez. Yerel `.mnemosyne` klasörü kendiliğinden başka bilgisayara taşınmaz.
 - Ajan ilk devralmada `./mnemosyne --devral` ile iş kodunu, sıradaki işi ve ilgili dersleri birlikte alır. Yalnız plan gerekiyorsa `./mnemosyne --plan`, sıradaki iş ve dersleri için `./mnemosyne --kisa --olcum` kullan. Güncel not elindeyse tekrar çağırma. Değişmiş olabilir diye kontrol ederken aynı komuta `--surum KOD` ekle. Yeni ajan sürümsüz başlar.
 - [Takip ve devir ekranını](METRO.html) yenilemek için `./mnemosyne --modul gelistirme --guncelle` çalıştır. Son beş işin özeti paylaşılabilirse `--gunluk` ekle. İlk aksayan durağı düzelt. [Plandaki](URUN.md#mnemosyne-merkez) izinli adımları yeni komut beklemeden sürdür. Performansı ayrıca `./mnemosyne --modul performans --guncelle` ile ölç.
 - Yeni işte `--gorev "işi anlat"` ilgili dersleri önerir. Son kodu `--devral` verdiği için tekrar isteme. Bitirirken `--birak KOD` ile Günlük’e bir kez yaz. [Örnek](README.md#ajanın-bir-işi-devralması-ve-bırakması).
@@ -76,3 +77,4 @@
 - 2026-12-26 | Claude | Kapsam dersi D-014 eklendi; yalniz alanı ve tasma sayacı geldi. D-005, D-006 kapsamı daraltıldı. | Gerçek işte kapsam dışı uygulamayı izle; görürsen dersin tasma sayısını artır.
 - 2026-12-26 | Claude | Sözü yanlış anlama hata türleri eklendi; devir-al-birak skill dosyası yazıldı. [D-014] | Skill henüz Codex ya da başka bir skill ortamında denenmedi; zor kapsam örnekleri de denenmedi.
 - 2026-12-27 | Codex | v0.3.0 ile ajan ağı, kapsama göre ders seçimi, tek adımda devir ve otomatik ölçüm karşılaştırması eklendi. [D-014, D-006] | Örnek bir projede ajanın devir becerisini kendiliğinden bulup bulmadığını dene. Doğru derse ulaştığını ve aynı işi tekrar anlatmak gerekip gerekmediğini ayrı kaydet.
+- 2026-12-27 | Codex | v0.3.1 ile bağımsız proje hafızası ve ağda geçmiş araması eklendi. Codex örnek projedeki beceriyi buldu. [D-014, D-006] | Yeni bir ajanın beceriyi çağırıp doğru işi yardım almadan devralmasını gerçek bir görevde ölç. Sonucu ve yeniden açıklamaları ayrı kaydet.

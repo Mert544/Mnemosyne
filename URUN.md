@@ -12,6 +12,66 @@ Hedefimiz, bir kez düzeltilen hatanın başka bir ajana geçince de tekrarlanma
 
 Diğer ürün fikirleri beklemede. Yeni bir dala ancak gerçek bir sorunu gösterip bu üç temelden hangisini güçlendirdiğini açıklayabildiğimizde dönelim.
 
+## v0.3.1 · Birden çok projede aynı ajanın çalışması
+
+### Geliştirme isteği
+
+> Mnemosyne’yi büyük bir projede iş devralan bir ajan için geliştir. Hatırla bölümünde yalnız seçili projenin ilgili derslerini ve geçmiş işlerini bul. Devret bölümünde son işle geçmişten seçilen işin farkını göster. Düzenlemeden önce güncel iş kodunu kontrol et. Ölç bölümünde yanlış projeye kayıt, yeniden açıklama, not boyutu ve bekleme süresini ayrı izle. Her özellik için neyin ters gidebileceğini, nasıl anlayacağını ve hangi örnekte denediğini yaz. Sonucu çalışan bir ağ görünümü, ölçüm ve kısa kullanım adımlarıyla teslim et.
+
+### Ürün kararı
+
+Kullanıcı, aynı ajana iki proje verdiğinde birinin notunun ötekine taşınmayacağından emin olmalı. Ajan da eski bir çalışmaya dönerken binlerce kaydı modele göndermeden ilgili teslimi seçebilmeli. İlk kullanım tek bir bilgisayardaki bağımsız proje klasörleriyle başlar.
+
+| Hat | Kullanıcının işi | v0.3.1’de yapılacak | Kabul ölçütü |
+|---|---|---|---|
+| Hatırla | Beş kayıttan daha eski bir kararı bulmak | Projeye ayrı defter aç, Türkçe karakter ve iş koduyla ara | Aynı metinli iki projenin iş kodları ayrılır. Varsayılan pano görev metnini açığa çıkarmaz. |
+| Devret | Seçtiği işten devam etmek | Ağda kaynağı ve dersleri göster, kısa notu önizlet | Eski işi seçmek günlüğü değiştirmez. Güncel kayıt ilerlediyse eski kodla yazma durur. |
+| Ölç | Emeği ve beklemeyi izlemek | İki sürüme aynı geçmişi ver, çıktı ve süreyi karşılaştır | Kısa not aynı kalır. Örnek ölçümler gerçek teslimlere eklenmez. |
+
+### Bağlantılı duraklar
+
+1. **Proje seçimi → dersler.** Yalnız açıkça seçilen, mevcut klasörü bağla. Uygulama koduna dokunma. Başka bir projenin geçmişini, notlarını veya ölçülerini kopyalama. Var olan beceriye veya bağlantıya yazma.
+2. **Dersler → geçmiş.** Aramayı yerelde yap. Türkçe sözcükler, kod ve kısa metinle çalış. Uzun geçmişte önce en yeni eşleşmeleri ver. Tek sayfayla gelen metni sınırla. Boş sonuçta hangi aralıkta arandığını söyle.
+3. **Geçmiş → devir.** Ağda son kayıt ile seçilen arşiv kaydını ayırt et. Kullanıcı seçimi değiştirebilsin. Arşivden hazırlanan taslak gerçek işin ilerlediğine ya da bir işlemin onaylandığına kanıt oluşturmaz.
+4. **Devir → ölçüm.** Yeni bir işin kodu güncel nottan alınır. Önce aynı içerikli iki örnek projede karışma riskini, ardından farklı klasörlerde değişikliği algılamayı kontrol et. Başka projenin sonucunu kabul etme.
+5. **Ölçüm → Hatırla.** Aynı örnek günlükte eski ve yeni sürümü sırayla dene. Notun değişip değişmediğini, beklemeyi ve dönen veri miktarını kaydet. Kazancı program, model ve kullanıcı zamanı olarak ayrı yorumla.
+
+### Riskler ve sınırlar
+
+- **Yanlış proje.** Dosya yolu veya klasör adı kişisel bilgi taşıyabilir. Görünür ayraç olarak kısa, rastgele proje kodu kullan. Aynı klasördeki eşzamanlı bağlantılar birbirini ezmemeli.
+- **Eski bilgi.** Arşiv metni yalnız geçmişi anlatır. Güncel kural ve istisnayı ayrıca göster. Günlüğe yazmadan önce son iş kodu yeniden kontrol edilir.
+- **Büyük depo.** Ürün kaynak kodu ağacını taramaz. Yük denemesi özellikle büyüyen iş günlüğünü ölçer. Bu sonuç bütün proje türlerini veya çok kullanıcılı sunucu yükünü temsil etmez.
+- **Otomasyon.** Becerinin araçta listelenmesi, gerçek ajanın doğru dersi seçmesi ve işi bitirmesi üç farklı kanıttır. Hiçbiri diğerinin yerine sayılmaz.
+- **Mahremiyet.** Yerel canlı arama günlük metnini yalnız açıkça istendiğinde sunar. Paylaşılabilir HTML, seçilen son kayıtlarla sınırlıdır. Gizli bilgi içeren günlük veya sonuç dosyası yayımlanmaz.
+
+### Çalışan örnek
+
+Bir ajan iki mağazanın ödeme ekranıyla ilgileniyor. İlk mağazanın projesini açıyor. “Ödeme”yi arıyor, önceki bir teslimi seçiyor, **Hatırla** üzerinden kullanılan dersin başka hangi işlerde geçtiğine bakıyor. **Devret** ona arşivden hazırlanmış bir taslak veriyor. Ajan güncel durumu kontrol edip son işin koduyla not bırakıyor. **Ölç** tarafında ilk teslimin kabulünü ve kaç kez açıklama gerektiğini ayrı kaydediyoruz. İkinci mağazanın aynı adlı işi kendi defterinde kalıyor.
+
+### v0.3.1’de ne gördük?
+
+| Soru | Deneme | Gözlem |
+|---|---|---|
+| İki proje karışıyor mu? | İki boş projede aynı işi oluşturup birinin sonucunu diğerine yazmayı denedik. | İş kodları farklıydı. Yanlış proje ve eskimiş iş kodu reddedildi. |
+| Bir ajan beceriyi nasıl buluyor? | Ayrı bir örnek projede Codex’in yerel beceri listesini okuduk. | `mnemosyne` etkin göründü. Model çalıştırılmadı. |
+| Geçmiş büyürse ajana giden not da büyüyor mu? | Aynı son işle 10 ve 5.000 örnek kayıtta `--devral --json` çıktısını karşılaştırdık. | Her iki sürümde de 766 bayt. 5.000 kayıtta yerel komut süresi 5,286 ms’den 4,507 ms’ye indi. |
+| Binlerce sonuçla ne olur? | 5.000 örnek işte “odeme ekrani” için ikinci sayfayı açtık. | 4.998 eşleşme bulundu. Yalnız altı kayıt geldi. İlk arama 23,14 ms, sonraki aramalar 3,28 ms sürdü. |
+| Ağda eski bir iş seçmek neyi değiştiriyor? | 4.993 numaralı örneği açıp devir notuna baktık ve 4.999 numaralı son örneğe döndük. | Arşiv etiketi göründü. Güncel devir ve günlük korundu. Varsayılan panoda tam metin araması kapalı kaldı. |
+
+Süreler aynı Linux ortamında elde edildi. Tekrarlı süreler dokuz ölçümün ortancası. Hazırlanan iş günlükleri sentetik. Kaynak kodu ağacı, ekip trafiği, model hızı ve toplam ücret bu kıyasa girmedi. [Ölçüm kaydı](hafiza_sistemi/OLCUM.md).
+
+### Açık duraklar ve karar ölçütleri
+
+**Devret → Ölç.** Sırada gerçek bir devir var. İzinli bir görevde yeni ajana yalnız görevi ver. Beceriyi kendisi buldu mu, çalıştırdı mı, doğru işi ve geçerli dersi seçti mi? Her adımı ayrı doğrula. Erişemediği adımı “bilinmiyor” bırak. İlk teslimde kabulü, tekrar anlatmayı ve aynı hatanın yeniden düzeltilmesini birbirinden ayır. Ajan programı bulamıyorsa önce kurulumu sadeleştir.
+
+**Hatırla → Devret.** Büyük depoda aynı adlı iki farklı modül varsa bir sonraki denemede bölüm bilgisiyle ve bölüm bilgisi olmadan gelen ilk altı sonucu karşılaştır. Yanlış ders azalır, doğru karar kaybolmazsa bölüm filtresini ekle. Eski kararın geçerliliğini kullanıcıya göster. Sık kullanılan bir dersi her işte doğru varsayma.
+
+**Ölç → Hatırla.** Yerel arama defterin değişip değişmediğini anlamak için dosyayı yeniden okuyor. İlk arama ile tekrar aramasını ayrı izle. En yavaş gerçek örnekte bekleme hissedilirse okuma, eşleştirme ve ekran çizimini ayrı ölç. Notun eksilmesi veya yanlış işin seçilmesi hız kazancından önce gelir.
+
+### Sıradaki karar
+
+İki proje arasında karışma görülürse önce proje sınırını düzelt. Arama gerçek bir işte yanlış ders getirirse proje içi bölüm etiketlerini dene. Daha fazla veride arama gecikirse ölçümden sonra kalıcı arama dizinini değerlendir. İlk işte tekrar anlatma azalmadan ekiplere süre veya para tasarrufu sözü verme.
+
 ## Mnemosyne Merkez
 
 [Metro haritasını aç](METRO.html). Bu planın tek ürünü Mnemosyne. Her hattın son durağı ortak devir denemesine bağlanır. İlk başarısız kontrol öncelik alır. Sorunu düzelttikten sonra tüm hatları yeniden çalıştır.
@@ -20,7 +80,7 @@ Diğer ürün fikirleri beklemede. Yeni bir dala ancak gerçek bir sorunu göste
 
 “Geliştir” tek başına yazıldığında son işten devam et. **Hatırla** adımında yanlış konudan gelen dersleri ele. **Devret** adımında güncel iş kodunu ve kısa notu birlikte ver. **Ölç** adımında kabul, tekrar açıklama ve ders ihlalini ayrı say. İlk doğrulanmış devirde bir iş, iki ders gözlemi ve sıfır yeniden açıklama var. Devralan ajan dersleri önceden biliyordu.
 
-Sonraki ürün denemesinde aynı araçtan bağımsız başka bir proje seç. Ajanın beceriyi kendi bulup bulmadığını, konuyu yeniden anlatmadan doğru notla başlayıp başlamadığını ve ilk teslimin kabulünü gözle. Kişisel bilgi, sohbet ve özel proje içeriği paylaşma.
+Bağımsız örnek projede beceri listelendi. Sonraki denemede izinli bir projede gerçek bir görev seç. Ajanın beceriyi kendi bulup bulmadığını, konuyu yeniden anlatmadan doğru notla başlayıp başlamadığını ve ilk teslimin kabulünü gözle. Kişisel bilgi, sohbet ve özel proje içeriği paylaşma.
 
 ### Takip ekranından bir işe devam et
 

@@ -457,7 +457,7 @@ func (f defter) takip(hafiza, olcumMetni string, gruplar olcumler, metinle bool)
 		if err != nil {
 			return nil, errors.New("Takipte gösterilecek günlük satırını kontrol et.")
 		}
-		kodu := iz(satirlar[i])
+		kodu := isKodu(satirlar[i])
 		satir := veri{"tarih": p.Tarih, "kod": kodu, "sonuc": sonuclar[kodu], "bag": baglar[kodu]}
 		if d, err := f.devirSatiri(satirlar[i]); err == nil {
 			satir["kisa_uygun"] = slices.ContainsFunc(d.Dersler, func(x ders) bool { return x.No == "D-006" })
@@ -476,7 +476,7 @@ func (f defter) takip(hafiza, olcumMetni string, gruplar olcumler, metinle bool)
 		}
 		sonIsler = append(sonIsler, satir)
 	}
-	return veri{"dersler": dersler, "isler": sonIsler, "surum": programSurumu, "karsilastir": karsilastir}, nil
+	return veri{"proje": projeKimligi, "isSayisi": len(satirlar), "dersler": dersler, "isler": sonIsler, "surum": programSurumu, "karsilastir": karsilastir}, nil
 }
 
 func devirSayilari(rapor veri, durum map[string]string, gruplar olcumler) []string {
@@ -515,7 +515,7 @@ type isOzeti struct {
 func ajanEmek(gunluk []string, baglar, sonuclar map[string]veri) (map[string]isOzeti, error) {
 	adet := map[string]int{}
 	for _, satir := range gunluk {
-		adet[iz(satir)]++
+		adet[isKodu(satir)]++
 	}
 	gruplar := map[string]isOzeti{"aynı": {}, "farklı": {}, "bilinmiyor": {}}
 	for k, bag := range baglar {

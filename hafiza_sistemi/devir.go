@@ -49,12 +49,19 @@ func isiAyir(s string) (is, error) {
 	}
 	return is{a[0], a[1], a[2], a[3], []ders{}}, nil
 }
+func sonGunluk(m string) (string, error) {
+	b, err := bolum(m, "## Günlük")
+	if err != nil {
+		return "", err
+	}
+	return strings.TrimSpace(b[strings.LastIndexByte(b, '\n')+1:]), nil
+}
 func (f defter) devir(m string) (is, error) {
-	g, err := gunluk(m)
+	s, err := sonGunluk(m)
 	if err != nil {
 		return is{}, err
 	}
-	return f.devirSatiri(g[len(g)-1])
+	return f.devirSatiri(s)
 }
 
 func (f defter) devirSatiri(s string) (is, error) {
@@ -167,15 +174,15 @@ func birak(onceki string, in io.Reader, makine bool) (string, error) {
 		if baslik != "## Günlük" && !strings.HasPrefix(baslik, "## Günlük ") {
 			return "", errors.New("Günlük HAFIZA.md'nin son bölümü olmalı.")
 		}
-		if iz(g[len(g)-1]) != onceki {
+		if isKodu(g[len(g)-1]) != onceki {
 			return "", errors.New("Son iş değişti. Güncel devir notunu oku.")
 		}
-		gorulen := map[string]bool{iz(yeni): true}
+		gorulen := map[string]bool{isKodu(yeni): true}
 		for _, s := range g {
 			if _, err := isiAyir(s); err != nil {
 				return "", errors.New("Günlükte eksik veya hatalı kayıt var.")
 			}
-			k := iz(s)
+			k := isKodu(s)
 			if gorulen[k] {
 				return "", errors.New("Aynı günlük kaydı ikinci kez yazılamaz.")
 			}
@@ -198,7 +205,7 @@ func birak(onceki string, in io.Reader, makine bool) (string, error) {
 		if _, err := sonucBaglari(olcum); err != nil {
 			return "", err
 		}
-		return iz(yeni), nil
+		return isKodu(yeni), nil
 	})
 	if err != nil {
 		return "", err
@@ -322,12 +329,11 @@ func raporHazirla(a ayar) (rapor, error) {
 	}
 	r := rapor{kaynak: f, sayfa: sayfa}
 	if a.devir {
-		satirlar, hata := gunluk(hafiza)
+		son, hata := sonGunluk(hafiza)
 		if hata != nil {
 			return rapor{}, hata
 		}
-		son := satirlar[len(satirlar)-1]
-		r.sonIs = iz(son)
+		r.sonIs = isKodu(son)
 		r.devir, err = f.devirSatiri(son)
 		if err != nil {
 			return rapor{}, err
@@ -467,4 +473,102 @@ func devral(a ayar) (string, error) {
 		j["not"] = not
 	}
 	return jsonMetni(j)
+}
+
+// Arşiv yalnız iş özeti, sıradaki adım ve ders kodlarını taşır.
+// Ajan adını ve kaynak konuşmayı arama yanıtına ekleme.
+const sayfaBoyu = 6
+
+type arsivIsi struct {
+	Kod     string   `json:"kod"`
+	Tarih   string   `json:"tarih"`
+	Yapilan string   `json:"yapilan"`
+	Kalan   string   `json:"kalan"`
+	Dersler []string `json:"dersler"`
+	aranan  string
+}
+type arsivSayfasi struct {
+	Toplam int        `json:"toplam"`
+	Sayfa  int        `json:"sayfa"`
+	Isler  []arsivIsi `json:"isler"`
+}
+type isArsivi struct {
+	iz    string
+	liste []arsivIsi
+}
+
+func aramaKontrol(q string, sayfa int) error {
+	if !utf8.ValidString(q) || len(q) > 256 || len(strings.Fields(q)) == 0 || len(strings.Fields(q)) > 12 || sayfa < 1 || sayfa > 1000000 {
+		return errors.New("1–12 kelime, en çok 256 bayt ve geçerli sayfa numarası gerekli.")
+	}
+	return nil
+}
+
+func (a *isArsivi) ara(q string, sayfa int) (arsivSayfasi, error) {
+	sonuc := arsivSayfasi{Sayfa: sayfa, Isler: []arsivIsi{}}
+	if err := aramaKontrol(q, sayfa); err != nil {
+		return sonuc, err
+	}
+	h, err := oku(hafizaYolu)
+	if err != nil {
+		return sonuc, err
+	}
+	surum := iz(h)
+	if surum != a.iz {
+		satirlar, err := gunluk(h)
+		if err != nil {
+			return sonuc, err
+		}
+		liste := make([]arsivIsi, 0, len(satirlar))
+		for i := len(satirlar) - 1; i >= 0; i-- {
+			s := satirlar[i]
+			p, err := isiAyir(s)
+			if err != nil {
+				return sonuc, err
+			}
+			is := arsivIsi{Kod: isKodu(s), Tarih: p.Tarih, Yapilan: p.Yapilan, Kalan: p.Kalan, Dersler: []string{}}
+			metin := p.Yapilan + " " + p.Kalan
+			for _, es := range tamEslesmeler(kod, metin) {
+				no := metin[es[0]:es[1]]
+				if !slices.Contains(is.Dersler, no) {
+					is.Dersler = append(is.Dersler, no)
+				}
+			}
+			is.aranan = is.Kod + " " + is.Tarih + " " + sadelestir(metin)
+			liste = append(liste, is)
+		}
+		a.iz, a.liste = surum, liste
+	}
+	sozcukler := strings.Fields(sadelestir(q))
+	if len(sozcukler) == 0 {
+		return sonuc, errors.New("Arama için bir kelime gerekli.")
+	}
+	bas := (sayfa - 1) * sayfaBoyu
+	for _, is := range a.liste {
+		if slices.ContainsFunc(sozcukler, func(s string) bool { return !strings.Contains(is.aranan, s) }) {
+			continue
+		}
+		if sonuc.Toplam >= bas && len(sonuc.Isler) < sayfaBoyu {
+			sonuc.Isler = append(sonuc.Isler, is)
+		}
+		sonuc.Toplam++
+	}
+	return sonuc, nil
+}
+
+func isAraKomutu(a ayar) (string, error) {
+	var arsiv isArsivi
+	r, err := arsiv.ara(a.isAra, a.sayfa)
+	if err != nil {
+		return "", err
+	}
+	if a.json {
+		return jsonMetni(r)
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "%d eşleşme • sayfa %d", r.Toplam, r.Sayfa)
+	for _, is := range r.Isler {
+		fmt.Fprintf(&b, "\n%s • %s • %s\nSırada → %s", is.Tarih, is.Kod, is.Yapilan, is.Kalan)
+	}
+	return b.String(), nil
 }

@@ -11,6 +11,7 @@ import (
 
 func TestSecenekler(t *testing.T) {
 	for _, s := range []string{
+		"--bagla . --devral", "--bagla . --kok .", "--is-ara x --sayfa 0", "--is-ara x --gunluk", "--sayfa 1",
 		"--devral --kaydet 1", "--devral --surum hata", "--akis --uret", "--plan --devir", "--plan --surum bozuk", "--akis --kaydet 1",
 		"--modul performans --alt boyut --guncelle", "--bu-kez 3",
 		"--yanit --bu-kez 0", "--yanit --bu-kez 0xa", "--kaydet 1 --uyari belki",
@@ -148,5 +149,104 @@ func TestHaritaModulleri(t *testing.T) {
 	}
 	if m, err := oku(haritaYolu); err != nil || !strings.Contains(m, `{"alan":"veri"}`) || !strings.Contains(m, `{"durum":"durdu"}`) {
 		t.Fatal(m, err)
+	}
+}
+
+func TestIsArsivi(t *testing.T) {
+	geciciDefter(t)
+	s := "## Günlük\n"
+	for _, no := range []string{"1", "2", "3", "4", "5", "6", "7"} {
+		s += "- 2026-01-02 | GizliAjan | Ödeme " + no + " [D-002] | Ekranı dene.\n"
+	}
+	yaz := func(m string) {
+		t.Helper()
+		if err := os.WriteFile(hafizaYolu, []byte(m), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	yaz(s)
+	var a isArsivi
+	r, err := a.ara("odeme EKRANI", 1)
+	if err != nil || r.Toplam != 7 || len(r.Isler) != 6 || r.Isler[0].Yapilan != "Ödeme 7 [D-002]" {
+		t.Fatalf("Sıra veya arama bozuk • %+v %v", r, err)
+	}
+	if m, _ := jsonMetni(r); strings.Contains(m, "GizliAjan") {
+		t.Fatal("Ajan alanı yanıta karıştı.")
+	}
+	r, err = a.ara("D-002", 2)
+	if err != nil || len(r.Isler) != 1 || r.Isler[0].Yapilan != "Ödeme 1 [D-002]" {
+		t.Fatalf("Sayfa bozuk • %+v %v", r, err)
+	}
+	kod := r.Isler[0].Kod
+	yaz(strings.Replace(s, "Ödeme 1", "Ödeme 8", 1))
+	if r, err = a.ara(kod, 1); err != nil || r.Toplam != 0 {
+		t.Fatal("Aynı boydaki yeni defter okunmadı.", err)
+	}
+	yaz(s + "## Günlük\nbozuk")
+	if _, err = a.ara("odeme", 1); err == nil {
+		t.Fatal("Çift başlıkta eski sonuçlar gösterildi.")
+	}
+}
+
+func TestProjeAyrimi(t *testing.T) {
+	eski := projeKimligi
+	defer func() { projeKimligi = eski }()
+	geciciDefter(t)
+	if err := yeniDosya(hafizaYolu, "İlk defter"); err != nil {
+		t.Fatal(err)
+	}
+	if err := yeniDosya(asil, "Dersler"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := projeBagla("."); err == nil {
+		t.Fatal("Eski defterin önüne yeni defter açıldı.")
+	}
+	if err := yeniDosya(hafizaYolu, "İkinci defter"); err == nil {
+		t.Fatal("Var olan dosya değiştirildi.")
+	}
+	if h, _ := oku(hafizaYolu); h != "İlk defter" {
+		t.Fatal("Defter korunmadı.")
+	}
+	if err := os.MkdirAll("alt/.git", 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chdir("alt"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := projeBul(""); err == nil {
+		t.Fatal("Ayrı Git deposunun üstündeki defter seçildi.")
+	}
+	if err := os.MkdirAll(".mnemosyne/"+klasor, 0700); err != nil {
+		t.Fatal(err)
+	}
+	for _, ad := range []string{"kimlik", hafizaYolu, asil, cekirdekYolu, olcumYolu, haritaYolu} {
+		if err := yeniDosya(".mnemosyne/"+ad, "0000000000000001"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := projeAc(""); err != nil {
+		t.Fatal(err)
+	}
+	ilki := isKodu("iş")
+	projeKimligi = "0000000000000002"
+	if isKodu("iş") == ilki || ilki == iz("iş") {
+		t.Fatal("İş kodu projeye bağlı olmalı.")
+	}
+}
+
+func TestPanoImzasi(t *testing.T) {
+	m, err := oku("../" + haritaYolu)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, alan := range []string{"veri", "performansVeri"} {
+		a, b, err := veriAlani(m, alan)
+		if err != nil {
+			t.Fatal(err)
+		}
+		m = a + b
+	}
+	if iz(m) != panoImzasi {
+		t.Fatal("METRO.html değişti. Ekranı kontrol et ve bağlantı şablonunu güncelle.")
 	}
 }

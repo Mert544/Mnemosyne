@@ -258,22 +258,33 @@ func sinir(m string) (int, error) {
 	return dogal(m[es[2]:es[3]])
 }
 func bolum(m, baslik string) (string, error) {
-	var satirlar []string
-	var bulundu, aktif bool
-	for _, s := range strings.Split(m, "\n") {
-		if strings.HasPrefix(s, "## ") {
-			aktif = s == baslik || strings.HasPrefix(s, baslik+" ")
-			if aktif && bulundu {
+	// Bölüm başlıklarında ilerle. Binlerce günlük satırını bölüp birleştirme.
+	var sonuc string
+	bulundu := false
+	for len(m) > 0 {
+		if !strings.HasPrefix(m, "## ") {
+			i := strings.Index(m, "\n## ")
+			if i < 0 {
+				break
+			}
+			m = m[i+1:]
+		}
+		bas, devam, _ := strings.Cut(m, "\n")
+		son := len(devam)
+		if strings.HasPrefix(devam, "## ") {
+			son = 0
+		} else if i := strings.Index(devam, "\n## "); i >= 0 {
+			son = i + 1
+		}
+		if bas == baslik || strings.HasPrefix(bas, baslik+" ") {
+			if bulundu {
 				return "", fmt.Errorf("%s bölümü yinelenmiş", baslik)
 			}
-			if aktif {
-				bulundu = true
-			}
-		} else if aktif {
-			satirlar = append(satirlar, s)
+			bulundu = true
+			sonuc = strings.TrimSpace(devam[:son])
 		}
+		m = devam[son:]
 	}
-	sonuc := strings.TrimSpace(strings.Join(satirlar, "\n"))
 	if sonuc == "" {
 		return "", fmt.Errorf("%s boş veya eksik", baslik)
 	}

@@ -338,7 +338,7 @@ func teslimRaporu(a ayar, m, yol string) (string, error) {
 	} else {
 		adet := 0
 		for _, s := range satirlar {
-			if iz(s) == a.teslim {
+			if isKodu(s) == a.teslim {
 				if _, err = isiAyir(s); err != nil {
 					return "", err
 				}
@@ -355,9 +355,9 @@ func teslimRaporu(a ayar, m, yol string) (string, error) {
 		}
 	}
 	if a.json {
-		return jsonMetni(veri{"emek": e, "son_is": iz(son)})
+		return jsonMetni(veri{"emek": e, "son_is": isKodu(son)})
 	}
-	return fmt.Sprintf("Son iş %s • %d iş, %d ilk kabul, %d belirsiz. %d işte %d yeniden açıklama.", iz(son), e.Toplam, e.Kabul, e.Belirsiz, e.Tekrar, e.Aciklama), nil
+	return fmt.Sprintf("Son iş %s • %d iş, %d ilk kabul, %d belirsiz. %d işte %d yeniden açıklama.", isKodu(son), e.Toplam, e.Kabul, e.Belirsiz, e.Tekrar, e.Aciklama), nil
 }
 
 // Serbest metin, kimlik veya yanıt gövdesi kabul edilmez.
@@ -459,7 +459,7 @@ func (s sonucGirdisi) hazirla(m string) (string, veri, error) {
 	}
 	var isSatiri string
 	for _, satir := range satirlar {
-		if iz(satir) != s.is {
+		if isKodu(satir) != s.is {
 			continue
 		}
 		if isSatiri != "" {

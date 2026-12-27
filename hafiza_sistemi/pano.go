@@ -99,6 +99,7 @@ func panoBaslat(gunluk bool, cikti io.Writer) error {
 
 func panoIsleyici(host, anahtar string, gunluk bool) http.Handler {
 	var kilit sync.Mutex
+	var arsiv isArsivi
 	var sayfaKopyasi tekKopya
 	sayfaOku := func() (string, string, error) {
 		kilit.Lock()
@@ -141,7 +142,7 @@ func panoIsleyici(host, anahtar string, gunluk bool) http.Handler {
 			sayfa = strings.Replace(sayfa, `<meta name="mn-surum" content="">`, `<meta name="mn-surum" content="`+surum+`">`, 1)
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			io.WriteString(w, strings.Replace(sayfa, yer, `<meta name="mn-pano" content="`+anahtar+`">`, 1))
-		case "/sonuc", "/onizle":
+		case "/sonuc", "/onizle", "/ara":
 			if r.Method != http.MethodPost {
 				w.Header().Set("Allow", "POST")
 				hata(http.StatusMethodNotAllowed, "Sonuç göndermek için POST kullan.")
@@ -161,6 +162,29 @@ func panoIsleyici(host, anahtar string, gunluk bool) http.Handler {
 			b, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 4096))
 			if err != nil {
 				hata(http.StatusRequestEntityTooLarge, "Sonuç okunamadı veya 4096 baytı aşıyor.")
+				return
+			}
+			if r.URL.Path == "/ara" {
+				if !gunluk {
+					hata(http.StatusForbidden, "Tam arama için panoyu --gunluk ile aç.")
+					return
+				}
+				var q struct {
+					Metin string
+					Sayfa int
+				}
+				if json.Unmarshal(b, &q) != nil || aramaKontrol(q.Metin, q.Sayfa) != nil {
+					hata(http.StatusBadRequest, "Daha kısa bir arama yaz ve sayfayı kontrol et.")
+					return
+				}
+				kilit.Lock()
+				sayfa, err := arsiv.ara(q.Metin, q.Sayfa)
+				kilit.Unlock()
+				if err != nil {
+					hata(http.StatusInternalServerError, "İş geçmişi okunamadı.")
+					return
+				}
+				json.NewEncoder(w).Encode(sayfa)
 				return
 			}
 			var sonuc any

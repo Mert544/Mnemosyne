@@ -14,11 +14,11 @@ Yeni ajana şu cümle yeterli.
 
 Mevcut kopyada önce `git status` ile yerel çalışmayı kontrol et. Temiz bir `main` dalında `git pull --ff-only origin main` ile güncelle. İki yerde ayrı değişiklikler varsa ikisini de koru. Bitirirken yapılan işi ve sıradaki adımı Günlük’e yaz. Kodla birlikte gönder ve GitHub’da son kaydı doğrula.
 
-## Ajan ağı ve otomatik devir · v0.3.0
+## Proje hafızası ve ajan ağı · v0.3.1
 
-[**Hazır paketi indir · Linux ve Windows x64**](https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-v0.3.0.zip) · [Sürüm notları](https://github.com/Mert544/Mnemosyne/releases/tag/v0.3.0)
+[**Hazır paketi indir · Linux ve Windows x64**](https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-v0.3.1.zip) · [Sürüm notları](https://github.com/Mert544/Mnemosyne/releases/tag/v0.3.1)
 
-Paket, v0.3.0 yayımlandığı günün kayıtlarını içerir. En son işleri görmek için aşağıdaki güncel takip ekranını kullan.
+Paket, v0.3.1 yayımlandığı günün kayıtlarını içerir. En son işleri görmek için aşağıdaki güncel takip ekranını kullan.
 
 [**METRO.html dosyasını indir**](https://raw.githubusercontent.com/Mert544/Mnemosyne/main/METRO.html) ve tarayıcıda aç. Dosya tek başına, internetsiz çalışır. [Üç hattın planı](URUN.md#mnemosyne-merkez) aynı depoda.
 
@@ -29,6 +29,25 @@ Paket, v0.3.0 yayımlandığı günün kayıtlarını içerir. En son işleri g�
 - **Metro** üç hattın duraklarını gösterir. **Verimlilik** not boyutunu ve hazırlama süresini gösterir. Bu ekranlar dosyanın son yenilenme anını yansıtır.
 
 Ekran her yenilendiğinde günlük metinleri varsayılan olarak gizlenir. Yalnız iş kodları, tarihler, teslim sonuçları ve paylaşılabilir ders bilgileri görünür. Son beş işin **yapılan** ve **kalan** alanlarını da paylaşmak için içeriklerini kontrol edip `./mnemosyne --modul gelistirme --guncelle --gunluk` çalıştır. Tekrar açtığında güncel verileri görürsün. Derslerin kaynak ve kanıt alanları ekrana aktarılmaz.
+
+### Kendi projemde nasıl kullanırım?
+
+Örneğin paketin yanında `Ornek` adlı mevcut bir proje klasörün olsun. Paketi aç. Paket klasöründe aşağıdaki komutları çalıştır. Windows’ta `./mnemosyne` yerine `.\mnemosyne.exe` yaz.
+
+```sh
+./mnemosyne --bagla "../Ornek"
+./mnemosyne --kok "../Ornek" --devral
+./mnemosyne --kok "../Ornek" --pano --gunluk
+```
+
+İlk komutu yalnız bir kez çalıştır. İkincisi son işi gösterir. Üçüncüsü yerel panonun adresini verir. Adresi aynı bilgisayarda aç. **Geçmişte ara** veya `Ctrl+K` ile bir sözcük, ders ya da iş kodu ara. **Hatırla** içinden o dersin geçtiği işleri de açabilirsin. **Arşiv** etiketi eski bir işten taslak aldığını gösterir. **Son işe dön** ile güncel işi getir. Seçim yapmak kaydı değiştirmez.
+
+- **Ajan için** `./mnemosyne --kok "../Ornek" --is-ara "odeme" --sayfa 1 --json` en yeni altı eşleşmeyi getirir. “odeme” ile “ödeme” bulunur. Bir işin sonucunu yazarken o projenin iş kodunu kullan.
+- **Kayıtlar için** `.mnemosyne` klasöründe ayrı bir günlük, ders defteri, ölçümler ve ağ oluşturulur. Başka projeden not alınmaz. Klasör kendi `.gitignore` dosyasıyla normal Git eklemelerinden korunur. Şifreleme veya cihazlar arasında eşitleme yok. Başka bilgisayarda aynı geçmiş gerekiyorsa bu klasörü güvenli ve özel biçimde taşı. Proje kodu klasörle birlikte taşınır.
+- **Beceri için** `.agents/skills/mnemosyne/SKILL.md` eklenir. Bu küçük yönerge Git’te görünür. Mevcut farklı bir becerinin veya defterin üzerine yazılmaz. Ajanın programı bulabilmesi için güvenilir paket klasörünü komut arama yoluna ekle veya ajana programın tam yolunu ver. Proje içinde `mnemosyne --devral` en yakın bağlı klasörü bulur. Ayrı bir Git deposunun dışına çıkmaz.
+- **Gizlilik için** `--gunluk` olmadan canlı panoda metin araması kapalıdır. Tek başına açılan HTML en fazla son beş işte arar. Tüm günlük yalnız yerel canlı panoda `--gunluk` ile aranır. Arama sorgusu modele gönderilmez.
+
+[Ürün planı, geliştirme isteği ve ölçümler](URUN.md#v031--birden-çok-projede-aynı-ajanın-çalışması)
 
 ### Yerel otomasyon
 
@@ -49,7 +68,7 @@ Pano yalnız bu bilgisayarda çalışır. Kapatmak için `Ctrl+C` kullan. Pano G
 
 ## Mnemosyne’yi çalıştır
 
-Codex gibi skill okuyan ajanlar için aynı akışın kısa hali: [devir-al-birak](.agents/skills/devir-al-birak/SKILL.md). Codex ile iş alma adımları elle uygulandı. Becerinin başka bir araç tarafından kendiliğinden bulunması henüz doğrulanmadı.
+Codex gibi skill okuyan ajanlar için aynı akışın kısa hali: [devir-al-birak](.agents/skills/devir-al-birak/SKILL.md). Codex, ayrı örnek projeye eklenen `mnemosyne` becerisini etkin olarak listeledi. Ajanın gerçek bir işte kendiliğinden kullanıp kullanmadığını ayrıca ölçeceğiz.
 
 **Go, Mnemosyne’nin programlama dilidir.** Hazır pakette programı ve yanındaki notları aynı klasörde tut. Programın çalışması için Go ya da Python kurmak gerekmez. Komutlar dosyaları yerelde okur. Haritayı görmek için `METRO.html` dosyasını açman yeterli.
 
