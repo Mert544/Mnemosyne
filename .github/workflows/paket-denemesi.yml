@@ -41,6 +41,19 @@ jobs:
           ./mnemosyne --kok renk --hafiza
           ./mnemosyne --kok catal --hafiza
           echo "Test hattı geçti: hafızalar ayrı, yanlış proje reddedildi."
+      - name: v0.3.3.1 okur devir özellikleri
+        working-directory: paket
+        run: |
+          ./mnemosyne --kok renk --devral --otomatik --ajan FarkliAjan --json | jq -e '.devir_karti' >/dev/null
+          KOD=$(./mnemosyne --kok renk --emek --json | jq -r .son_is)
+          printf '%s\n' "{\"is\":\"$KOD\",\"kabul\":\"bilinmiyor\",\"aciklama\":0,\"ajan\":\"aynı\"}" | ./mnemosyne --kok renk --sonuc - --json
+          test "$(./mnemosyne --kok renk --bekleyen --json | jq .toplam)" -ge 1
+          ./mnemosyne --kok renk --karne --json | jq -e '.toplam.ders' >/dev/null
+          ./mnemosyne --kok renk --devir-karti --json | jq -e '.is' >/dev/null
+          ./mnemosyne --kok renk --modul performans --guncelle --veri
+          ./mnemosyne --kok renk --kanit --json | jq -e '.dosya' >/dev/null
+          test -f renk/.mnemosyne/KANIT.html
+          echo "v0.3.3.1 özellikleri geçti: otomatik kart, bekleyen, karne, devir kartı, kanıt."
   windows:
     runs-on: windows-latest
     steps:
