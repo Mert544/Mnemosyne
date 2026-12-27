@@ -1,6 +1,6 @@
 # Mnemosyne · Bir düzeltmenin değeri
 
-**26 Aralık 2026 · Tek aktif ürün Mnemosyne**
+**27 Aralık 2026 · Tek aktif ürün Mnemosyne**
 
 Hedefimiz, bir kez düzeltilen hatanın başka bir ajana geçince de tekrarlanmaması. İlk denemeyi kendi işlerimizde yapıyoruz.
 
@@ -16,11 +16,17 @@ Diğer ürün fikirleri beklemede. Yeni bir dala ancak gerçek bir sorunu göste
 
 [Metro haritasını aç](METRO.html). Bu planın tek ürünü Mnemosyne. Her hattın son durağı ortak devir denemesine bağlanır. İlk başarısız kontrol öncelik alır. Sorunu düzelttikten sonra tüm hatları yeniden çalıştır.
 
+### Ajan ağı
+
+“Geliştir” tek başına yazıldığında son işten devam et. **Hatırla** adımında yanlış konudan gelen dersleri ele. **Devret** adımında güncel iş kodunu ve kısa notu birlikte ver. **Ölç** adımında kabul, tekrar açıklama ve ders ihlalini ayrı say. İlk doğrulanmış devirde bir iş, iki ders gözlemi ve sıfır yeniden açıklama var. Devralan ajan dersleri önceden biliyordu.
+
+Sonraki ürün denemesinde aynı araçtan bağımsız başka bir proje seç. Ajanın beceriyi kendi bulup bulmadığını, konuyu yeniden anlatmadan doğru notla başlayıp başlamadığını ve ilk teslimin kabulünü gözle. Kişisel bilgi, sohbet ve özel proje içeriği paylaşma.
+
 ### Takip ekranından bir işe devam et
 
 [İş takibi](METRO.html) son beş kaydı ve tüm ölçülmüş teslimlerin durumunu gösterir. İşi seçip son adımdan yeni bir devir notu oluşturabilirsin. Bir ajanın son kaydı değiştirmesini önlemek için işin başındaki kod ile son kayıt karşılaştırılır. İki ayrı iş eşzamanlı ilerlerse ikinci ajan güncel kaydı okuyup devir notunu ona göre hazırlayabilir.
 
-Göreve göre ders önerisi, etiket ve ders kodlarını kullanır. Sahip olduğumuz on üç ders arasında arama yapar. Yeni ajanın eksik bir bilgiyi tekrar sormak zorunda kalıp kalmadığını gerçek işlerde takip edeceğiz. Hazırlanan taslakları, program içi denemeleri veya olumlu bir yorumu kendi başına kabul kanıtı saymayız.
+Göreve göre ders önerisi, etiket ve ders kodlarını kullanır. Etkin dersleri konu sınırına göre süzer. Yeni ajanın eksik bir bilgiyi tekrar sormak zorunda kalıp kalmadığını gerçek işlerde takip edeceğiz. Hazırlanan taslakları, program içi denemeleri veya olumlu bir yorumu kendi başına kabul kanıtı saymayız.
 
 ### İşi yeniden anlatmak gerekti mi?
 

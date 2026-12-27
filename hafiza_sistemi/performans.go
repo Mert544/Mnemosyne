@@ -133,7 +133,15 @@ func performans(alt string) (veri, string, error) {
 		// Komutun son satır sonu da aktarılan metnin parçası.
 		metinler := []string{kisa + "\n"}
 		if boyut {
-			metinler = append(metinler, normal+"\n")
+			ozet, err := teslim(ayar{emek: true, json: true})
+			if err != nil {
+				return nil, "", err
+			}
+			tek, err := devral(ayar{})
+			if err != nil || !strings.HasPrefix(tek, "İş "+ornek.sonIs+"\n") || !strings.Contains(ozet, ornek.sonIs) {
+				return nil, "", errors.New("İş değişti. Devir maliyetini tekrar ölç.")
+			}
+			metinler = append(metinler, normal+"\n", ozet+"\n", tek+"\n")
 		}
 		if tekrar {
 			kontrol := a
@@ -154,6 +162,8 @@ func performans(alt string) (veri, string, error) {
 		r["birim"] = birim
 		if boyut {
 			r["boyut"] = veri{"normal": n[1], "kisa": n[0]}
+			r["devral"] = veri{"once": n[2] + n[0], "simdi": n[3]}
+			fmt.Fprintf(&metin, "Devralma • iki çağrı %d, tek çağrı %d %s.\n", n[2]+n[0], n[3], birim)
 			fmt.Fprintf(&metin, "Normal not %d, kısa not %d %s.\n", n[1], n[0], birim)
 		}
 		if tekrar {
@@ -171,6 +181,23 @@ func performans(alt string) (veri, string, error) {
 		if err != nil {
 			return nil, "", err
 		}
+		var k tekKopya
+		istek := func() (string, error) { return akisNotu([]byte("{}"), &k) }
+		beklenen, err := istek()
+		if err != nil {
+			return nil, "", err
+		}
+		var sure [3]time.Duration
+		for i := range sure {
+			basla := time.Now()
+			son, err := istek()
+			sure[i] = time.Since(basla)
+			if err != nil || son != beklenen {
+				return nil, "", errors.New("Akışta not değişti. Yeniden ölç.")
+			}
+		}
+		slices.Sort(sure[:])
+		hiz["akista_ms"] = math.Round(float64(sure[1])/1e4) / 100
 		r["hiz"] = hiz
 		fmt.Fprintf(&metin, "Go • Normal komut %.2f ms, kısa komut %.2f ms, açık program %.2f ms.", hiz["normal_ms"], hiz["kisa_ms"], hiz["hazir_ms"])
 	} else {

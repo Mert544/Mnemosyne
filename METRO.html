@@ -2,10 +2,11 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<meta name="mn-surum" content="">
 <meta name="mn-pano" content="">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; form-action 'none'">
-<title>Mnemosyne · İş takibi</title>
+<title>Mnemosyne · Ajan ağı</title>
 <style>
 :root{--ink:#12283c;--soft:#4d6174;--line:#d7dfdf;--paper:#f6f5ee;--blue:#3653ce;--red:#c04425;--green:#027565;--gold:#995b00}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Open Sans",system-ui,sans-serif}
@@ -28,7 +29,7 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,3.3vw,48px);line-height:1.15;font-we
 .tags button:first-child:before{display:none}.tags button:hover{background:#ebeff3}.tags button[aria-pressed=true]{background:var(--color);color:white}.tags button[aria-pressed=true]:before{background:white}
 .legend{font-size:13px;color:var(--soft);gap:16px}.legend span{display:flex;align-items:center;gap:6px}.pass,.wait{display:inline-grid;width:18px;height:18px;border-radius:100%;place-items:center;font-size:13px;font-weight:700;line-height:1}
 .pass{color:white;background:var(--ink)}.wait{border:2px dashed var(--gold)}#graph{background:radial-gradient(#dce2e5 .9px,transparent 1px) center center/19px 19px;line-height:0}
-svg{width:100%;height:auto;overflow:visible}svg text{font-family:"Open Sans",system-ui,sans-serif;paint-order:stroke;stroke:#fffefa;stroke-width:5;stroke-linejoin:round;pointer-events:none}
+svg{width:100%;height:auto;overflow:visible}#graph svg text{font-family:"Open Sans",system-ui,sans-serif;paint-order:stroke;stroke:#fffefa;stroke-width:5;stroke-linejoin:round;pointer-events:none}
 .node{cursor:pointer;outline:0}.node:hover .halo,.node:focus-visible .halo,.node[aria-pressed=true] .halo{opacity:1}.halo{opacity:0}.node:focus-visible .halo{stroke:#e89e12}
 .faint{opacity:.24}.panel{padding:23px 25px;display:grid;grid-template-columns:1fr 1.5fr auto;align-items:center;gap:20px;background:#eff4f5;border-top:1px solid #d3dfe3}
 .panel h2{font-size:24px;margin-top:3px}.panel p{font-size:15px;color:#264456}.arrows{gap:6px}.arrows button{border:1px solid #b4c3cd;border-radius:50%;font-size:23px;line-height:1;background:#fff;width:42px;height:42px;padding:0}.arrows button:hover{background:#d7e5ea}
@@ -211,18 +212,195 @@ button:disabled{opacity:.5;cursor:default}
  #resultBox .row{gap:5px}#jobs .resultLink{padding:10px 12px}
 }
 @media screen and (max-width:380px){#resultBox h2{font-size:17px}#resultBox #cancelResult{padding:7px 9px}}
+
+/* Ajan ağı */
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif}
+header{background:#0c1422;color:#f6f8ff;border-bottom:1px solid #253045}
+header>div, main{width:min(1390px,94%)}
+header>div{min-height:74px}
+.brand{font-size:22px;font-weight:730;letter-spacing:-.8px;gap:10px}
+.brand:before{display:none}
+.brand svg{width:35px;height:35px}
+header nav{background:transparent;padding:0;gap:3px}
+header nav button,.tabs button,.tabs button:first-child{font-size:14px;font-weight:550;letter-spacing:-.2px;padding:10px 13px;color:#adbed3;background:transparent;border:0;border-radius:10px}
+header nav button[aria-pressed=true]{background:#223348;color:#a7fadc}
+header .tabs{gap:4px}
+header .tabs button{padding:9px}
+header .tabs button:hover,header nav button:hover{color:white;background:#202f43}
+button:focus-visible, [tabindex="0"]:focus-visible{outline-color:#f4b452}
+body:has(#network:not([hidden])){background:#0c1422;color:#eff4ff}
+#network{--accent:#8cebc8;--border:#29394d;--fg:#f3f7ff;--dim:#9caec4;padding:0 0 22px;color:var(--fg)}
+#network p{color:var(--dim);font-size:14px}
+.netTop,.netTools,.netLegend,.bill,.netTabs,#flowActions,.billMeter label,#autoFlow,#autoFlow button{display:flex;align-items:center}
+.netTop,.netLegend,.netTools,.billMeter label{justify-content:space-between}
+.netTop{margin:26px 0 22px;gap:18px;flex-wrap:wrap}
+#network h1{font-size:clamp(29px,2.6vw,40px);font-weight:680;letter-spacing:-1.45px}
+#network #netAsOf{font-size:13px;margin-top:7px}
+#autoFlow{background:#131f2f;padding:6px;border:1px solid #33445a;border-radius:14px;width:min(49%,540px)}
+#autoFlow:focus-within{border-color:var(--accent)}
+#autoFlow label{font-size:12px;color:#9db0c7;padding:2px 12px;border-right:1px solid #394b60}
+#autoFlow input{background:none;border:0;min-width:0;flex:1;padding:9px 13px;outline:none;font:inherit;font-size:15px;color:white}
+#autoFlow button,#flowActions .run{background:var(--accent);color:#11362e;font-size:14px;gap:7px;padding:11px 17px}
+#autoFlow button:hover,#flowActions .run:hover{background:#adffde}
+.netFrame{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,29%,396px);border:1px solid var(--border);border-radius:20px;overflow:hidden;background:#101b2a}
+.canvas{position:relative;display:grid;align-items:center;background-color:#0e1928;background-image:radial-gradient(#34425a88 .9px,transparent .9px),radial-gradient(ellipse at 51% 47%,#162e3e 0%,transparent 65%);background-size:22px 22px,100% 100%;min-height:473px;min-width:0;padding:32px 0}
+.netTools,.netLegend{position:absolute;left:21px;right:21px;color:#a6b8d2;font-size:12px;letter-spacing:.1px}
+.netTools{top:14px;z-index:1}
+.netTools>div{display:flex;gap:5px}
+.netTools button{width:32px;height:32px;padding:0;background:#192638;border:1px solid #34455c;color:#ccd9eb;border-radius:8px;display:grid;place-items:center}
+.netTools button:hover{border-color:var(--accent)}
+.netLegend{bottom:16px;pointer-events:none}
+#activity{display:flex;align-items:center;gap:9px;color:#b1f6dd;font-weight:550}
+#activity:before{content:"";width:7px;height:7px;border-radius:50%;background:#80e5b9;box-shadow:0 0 0 4px #6ceaba18}
+#activity.warn{color:#ffc993}#activity.warn:before{background:#ffc993}
+#flowChart{width:100%;max-height:540px;display:block;overflow:visible}
+#flowChart text{font-family:inherit;user-select:none;pointer-events:none}
+.netTools button svg{width:18px;height:18px}
+#autoFlow button svg{width:16px;height:16px}
+#flowChart .point{cursor:pointer;outline:none}
+.point .nodeBox{fill:#152436;stroke:#39506a;stroke-width:1.3;transition:stroke .16s,fill .16s}
+.point[aria-pressed=true] .nodeBox,.point:hover .nodeBox,.point:focus-visible .nodeBox{fill:#1a2d42;stroke:var(--tone);stroke-width:2}
+#core:focus-visible>circle,#core:hover>circle,#core[aria-pressed=true]>circle{stroke-width:3;filter:drop-shadow(0 0 12px #8df7d848)}
+.leaf:hover rect{stroke-opacity:1}
+.signal{stroke-dasharray:2 21;animation:traffic 2.6s linear infinite;stroke-linecap:round}
+@keyframes traffic{to{stroke-dashoffset:-92}}
+#network.paused .signal{animation:none}
+#network.wide .netFrame{grid-template-columns:1fr}
+#network.wide .inspector{display:none}
+.inspector{background:#141f30;border-left:1px solid var(--border);padding:22px;min-width:0;display:flex;flex-direction:column;gap:13px}
+.netTabs{background:#0e1827;border:1px solid #243245;border-radius:10px;padding:4px;gap:3px}
+.netTabs button{color:var(--dim);font-size:13px;padding:8px 2px;flex:1;font-weight:550;border-radius:7px}
+.netTabs button[aria-pressed=true]{background:#29394e;color:white}
+.netTabs button:hover{color:white}
+#inspectBody{margin-top:7px;overflow-wrap:anywhere}
+#network h2{letter-spacing:-.65px;line-height:1.25;font-size:23px;font-weight:640}
+#inspectBody .caption{display:block;font-size:11px;font-weight:700;letter-spacing:1.7px;color:var(--accent);margin-bottom:9px}
+#network #inspectBody p{margin-top:9px;line-height:1.55;color:#bfcee0}
+#inspectBody .routeItem{display:flex;align-items:center;border-top:1px solid var(--border);padding:10px 0;gap:10px;font-size:13px;line-height:1.45;color:#cbd8e9;width:100%;text-align:left;border-radius:0;font-weight:450}
+#inspectBody .routeItem:first-of-type{margin-top:16px}
+#inspectBody .routeItem b{color:var(--tone);font-weight:640;min-width:53px}
+#inspectBody button.routeItem:after{content:"›";margin-left:auto;color:#9db1cc;font-size:17px}
+#inspectBody button.routeItem:hover{color:white;background:#223044}
+#network #inspectBody .pending{color:#ffc790}
+#network #inspectBody .draftText{font-size:13px;white-space:pre-line;padding:13px;background:#0e1827;border:1px solid #2c3e55;border-radius:10px;max-height:282px;overflow:auto}
+#network .notice{color:var(--accent);margin-top:auto;overflow-wrap:anywhere;font-size:13px}
+#flowActions{gap:7px;flex-wrap:wrap}
+#flowActions button{flex:auto;padding:10px 12px;font-size:13px;background:#23354c;color:#eaf1ff}
+.bill{border-radius:17px;background:#131f2f;border:1px solid var(--border);gap:clamp(20px,3vw,56px);padding:20px 25px;margin-top:18px}
+#network .bill h2{font-size:19px}
+#network .bill p,.bill button span{font-size:12px;color:var(--dim);margin-top:5px;font-weight:450}
+.billMeter{flex:1}.billMeter label{gap:5px;color:#b0c1d6;font-size:13px}
+.billMeter b{font-size:17px;color:var(--fg);font-weight:600}
+.billMeter i{display:block;height:7px;background:#28394d;border-radius:8px;margin-top:10px;overflow:hidden}
+.billMeter i span{display:block;background:#a592ff;height:100%;border-radius:8px}
+#shortFill{background:#77dfba}#repeatFill{background:#ffc07a}
+.bill button{border-left:1px solid #314359;border-radius:0;padding:0 0 0 24px;display:grid;text-align:left}
+.bill strong{font-size:20px;color:var(--accent);letter-spacing:-.5px}
+.bill button:hover span{text-decoration:underline}
+#network .netHint{margin:10px 0;font-size:12px;color:#98abc2}
+#newData{width:100%;padding:10px;background:#ffeabf;color:#512c12;display:flex;gap:14px;justify-content:center;align-items:center;font-size:14px}
+#newData button{color:inherit;border:1px solid #b07b36}
+@media screen and (max-width:1080px){
+ header nav button{padding:9px}
+ .bill{gap:17px;padding:17px}
+ .canvas{min-height:415px}
+ .inspector{padding:15px}
+}
+@media screen and (max-width:960px){
+ .netFrame{grid-template-columns:1fr}.inspector{border-left:none;border-top:1px solid var(--border);padding:18px}
+ .canvas{min-height:0}
+ .bill{display:grid;grid-template-columns:1fr 1fr;gap:20px}.billMeter{grid-column:1/-1}
+ .bill button{grid-column:2;grid-row:1;justify-self:end}
+ .netTop{margin:20px 0 14px;gap:14px}
+ #autoFlow{width:max(50%,365px)}
+ header nav{order:3;width:100%}header nav button{flex:1;padding:8px 4px}
+}
+@media screen and (max-width:650px){
+ #autoFlow{width:100%}#autoFlow label{display:none}#autoFlow input{padding:7px 10px;font-size:16px}
+ .netTools,.netLegend{left:13px;right:13px;font-size:11px}.netTools{top:9px}.netLegend{bottom:10px}
+ .canvas{padding:42px 0 29px}
+ header .brand{font-size:18px}.brand svg{width:28px;height:28px}
+ header .tabs button,header .tabs button:first-child,header nav button{font-size:12px;padding:7px 4px}
+ .inspector{padding:13px;gap:10px}
+ #network .bill h2{font-size:16px}.bill strong{font-size:17px}.bill button{padding-left:11px}
+ #network h2{font-size:21px}
+ .netFrame{border-radius:15px}
+}
+@media screen and (max-width:400px){
+ header nav button{font-size:11px;padding:9px 1px;flex:auto}
+ #print{display:none}
+}
+@media print{#network,#newData{display:none!important}body:has(#network:not([hidden])){background:white;color:var(--ink)}}
 </style>
 </head>
 <body>
-<header><div><div class="brand">Mnemosyne</div>
+<header><div><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="11" fill="#8cebc8"/><path d="M8 25V11L18 21L28 11V25" fill="none" stroke="#102e35" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><g fill="#8cebc8" stroke="#102e35" stroke-width="1.9"><circle cx="8" cy="11" r="2.3"/><circle cx="28" cy="11" r="2.3"/><circle cx="18" cy="21" r="2.3"/></g></svg>Mnemosyne</div>
 <nav aria-label="Görünümler">
+<button id="netTab" aria-controls="network" aria-pressed="true">Ajan ağı</button>
 <button id="trackTab" aria-controls="track" aria-pressed="false">Takip</button>
 <button id="handTab" aria-controls="handoff" aria-pressed="false">İşi devret</button>
-<button id="devTab" aria-controls="dev" aria-pressed="true">Metro</button>
+<button id="devTab" aria-controls="dev" aria-pressed="false">Metro</button>
 <button id="perfTab" aria-controls="perf" aria-pressed="false">Verimlilik</button>
 </nav>
 <div class="tabs"><button id="practice">Kuralı dene</button><button id="print">Yazdır</button></div></div></header>
+<div id="newData" role="status" hidden><span id="updateNote"></span><button id="refreshData">Yenile</button></div>
 <main>
+<section id="network" hidden aria-labelledby="networkTitle">
+ <div class="netTop">
+  <div><h1 id="networkTitle">Ajan ağı</h1><p id="netAsOf"></p></div>
+  <form id="autoFlow" autocomplete="off">
+   <label for="intent">Görev</label>
+   <input id="intent" maxlength="240" placeholder="Geliştir veya bir görev yaz" value="Geliştir" aria-label="Görevini yaz">
+   <button type="submit"><svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4 2L16 9L4 16Z"/></svg>Çalıştır</button>
+  </form>
+ </div>
+ <div class="netFrame">
+  <div class="canvas">
+   <div class="netTools">
+    <span id="activity" role="status">Ağ hazırlanıyor</span>
+    <div><button id="motion" aria-pressed="false" aria-label="Hareketi durdur" title="Hareketi durdur"><svg viewBox="0 0 18 18" fill="currentColor"><path id="playIcon" d="M4 3H7V15H4ZM11 3H14V15H11Z"/></svg></button><button id="focusNet" aria-pressed="false" title="Ağı genişlet" aria-label="Ağı genişlet"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" fill="none"><path d="M8 3H3V8M12 3H17V8M8 17H3V12M12 17H17V12"/></svg></button></div>
+   </div>
+   <svg id="flowChart" viewBox="0 0 790 456" role="group" aria-label="Mnemosyne ve üç temel. Bilgi almak için birini seç.">
+    <defs>
+     <radialGradient id="halo"><stop stop-color="#4bdfcd" stop-opacity=".32"/><stop offset="1" stop-color="#4bdfcd" stop-opacity="0"/></radialGradient>
+     <linearGradient id="gem" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#2c5759"/><stop offset="1" stop-color="#102d39"/></linearGradient>
+    </defs>
+    <g id="orbit" aria-hidden="true">
+     <circle r="176" fill="url(#halo)"/>
+     <g fill="none" stroke="#648798" opacity=".34">
+      <circle r="156" stroke-dasharray="2 8"/><circle r="111" stroke-opacity=".6"/><circle r="72" stroke-dasharray="5 5"/>
+      <circle r="55" stroke="#76f7cd"/>
+     </g>
+    </g>
+    <g id="rails" aria-hidden="true"></g>
+    <g id="core" class="point" data-stage="center" tabindex="0" role="button" aria-label="Mnemosyne, son iş ve sıradaki adım">
+     <circle r="45" fill="url(#gem)" stroke="#96ffe0" stroke-width="2"/>
+     <path d="M-23 15V-14L0 8L23 -14V15" stroke="#aff9dd" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+     <g fill="#0f2f38" stroke="#aff9dd" stroke-width="3"><circle cx="-23" cy="-14" r="4.5"/><circle cy="8" r="4.5"/><circle cx="23" cy="-14" r="4.5"/></g>
+    </g>
+    <g id="points"></g>
+   </svg>
+   <div class="netLegend"><span>Bir düğüm seç</span><span id="railStat"></span></div>
+  </div>
+  <aside class="inspector">
+   <div class="netTabs" role="group" aria-label="Ağ adımları">
+    <button data-stage="center">Özet</button><button data-stage="H">Hatırla</button><button data-stage="D">Devret</button><button data-stage="O">Ölç</button>
+   </div>
+   <div id="inspectBody" aria-live="polite"></div>
+   <p class="notice" id="flowInfo" role="status"></p>
+   <div id="flowActions"></div>
+  </aside>
+ </div>
+ <section class="bill" id="bill" hidden aria-label="Not maliyeti karşılaştırması">
+  <div><h2>Not maliyeti</h2><p id="billKind"></p></div>
+  <div class="billMeter"><label>Normal not <b id="billNormal"></b></label><i><span></span></i></div>
+  <div class="billMeter"><label>Kısa not <b id="billShort"></b></label><i><span id="shortFill"></span></i></div>
+  <div class="billMeter"><label>Aynıysa kontrol <b id="billRepeat"></b></label><i><span id="repeatFill"></span></i></div>
+  <button id="billMore"><strong id="netSavings"></strong><span>Hesabı gör →</span></button>
+ </section>
+ <p id="unitInfo" class="netHint"></p>
+</section>
+
 <section id="track" hidden>
  <div class="intro row">
   <div><h1>İş takibi</h1><p id="asOf"></p></div>
@@ -285,6 +463,9 @@ button:disabled{opacity:.5;cursor:default}
   <fieldset id="shortGroup">
    <label class="tick"><input type="checkbox" id="observeShort">İlk kısa yanıtı da ölç</label>
    <div id="shortDetails" hidden>
+    <label for="linePaste">Dolu satırları otomatik say</label>
+    <input id="linePaste" type="text" placeholder="Yanıtı yapıştır veya sayıyı aşağıya yaz" autocomplete="off" spellcheck="false">
+    <p class="muted">Metin tarayıcıda sayılır. Sonuçta yalnız sayı tutulur.</p>
     <div class="resultFields">
      <div><label for="replyLines">Dolu satır sayısı</label><input type="number" id="replyLines" min="1" max="999999" step="1" required></div>
      <div><label for="replyLimit">O yanıttaki sınır</label><input type="number" id="replyLimit" min="1" max="999999" step="1" required></div>
@@ -386,6 +567,10 @@ button:disabled{opacity:.5;cursor:default}
 <p>İlk seferde kısa not alınır. Sonraki kontrollerde notun değişmediği varsayılır.</p></div>
 <div><div id="sumBars" class="pair"></div><p id="sumText" aria-live="polite"></p></div>
 </section>
+<section id="oldNew" class="scenario" hidden>
+<div><div class="micro">Gerçek komut çıktıları</div><h2>Bir işi devralmanın maliyeti</h2><p id="agentText"></p><p id="warmText"></p></div>
+<div class="pair" id="agentBars"></div>
+</section>
 <footer id="perfFoot"></footer>
 </div>
 </section>
@@ -413,8 +598,8 @@ Bu satır gerekli mi?</textarea>
 <output id="count" aria-live="polite"></output>
 <p class="smallnote">Yalnız satır sayısı ölçülür. Yanıtın doğru ve anlaşılır olup olmadığına ayrıca bakılır.</p>
 </dialog>
-<script id="veri" type="application/json">{"devir":{"toplam":0,"ihlal":0,"uyari":0},"durum":{"D1":"geçti","D2":"geçti","D3":"geçti","H1":"geçti","H2":"geçti","H3":"geçti","X1":"geçti","X2":"bekle","Ö1":"geçti","Ö2":"geçti","Ö3":"geçti"},"emek":{"toplam":5,"ilk_kabul":0,"belirsiz":5,"tekrarli_is":0,"aciklama":0},"incele":[],"kararlar":{"D-002":"aynı"},"kisa":{"toplam":11,"ihlal":1,"uyari":0},"sinir":6,"siradaki":"X2","takip":{"dersler":[{"etiket":["test","dene","sina","dogrula","calistir"],"kural":"Denemeden \"düzeldi\" deme.","no":"D-001","not":"D-001 Denemeden \"düzeldi\" deme. Koşmadıysan \"değiştirdim, test bekliyor\" yaz. [koşup geçtiğini gördüysen açıkça \"çalışıyor\" de.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0},{"etiket":["gorsel","ekran","dugme","buton","resim","telefon","mobil","dokun","tasarim","arayuz"],"kural":"Görsel işte resme bakmadan \"bitti\" deme; düzeltmenin çevresine ve benzerlerine de bak.","no":"D-002","not":"D-002 Görsel işte resme bakmadan \"bitti\" deme; düzeltmenin çevresine ve benzerlerine de bak. Yakından ve uzaktan bak. Bağlı ve benzer parçaları kontrol et. Düğmeleri dar ekranda da dene. [görsel çıktılı işler.] Karar • X1 ve X2’de simge ve yazının dokunma alanını birleştir. Telefonda yazıya dokununca durak seçilemiyordu. Dört ekran boyutunda seçim geçti.","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":1},{"etiket":["izin","izni","onay","yetki"],"kural":"Karara bağlanmış şeyi ve izin verilen iş türünü yeniden sorma.","no":"D-003","not":"D-003 Karara bağlanmış şeyi ve izin verilen iş türünü yeniden sorma. Önce bu iş için verilen izne bak. İzin işi kapsıyorsa devam et. [silme ve geri alınamaz adım yine sorulur.]","olcum":{"toplam":8,"ihlal":0,"uyari":0},"tekrar":3},{"etiket":["kopya","surum","test"],"kural":"Test ettiğin kopya, değişen kopya olsun.","no":"D-004","not":"D-004 Test ettiğin kopya, değişen kopya olsun. Testin hangi dosyayı yüklediğine bak; sonuca o yolu yaz. [dosyanın birden çok kopyası olabilen testler.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0},{"etiket":["sahne","nesne","zemin","yuzey","yukseklik"],"kural":"Nesneler birbirine ve yere gerçekten otursun.","no":"D-005","not":"D-005 Nesneler birbirine ve yere gerçekten otursun. Alt yüzey ile zemin yüksekliğini sayıyla karşılaştır. [sahneye nesne yerleştirme.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0},{"etiket":["kisa","turkce","yanit","cevap","ozet","satir"],"kural":"Türkçe, kısa yaz; sonuç ilk satırda.","no":"D-006","not":"D-006 Türkçe, kısa yaz; sonuç ilk satırda. Telefonda kaydırmadan okunuyor mu (en çok 6 satır)? [ayrıntı ya da tam liste istenirse sınır yok.]","olcum":{"toplam":11,"ihlal":1,"uyari":0},"tekrar":0},{"etiket":["kapsam","hedef","odak","gereksiz"],"kural":"Yalnız isteneni yap; ana hedeften sapma, gereksiz dosya ya da klasör açma.","no":"D-007","not":"D-007 Yalnız isteneni yap; ana hedeften sapma, gereksiz dosya ya da klasör açma. Diff'e ve yeni dosyalara bak; istenmeyeni geri al, fikrini ayrıca yaz. [istek \"hepsini\" diyorsa hepsini yap.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":2},{"etiket":["sil","kaldir","temizle","sifirla"],"kural":"Silmeden önce sor.","no":"D-008","not":"D-008 Silmeden önce sor. Silinecekleri listele, onay cümlesini aynen alıntıla; hedef onun dışındaysa sor. [neyin silineceğini söyleyip onayladıysa yeniden sorma.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0},{"etiket":["anlat","acikla","basit","cocuk","cocug"],"kural":"Kullanıcı yazılım bilmiyor; çocuğa anlatır gibi anlat.","no":"D-009","not":"D-009 Kullanıcı yazılım bilmiyor; çocuğa anlatır gibi anlat. Terim yerine günlük benzetme; her seçeneğin ona kazancını söyle. [ona yazarken; kod ve dosyada değil.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0},{"etiket":["ariza","hata","bozuk","aksak","cok","calismiyor"],"kural":"Arızayı nedenini bulmadan kapatma.","no":"D-010","not":"D-010 Arızayı nedenini bulmadan kapatma. \"Geçiciydi\" ya da \"tekrar denedim geçti\" diyorsan nedenini ya da ne denediğini yaz. [hata görülen işler.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0},{"etiket":["oturum","tasi","yapistir"],"kural":"İşi tek yerden yürüt; kullanıcıya taşıma işi verme, gereksiz yeni oturum açıp limit harcatma.","no":"D-011","not":"D-011 İşi tek yerden yürüt; kullanıcıya taşıma işi verme, gereksiz yeni oturum açıp limit harcatma. Kopyala-yapıştır istiyor ya da yeni oturum açıyorsan dur: var olanla kendin yapabilir misin? [oturum ve projeler arası işler.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0},{"etiket":["saas","metro","durak"],"kural":"Ajanlara SaaS araştırmasına süre koyma. Durakları bulgularla bağla.","no":"D-012","not":"D-012 Ajanlara SaaS araştırmasına süre koyma. Durakları bulgularla bağla. Her durakta soruyu, kanıtı ve bağlı durakları göster. [Ajanlara SaaS araştırması.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0},{"etiket":["arastir","arge","deney","bulgu","kanit"],"kural":"Ar-Ge'de önce kayıtlı bulguya bak.","no":"D-013","not":"D-013 Ar-Ge'de önce kayıtlı bulguya bak. Yeni kanıt yoksa aynı deneyi tekrarlama. [Ar-Ge.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0}],"isler":[{"bag":null,"dersler":["D-006","D-003"],"kalan":"İlk gerçek devirde farklı ajanın notu aldığını doğrula. İlk kısa yanıtı ve sonraki kullanıcı mesajını görünce sonucu bir kez kaydet.","kisa_uygun":true,"kod":"3f8c10d8fad926e2","sonuc":null,"tarih":"2026-12-26","yapilan":"Teslim sonucu, yeniden açıklama sayısı ve kısa yanıt ölçümü aynı işe bağlandı. Sonuç dosyası panodan açılabiliyor. [D-006, D-003]"},{"bag":{"ajan":"bilinmiyor","satir":5,"sinir":6,"sira":11,"uyari":"yok"},"dersler":["D-006","D-003"],"kalan":"GitHub’daki main ile yerel sürümü karşılaştır. X2’de farklı ajanın ilk kısa yanıtını ve ardından gelen geri bildirimi birlikte ölç.","kisa_uygun":true,"kod":"3c417ed63d995e27","sonuc":{"aciklama":"0","kabul":"bilinmiyor"},"tarih":"2026-12-26","yapilan":"Ortamlar arası devir için güncel main bağlantısı ve yeni ajana kısa yönerge eklendi. [D-006, D-003]"},{"bag":null,"dersler":["D-006","D-003"],"kalan":"Yeni ajan ilk kısa yanıtını verdiğinde satır sınırını aşıp aşmadığını ve kullanıcının yeniden uyarıp uyarmadığını ayrı kaydet.","kisa_uygun":true,"kod":"145005311a89b8ca","sonuc":null,"tarih":"2026-12-26","yapilan":"v0.1.0 paketi GitHub’a gönderildi. Sürüm sayfasındaki ZIP bağlantısı ve indirilen dosya doğrulandı. [D-006, D-003]"},{"bag":null,"dersler":["D-006","D-003"],"kalan":"Bir sonraki işi başka bir ajana devret. Kullanıcının aynı şeyi yeniden anlatması gerekip gerekmediğini kaydet.","kisa_uygun":true,"kod":"a1cc137b1c406343","sonuc":{"aciklama":"0","kabul":"bilinmiyor"},"tarih":"2026-12-26","yapilan":"İş takibi, göreve göre ders seçimi ve devir notu eklendi. [D-006, D-003]"},{"bag":null,"dersler":["D-006","D-003"],"kalan":"X2’de D-006 için farklı ajanın ilk uygun yanıtını ve kullanıcı geri bildirimini birlikte ölç. D-003 ile izinli işleri sürdür.","kisa_uygun":true,"kod":"7992011788175879","sonuc":{"aciklama":"0","kabul":"bilinmiyor"},"tarih":"2026-12-26","yapilan":"Üç ajanla Mnemosyne’nin ana programını Go’ya taşıdık. Plan ve kısa devir ayrı okunuyor."}],"karsilastir":{"aynı":{"is":0,"tekrar":0,"aciklama":0},"bilinmiyor":{"is":5,"tekrar":0,"aciklama":0},"farklı":{"is":0,"tekrar":0,"aciklama":0}},"surum":"v0.2.0"}}</script>
-<script id="performansVeri" type="application/json">{"birim":"token","boyut":{"kisa":192,"normal":305},"hiz":{"hazir_ms":2.07,"kisa_ms":2.74,"motor":"Go","normal_ms":3.13,"tur":3},"tekrar":{"ayni":5,"kisa":192,"yeni_is_geldi":true}}</script>
+<script id="veri" type="application/json">{"devir":{"toplam":2,"ihlal":0,"uyari":0},"durum":{"D1":"geçti","D2":"geçti","D3":"geçti","H1":"geçti","H2":"geçti","H3":"geçti","X1":"geçti","X2":"gözlem","Ö1":"geçti","Ö2":"geçti","Ö3":"geçti"},"emek":{"toplam":7,"ilk_kabul":1,"belirsiz":6,"tekrarli_is":0,"aciklama":0},"incele":[],"kararlar":{"D-002":"aynı"},"kisa":{"toplam":15,"ihlal":3,"uyari":0},"sinir":6,"siradaki":"X2","takip":{"dersler":[{"digerHata":0,"etiket":["test","dene","sina","dogrula","calistir"],"kural":"Denemeden \"düzeldi\" deme.","no":"D-001","not":"D-001 Denemeden \"düzeldi\" deme. Koşmadıysan \"değiştirdim, test bekliyor\" yaz. Test, hata varken kalıyor mu? [koşup geçtiyse \"çalışıyor\" de.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0,"yalniz":[]},{"digerHata":0,"etiket":["gorsel","ekran","dugme","buton","resim","telefon","mobil","dokun","tasarim","arayuz"],"kural":"Görseli incelemeden \"bitti\" deme.","no":"D-002","not":"D-002 Görseli incelemeden \"bitti\" deme. Yakından ve uzaktan bak. Bağlı ve benzer parçaları, dar ekranda düğmeleri dene. [görsel çıktılı işler.] Karar • X1 ve X2’de simge ve yazının dokunma alanını birleştir. Telefonda yazıya dokununca durak seçilemiyordu. Dört ekran boyutunda seçim geçti.","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":1,"yalniz":[]},{"digerHata":0,"etiket":["izin","izni","onay","yetki"],"kural":"Alınan kararı ve verilen izni yeniden sorma.","no":"D-003","not":"D-003 Alınan kararı ve verilen izni yeniden sorma. Mevcut izin işi kapsıyorsa ilerle. [silme ve geri alınamaz adım yine sorulur.]","olcum":{"toplam":10,"ihlal":0,"uyari":0},"tekrar":3,"yalniz":[]},{"digerHata":0,"etiket":["kopya","surum","test"],"kural":"Test ettiğin kopya, değişen kopya olsun.","no":"D-004","not":"D-004 Test ettiğin kopya, değişen kopya olsun. Testin yüklediği dosyanın yolunu yaz. [kopyalı dosya testleri.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0,"yalniz":[]},{"digerHata":0,"etiket":["sahne","nesne","zemin","yuzey","yukseklik"],"kural":"Nesneler birbirine ve yere gerçekten otursun.","no":"D-005","not":"D-005 Nesneler birbirine ve yere gerçekten otursun. Alt yüzey ile zemin yüksekliğini sayıyla karşılaştır. [oyun sahnesinde oturması gereken nesneler.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0,"yalniz":["sahne","zemin","yuzey"]},{"digerHata":0,"etiket":["kisa","turkce","yanit","cevap","ozet","satir"],"kural":"Türkçe, kısa yaz; sonuç ilk satırda.","no":"D-006","not":"D-006 Türkçe, kısa yaz; sonuç ilk satırda. Telefonda kaydırmadan okunuyor mu (en çok 6 satır)? [sohbet yanıtı; ayrıntı, liste ya da dosya istenirse sınır yok.]","olcum":{"toplam":15,"ihlal":3,"uyari":0},"tekrar":0,"yalniz":[]},{"digerHata":0,"etiket":["kapsam","hedef","odak","gereksiz"],"kural":"Yalnız isteneni yap. Gereksiz dosya veya klasör açma.","no":"D-007","not":"D-007 Yalnız isteneni yap. Gereksiz dosya veya klasör açma. Diff'e ve yeni dosyalara bak; istenmeyeni geri al. [istek \"hepsini\" diyorsa hepsini yap.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":2,"yalniz":[]},{"digerHata":0,"etiket":["sil","kaldir","temizle","sifirla"],"kural":"Silmeden önce sor.","no":"D-008","not":"D-008 Silmeden önce sor. Listele, onay cümlesini alıntıla; dışındaysa sor. [açıkça onaylananı yeniden sorma.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0,"yalniz":[]},{"digerHata":0,"etiket":["anlat","acikla","basit","cocuk","cocug"],"kural":"Kullanıcı yazılım bilmiyor; çocuğa anlatır gibi anlat.","no":"D-009","not":"D-009 Kullanıcı yazılım bilmiyor; çocuğa anlatır gibi anlat. Terim yerine benzetme; seçeneğin ona kazancını söyle. [ona yazarken; kod ve dosyada değil.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0,"yalniz":[]},{"digerHata":0,"etiket":["ariza","hata","bozuk","aksak","cok","calismiyor"],"kural":"Arızayı nedenini bulmadan kapatma.","no":"D-010","not":"D-010 Arızayı nedenini bulmadan kapatma. \"Geçiciydi\" diyorsan nedenini ya da ne denediğini yaz. [hata görülen işler.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0,"yalniz":[]},{"digerHata":0,"etiket":["oturum","tasi","yapistir"],"kural":"Tek yerden çalış. Gereksiz taşıma, oturum ve limit tüketiminden kaçın.","no":"D-011","not":"D-011 Tek yerden çalış. Gereksiz taşıma, oturum ve limit tüketiminden kaçın. Kopyalatıyor ya da oturum/ajan/sınav açıyorsan: şart mı? [oturum ve projeler arası işler.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":1,"yalniz":[]},{"digerHata":0,"etiket":["saas","metro","durak"],"kural":"SaaS araştırmasına süre koyma; durakları bulguyla bağla.","no":"D-012","not":"D-012 SaaS araştırmasına süre koyma; durakları bulguyla bağla. Her durakta soru, kanıt, bağlantı. [Ajanlara SaaS araştırması.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0,"yalniz":["saas"]},{"digerHata":0,"etiket":["arastir","arge","deney","bulgu","kanit"],"kural":"Ar-Ge'de önce kayıtlı bulguya bak.","no":"D-013","not":"D-013 Ar-Ge'de önce kayıtlı bulguya bak. Yeni kanıt yoksa aynı deneyi tekrarlama. [Ar-Ge.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0,"yalniz":["arastir","arge"]},{"digerHata":0,"etiket":["ders","kural","genel"],"kural":"Sözü kural yapmadan sınırını belirle.","no":"D-014","not":"D-014 Sözü kural yapmadan sınırını belirle. Nerede, ne zamana dek, emir mi fikir mi, neden, eskiyle çakışıyor mu? Emin değilsen dar yaz. [ders yazarken ve uygularken.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0,"yalniz":[]},{"digerHata":0,"etiket":["mnemosyne","otomasyon","arayuz","ag"],"kural":"Üç temeli ağda göster.","no":"D-015","not":"D-015 Üç temeli ağda göster. “Geliştir” son işi getirsin. [Mnemosyne arayüzü.]","olcum":{"toplam":0,"ihlal":0,"uyari":0},"tekrar":0,"yalniz":["mnemosyne"]}],"isler":[{"bag":null,"dersler":["D-014","D-006"],"kalan":"Örnek bir projede ajanın devir becerisini kendiliğinden bulup bulmadığını dene. Doğru derse ulaştığını ve aynı işi tekrar anlatmak gerekip gerekmediğini ayrı kaydet.","kisa_uygun":true,"kod":"012f78fe37524383","sonuc":null,"tarih":"2026-12-27","yapilan":"v0.3.0 ile ajan ağı, kapsama göre ders seçimi, tek adımda devir ve otomatik ölçüm karşılaştırması eklendi. [D-014, D-006]"},{"bag":null,"dersler":["D-014"],"kalan":"Skill henüz Codex ya da başka bir skill ortamında denenmedi; zor kapsam örnekleri de denenmedi.","kisa_uygun":false,"kod":"1f6a22876afae8d3","sonuc":null,"tarih":"2026-12-26","yapilan":"Sözü yanlış anlama hata türleri eklendi; devir-al-birak skill dosyası yazıldı. [D-014]"},{"bag":null,"dersler":["D-014","D-005","D-006"],"kalan":"Gerçek işte kapsam dışı uygulamayı izle; görürsen dersin tasma sayısını artır.","kisa_uygun":true,"kod":"bd21cad95f2eb6e0","sonuc":null,"tarih":"2026-12-26","yapilan":"Kapsam dersi D-014 eklendi; yalniz alanı ve tasma sayacı geldi. D-005, D-006 kapsamı daraltıldı."},{"bag":null,"dersler":["D-006","D-003"],"kalan":"Gerçek oyun projesinde dersleri dene; dersi önceden bilmeyen ajanla devri ölç.","kisa_uygun":true,"kod":"52f82fa8e01193d2","sonuc":null,"tarih":"2026-12-26","yapilan":"Codex’ten Claude’a ilk devir kaydedildi: D-006 ve D-003 ihlalsiz, yeniden uyarı yok. Devralan bu dersleri önceden de biliyordu."},{"bag":{"ajan":"farklı","satir":4,"sinir":6,"sira":12,"uyari":"yok"},"dersler":["D-011","D-006","D-003"],"kalan":"Sonraki kullanıcı mesajından sonra ilk kısa yanıtı farklı ajan olarak kaydet.","kisa_uygun":true,"kod":"5cd687e27da5787b","sonuc":{"aciklama":"0","kabul":"evet"},"tarih":"2026-12-26","yapilan":"Devri HAFIZA.md’den aldım. Testler geçti, sayaçlar eşleşti. D-011 güncellendi, çekirdek kısaldı. [D-006, D-003]"}],"karsilastir":{"aynı":{"is":0,"tekrar":0,"aciklama":0},"bilinmiyor":{"is":6,"tekrar":0,"aciklama":0},"farklı":{"is":1,"tekrar":0,"aciklama":0}},"surum":"v0.3.0"}}</script>
+<script id="performansVeri" type="application/json">{"birim":"token","boyut":{"kisa":222,"normal":364},"devral":{"once":267,"simdi":233},"hiz":{"akista_ms":0.15,"hazir_ms":0.73,"kisa_ms":2.95,"motor":"Go","normal_ms":3.05,"tur":3},"tekrar":{"ayni":5,"kisa":222,"yeni_is_geldi":true}}</script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -562,9 +747,9 @@ for(const k of order){
 }
 // Takip, son yenilemede oluşan verileri okur. Taslağı sayfa dışında saklama.
 const report=data.takip;
-const panels={takip:['track','trackTab'],devret:['handoff','handTab'],metro:['dev','devTab'],verimlilik:['perf','perfTab']};
+const panels={ag:['network','netTab'],takip:['track','trackTab'],devret:['handoff','handTab'],metro:['dev','devTab'],verimlilik:['perf','perfTab']};
 function showPanel(id){
- if(!Object.prototype.hasOwnProperty.call(panels,id)||(!report&&['takip','devret'].includes(id)))id='metro';
+ if(!Object.prototype.hasOwnProperty.call(panels,id)||(!report&&['ag','takip','devret'].includes(id)))id='metro';
  for(const [key,[view,tab]] of Object.entries(panels)){
   $(view).hidden=key!==id;
   $(tab).setAttribute('aria-pressed',String(key===id));
@@ -577,7 +762,7 @@ function goTo(id){
  window.scrollTo(0,0);
 }
 for(const [id,[,tab]] of Object.entries(panels))$(tab).onclick=()=>goTo(id);
-function renderPanel(){showPanel(location.hash.slice(1)||(report?'takip':'metro'))}
+function renderPanel(){showPanel(location.hash.slice(1)||(report?'ag':'metro'))}
 addEventListener('hashchange',renderPanel);
 
 function dashboard({dersler:cards,isler:jobs,surum}){
@@ -672,6 +857,16 @@ function dashboard({dersler:cards,isler:jobs,surum}){
   const n=$('replyLines').valueAsNumber,limit=$('replyLimit').valueAsNumber;
   $('shortPreview').textContent=n>0&&limit>0?(n>limit?'Sınır '+(n-limit)+' satır aşıldı.':'Yanıt sınır içinde.'):'';
  }
+ $('linePaste').onbeforeinput=ev=>ev.preventDefault();
+ $('linePaste').oninput=ev=>{ev.target.value=''};
+ $('linePaste').onpaste=ev=>{
+  ev.preventDefault();
+  const count=countLines(ev.clipboardData?.getData('text/plain')||'');
+  $('replyLines').value=count||'';
+  $('confirmPair').checked=false;
+  recount();
+  if(!count)$('shortPreview').textContent='Dolu satır bulunamadı.';
+ };
  function toggleShort(){
   const on=observe.checked&&!$('shortGroup').hidden;
   $('shortDetails').hidden=!on;
@@ -828,6 +1023,7 @@ function dashboard({dersler:cards,isler:jobs,surum}){
   const ranked=[];
   for(const c of cards){
    if(chosen.has(c.no))continue;
+   if(c.yalniz?.length&&!c.yalniz.some(k=>words.some(w=>w.startsWith(k))))continue;
    const hits=(c.etiket||[]).filter(k=>words.some(w=>w.startsWith(k)));
    if(!hits.length)continue;
    if(c.no==='D-008')chosen.add(c.no);
@@ -852,11 +1048,11 @@ function dashboard({dersler:cards,isler:jobs,surum}){
   $('guard').hidden=!suggested.has('D-008')&&!picked.has('D-008');
   $('feedback').textContent='';
  }
- function choose(extra=[]){
+ function choose(extra=[],exact=false){
   const match=suggest(task.value);
   suggested=match.chosen||new Set();
   valid=!!match.valid;
-  picked=new Set([...extra.filter(no=>byCode.has(no)),...suggested]);
+  picked=new Set([...extra.filter(no=>byCode.has(no)),...(exact?[]:suggested)]);
   for(const [code,on] of manual)if(on)picked.add(code);else picked.delete(code);
   $('picks').replaceChildren();$('choices').replaceChildren();
   $('suggestion').textContent=match.error||(!valid?'Bir görev yaz ya da bir örnek seç.':!picked.size?'Otomatik eşleşme yok. İstersen ders seç.':'Notta kalmasını istediğin dersleri işaretle.');
@@ -870,9 +1066,9 @@ function dashboard({dersler:cards,isler:jobs,surum}){
   $('more').hidden=!$('choices').childElementCount;
   preview();
  }
- function compose(j){
+ function compose(j,exact=false){
   manual.clear();task.value=j?.kalan||'';done.value=j?.yapilan||'';
-  $('more').open=false;choose(j?.dersler||[]);goTo('devret');
+  $('more').open=false;choose(j?.dersler||[],exact);goTo('devret');
   requestAnimationFrame(()=>task.focus({preventScroll:true}));
  }
  $('resume').onclick=()=>compose(jobs[0]);$('compose').onclick=()=>compose();
@@ -898,9 +1094,178 @@ function dashboard({dersler:cards,isler:jobs,surum}){
   a.href=url;a.download='Mnemosyne-devir.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
  };
  choose();
+ // Görev metni tarayıcıda kalır. Yalnız kullanıcı sonucu onaylarsa kayıt oluşur.
+ const net=$('network'),intent=$('intent'),last=jobs[0],body=$('inspectBody'),buttons=$('flowActions');
+ const smallGraph=matchMedia('(max-width:650px)'),reduced=matchMedia('(prefers-reduced-motion:reduce)');
+ const stages={
+  H:{label:'Hatırla',tone:'#b2a1ff',icon:'M-11 -5L0 -11L11 -5L0 1Z M-11 0L0 6L11 0 M-11 5L0 11L11 5'},
+  D:{label:'Devret',tone:'#71dfca',icon:'M-11 -5H11M6 -10L11 -5L6 0 M11 5H-11M-6 0L-11 5L-6 10'},
+  O:{label:'Ölç',tone:'#ffb47f',icon:'M-9 9V1M0 9V-9M9 9V-4M-12 12H12'}
+ };
+ let view='center',linked=false,lessonCodes=[],goal='',draft='',problem='',blocked=[],editing=false;
+ const related=()=>lessonCodes.map(id=>byCode.get(id)).filter(Boolean);
+ const fmt=n=>n.toLocaleString('tr-TR');
+ function flow(){
+  const q=plain(intent.value);
+  linked=['devam','devam et','gelistir'].includes((fold(q).match(/[\p{L}\p{Nd}]+/gu)||[]).join(' '));
+  goal=linked?last.kalan||'':q;
+  const match=suggest(goal);
+  const saved=linked&&last.dersler?.length;
+  lessonCodes=saved?[...last.dersler]:[...(match.chosen||[])];
+  if(saved&&match.chosen?.has('D-008')&&!lessonCodes.includes('D-008'))lessonCodes.push('D-008');
+  problem=linked&&!goal?'Son işin açıklaması gizli. Bir görev yaz veya yerel panoyu --gunluk ile başlat.':match.error||(!match.valid?'Bir görev veya geçerli ders kodu yaz.':'');
+  if(problem)lessonCodes=[];
+  const words=fold(goal).match(/[\p{L}\p{Nd}]+/gu)||[];
+  const hit=k=>words.some(w=>w.startsWith(k));
+  blocked=cards.filter(c=>!lessonCodes.includes(c.no)&&c.yalniz?.length&&!c.yalniz.some(hit)&&c.etiket?.some(hit));
+  const pieces=['Sırada → '+goal,...related().map(c=>c.not)];
+  for(const c of related())if(data.incele?.includes(c.no))pieces.push(c.no+' • Son devirde ihlal veya uyarı vardı. Önce bu dersi kontrol et.');
+  draft=problem?'':pieces.join('\n');
+  $('activity').classList.toggle('warn',!!problem);
+  $('activity').textContent=problem?'Görev bekleniyor':linked?'Son iş alındı':'Görev hazır';
+  $('railStat').textContent=fmt(cards.length)+' etkin ders  ·  '+fmt(e.toplam)+' teslim';
+  drawNetwork();inspect('center');
+ }
+ function svgPart(parent,tag,attrs,txt){
+  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);
+  if(txt!=null)el.textContent=txt;
+  parent.append(el);return el;
+ }
+ function drawNetwork(){
+  const phone=smallGraph.matches,rails=$('rails'),points=$('points');
+  const cx=phone?195:395,cy=phone?168:205;
+  const pos=phone?{H:[90,54],D:[300,54],O:[195,302]}:{H:[161,112],D:[629,112],O:[395,377]};
+  $('flowChart').setAttribute('viewBox',phone?'0 0 390 359':'0 0 790 456');
+  for(const id of ['core','orbit'])$(id).setAttribute('transform','translate('+cx+' '+cy+') scale('+(phone ? .79 : 1)+')');
+  rails.replaceChildren();points.replaceChildren();
+  const amount={H:lessonCodes.length+' ders seçildi',D:draft?[...draft].length+' karakter':'Not bekleniyor',O:e.belirsiz+' belirsiz teslim'};
+  for(const [key,[x,y]] of Object.entries(pos)){
+   const {label,tone,icon}=stages[key],v=key==='H'?-1:1;
+   const curve=key==='O'?'M'+cx+' '+cy+'V'+y:
+     'M'+cx+' '+cy+' C'+(cx+v*(phone?74:152))+' '+cy+' '+(x-v*70)+' '+y+' '+x+' '+y;
+   svgPart(rails,'path',{d:curve,fill:'none',stroke:tone,'stroke-width':3,opacity:.3});
+   svgPart(rails,'path',{d:curve,fill:'none',stroke:tone,'stroke-width':3,class:'signal'});
+   if(!phone){
+    const foot=key==='O',endX=foot?580:x-15*v,endY=foot?y:292;
+    const branch=foot?'M'+x+' '+y+'H'+endX:'M'+x+' '+y+' C'+(x+v*86)+' 275 '+(endX+v*120)+' 271 '+endX+' '+endY;
+    svgPart(rails,'path',{d:branch,fill:'none',stroke:tone,opacity:.42,'stroke-width':1.5,'stroke-dasharray':'4 5'});
+    const sub=foot?e.aciklama+' ek açıklama':key==='H'?(lessonCodes.slice(0,2).join(' · ')||'Ders seçilmedi'):(linked?'İş '+last.kod.slice(0,8):'Yeni görev');
+    const subX=foot?endX+70:endX;
+    const tag=svgPart(rails,'g',{class:'leaf','data-stage':key,style:'cursor:pointer'});
+    svgPart(tag,'rect',{x:subX-76,y:endY-16,width:152,height:32,rx:16,fill:'#142435',stroke:tone,'stroke-opacity':.34});
+    svgPart(tag,'circle',{cx:subX-58,cy:endY,r:3.7,fill:tone});
+    svgPart(tag,'text',{x:subX+7,y:endY+4.5,'text-anchor':'middle',fill:tone,'font-size':13,'font-weight':550},sub);
+   }
+   const width=phone?167:230,height=phone?77:96;
+   const g=svgPart(points,'g',{id:'point'+key,transform:'translate('+x+' '+y+')',class:'point','data-stage':key,tabindex:0,role:'button','aria-label':label+' · '+amount[key],'aria-pressed':view===key,style:'--tone:'+tone});
+   svgPart(g,'rect',{x:-width/2,y:-height/2,width,height,rx:phone?14:18,class:'nodeBox'});
+   const left=phone?-59:-78;
+   svgPart(g,'rect',{x:left-21,y:-21,width:42,height:42,rx:12,fill:tone,opacity:.1});
+   svgPart(g,'path',{d:icon,stroke:tone,'stroke-width':2.2,fill:'none','stroke-linejoin':'round','stroke-linecap':'round',transform:'translate('+left+' 0)'});
+   svgPart(g,'text',{x:left+32,y:-3,fill:tone,'font-size':phone?18:21,'font-weight':660},label);
+   svgPart(g,'text',{x:left+32,y:18,fill:'#c0cfe0','font-size':phone?12:15},amount[key]);
+  }
+ }
+ function inspect(stage){
+  view=stage;
+  net.querySelectorAll('[data-stage]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.stage===stage)));
+  body.replaceChildren();buttons.replaceChildren();$('flowInfo').textContent='';
+  const title=(tag,name,detail)=>body.append(node('span',tag,'caption'),node('h2',name),node('p',detail));
+  const row=(key,name,msg,fn)=>{
+   const line=node(fn?'button':'div','','routeItem');line.style.setProperty('--tone',stages[key].tone);
+   line.append(node('b',name),node('span',msg));
+   if(fn)line.onclick=fn;body.append(line);
+  };
+  const action=(name,fn,primary=false)=>{
+   const btn=node('button',name,primary?'run':'');btn.onclick=fn;buttons.append(btn);
+  };
+  const copy=async()=>{
+   const sample=draft;
+   try{await navigator.clipboard.writeText(sample);if(sample===draft)$('flowInfo').textContent='Not kopyalandı.'}
+   catch{inspect('D');const r=document.createRange();r.selectNodeContents(body.querySelector('.draftText'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$('flowInfo').textContent='Notu seçtim. Kopyala komutunu kullanabilirsin.'}
+  };
+  if(stage==='center'){
+   title(linked?'SON İŞ · '+last.kod.slice(0,8).toUpperCase():'GÖREV','Sıradaki adım',problem||goal);
+   row('H','Hatırla',lessonCodes.length?lessonCodes.join(' · '):'Dersleri incele',()=>inspect('H'));
+   row('D','Devret',draft?'Kısa not hazır':'Görev seç',()=>inspect('D'));
+   row('O','Ölç',e.ilk_kabul+' ilk kabul · '+e.belirsiz+' belirsiz',()=>inspect('O'));
+   if(draft)action('Notu göster →',()=>inspect('D'),true);
+   else action('Görev yaz',()=>{intent.focus();intent.select()},true);
+   action('Son işler',()=>goTo('takip'));
+  }else if(stage==='H'){
+   title('01  /  HATIRLA','Neden bu dersler?',problem||(lessonCodes.length?linked&&last.dersler?.length?'Son işi bırakan ajan bu dersleri işaretledi.':'Görevdeki sözcüklere ve açık ders kodlarına göre seçildi.':'Bu görevle eşleşen bir ders yok.'));
+   for(const c of related())row('H',c.no,c.kural,()=>{$('browse').click();$('findLesson').value=c.no;shelf();$('shelf').querySelector('details')?.setAttribute('open','')});
+   for(const c of related()){
+    const issues=c.digerHata||0;
+    if(c.tekrar||issues)body.append(node('p',c.no+' · '+c.tekrar+' tekrar · '+issues+' yorumlama hatası'));
+   }
+   for(const c of blocked)row('O',c.no,'Kapsam dışı. Bu ders yalnız ilgili konu için önerilir.');
+   if(lessonCodes.includes('D-008'))body.append(node('p','Silme için ayrıca izin gerekir.','pending'));
+   action('Ders defteri',()=>$('browse').click(),true);action('Nota bak',()=>inspect('D'));
+  }else if(stage==='D'){
+   title('02  /  DEVRET','Devir notu',problem||'Yalnız sıradaki adım ve seçilen dersler aktarılır.');
+   if(draft){
+    body.append(node('p',draft,'draftText'));
+    action('Notu kopyala',copy,true);
+   }
+   action('Düzenle',()=>compose({kalan:goal,dersler:lessonCodes},true));
+  }else{
+   const actual=groups?.['farklı'];
+   title('03  /  ÖLÇ','Tekrar anlatıldı mı?',actual?.is?actual.is+' doğrulanmış devirde '+actual.aciklama+' yeniden açıklama kaydedildi.':'Henüz doğrulanmış devir sonucu yok.');
+   row('H','Kabul',e.ilk_kabul+' iş ilk teslimde kabul edildi.');
+   row('D','Açık',e.belirsiz+' teslimin sonucu belirsiz.');
+   row('O','Uyarı',(data.devir?.uyari||0)+' yeniden uyarı · '+(data.devir?.toplam||0)+' ders gözlemi');
+   if(pending.length&&groups)action('Sonuç ekle',()=>openResult(pending[0]),true);
+   action('Tüm kayıtlar',()=>goTo('takip'));
+  }
+ }
+ function selectStage(el){
+  if(!el)return;
+  net.classList.remove('wide');$('focusNet').setAttribute('aria-pressed','false');
+  inspect(el.dataset.stage);
+ }
+ net.addEventListener('click',ev=>selectStage(ev.target.closest('[data-stage]')));
+ $('flowChart').onkeydown=ev=>{
+  if(['Enter',' '].includes(ev.key)){ev.preventDefault();selectStage(ev.target.closest('[data-stage]'))}
+ };
+ function slow(stop){
+  net.classList.toggle('paused',stop);$('playIcon').setAttribute('d',stop?'M4 2L16 9L4 16Z':'M4 3H7V15H4ZM11 3H14V15H11Z');$('motion').setAttribute('aria-pressed',String(stop));
+  $('motion').title=stop?'Hareketi başlat':'Hareketi durdur';$('motion').setAttribute('aria-label',$('motion').title);
+ }
+ slow(reduced.matches);$('motion').onclick=()=>slow(!net.classList.contains('paused'));
+ $('focusNet').onclick=()=>{$('focusNet').setAttribute('aria-pressed',String(net.classList.toggle('wide')))};
+ $('netAsOf').textContent=(live?'Yerel pano · Otomatik takip':'Dosya görünümü')+'  /  '+date(last.tarih)+'  /  '+surum;
+ $('autoFlow').onsubmit=ev=>{ev.preventDefault();net.classList.remove('wide');$('focusNet').setAttribute('aria-pressed','false');flow();if(draft)inspect('D')};
+ smallGraph.addEventListener('change',drawNetwork);
+ flow();
+ // Çevrimdışı çalışırken ağ isteği yok. Açık bir taslağı otomatik yenileme.
+ const revision=document.querySelector('meta[name="mn-surum"]').content;
+ $('handoff').addEventListener('input',()=>editing=true);
+ $('autoFlow').oninput=()=>{editing=true;flow()};
+ $('refreshData').onclick=()=>location.reload();
+ async function follow(){
+  try{
+   if(document.hidden||saving)return;
+   const res=await fetch('/durum',{cache:'no-store'});
+   const update=await res.json();
+   if(!res.ok||!update.surum)throw Error();
+   if(revision===update.surum){
+    $('newData').hidden=true;return;
+   }
+   if(!editing&&!task.value&&!done.value&&!document.querySelector('dialog[open],details[open]')&&!net.hidden&&view==='center'&&document.activeElement!==intent){
+    location.reload();return;
+   }
+   $('updateNote').textContent='Yeni kayıt var. Yenilemek açık taslakları kapatır.';
+   $('newData').hidden=false;
+  }catch{
+   $('updateNote').textContent='Panoya ulaşılamadı. Son görüntü açık kaldı.';$('newData').hidden=false;
+  }finally{setTimeout(follow,5000)}
+ }
+ if(live&&revision)setTimeout(follow,5000);
 }
 if(report)dashboard(report);
-else {$('trackTab').hidden=$('handTab').hidden=true}
+else {$('netTab').hidden=$('trackTab').hidden=$('handTab').hidden=true}
 renderPanel();
 const number=n=>n.toLocaleString('tr-TR',{maximumFractionDigits:2});
 function reading(id,value,unit){
@@ -920,10 +1285,20 @@ function bars(id,rows){
  }
 }
 function showPerformance(results){
- const {boyut:b,tekrar:r,hiz:h,birim:u}=results;
+ const {boyut:b,tekrar:r,hiz:h,birim:u,devral:dev}=results;
  if(!b||!r||!h||!u){
   $('perfError').hidden=false;$('perfBody').hidden=true;return;
  }
+ $('bill').hidden=false;
+ $('billKind').textContent='Son ölçüm · '+u;
+ const top=Math.max(b.normal,b.kisa,r.ayni,1);
+ $('billNormal').textContent=number(b.normal);$('billShort').textContent=number(b.kisa);$('billRepeat').textContent=number(r.ayni);
+ $('billNormal').closest('.billMeter').querySelector('i span').style.width=b.normal*100/top+'%';
+ $('shortFill').style.width=b.kisa*100/top+'%';$('repeatFill').style.width=r.ayni*100/top+'%';
+ const delta=b.normal-b.kisa;
+ $('netSavings').textContent=b.normal&&delta?'%'+Math.round(100*Math.abs(delta)/b.normal)+(delta>0?' daha az':' daha çok'):'Fark yok';
+ $('billMore').onclick=()=>goTo('verimlilik');
+ $('unitInfo').textContent='Aynı işin normal ve kısa notu karşılaştırıldı. '+(u==='token'?'Sayaç o200k_base. ':'')+'Yalnız not metni ölçülür. Sohbetin tamamı ve model ücreti dahil değildir.';
  reading('sizeRead',b.kisa,u);
  reading('reuseRead',r.ayni,u);
  reading('timeRead',h.hazir_ms,'ms');
@@ -938,8 +1313,14 @@ function showPerformance(results){
  function scenario(){
   const n=Number($('reads').value),all=n*r.kisa,reuse=r.kisa+(n-1)*r.ayni;
   $('readNum').textContent=n+' kez';
-  bars('sumBars',[['Her seferinde kısa not',all],['İlk not ve sürüm kontrolleri',reuse]]);
-  $('sumText').textContent='Dönen metinler arasındaki fark '+number(Math.abs(all-reuse))+' '+u+'. Notun güncel olduğu biliniyorsa tekrar çağrı gerekmez.';
+  bars('sumBars',[['Her seferinde normal not',n*b.normal],['Her seferinde kısa not',all],['İlk not ve sürüm kontrolleri',reuse]]);
+  $('sumText').textContent='Normal notu her seferinde almaya göre fark '+number(Math.abs(n*b.normal-reuse))+' '+u+'. Güncel not zaten eldeyse yeni çağrı gerekmez.';
+ }
+ if(dev){
+  $('oldNew').hidden=false;
+  bars('agentBars',[['Önce · iki çağrı',dev.once],['Şimdi · tek çağrı',dev.simdi]]);
+  $('agentText').textContent='Aynı işi almak için önce iş özeti ve kısa not ayrı isteniyordu. Şimdi tek komut iş kodunu ve kısa notu veriyor. Fark '+number(Math.abs(dev.once-dev.simdi))+' '+u+'. Toplam teslim sayıları ayrıca Takip ekranında.';
+  if(h.akista_ms!=null)$('warmText').textContent='Açık programda aynı isteğin ikinci kez yanıtlanması '+number(h.akista_ms)+' ms sürdü. Bu değer yerel ölçümdür.';
  }
  $('reads').oninput=scenario;scenario();
 }
@@ -967,8 +1348,9 @@ $('effortDemo').onclick=()=>showCase('Bir işi kaç kez anlattın?','Bir iş iki
  ['İki kez yeniden anlattım','1 iş, 2 yeniden açıklama. İlk teslim kabul edilmedi.']
 ]);
 $('caseClose').onclick=()=>$('caseBox').close();
+function countLines(value){return value.split(/\r\n?|\n/).filter(l=>l.trim()).length}
 function count(){
- const n=$('draft').value.split(/\r\n?|\n/).filter(l=>l.trim()).length;
+ const n=countLines($('draft').value);
  const skip=$('detail').checked,once=$('once');
  once.disabled=skip;
  const cap=once.value?once.valueAsNumber:data.sinir;

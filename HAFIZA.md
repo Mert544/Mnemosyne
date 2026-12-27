@@ -1,7 +1,7 @@
 # HAFIZA
 
 ## Dersler (en çok 15 ders, toplam 2500 karakter)
-- [D-003] Karara bağlanan ve izin verdiğim işi yeniden sorma. Kontrol: Önce bu iş için verilen izne bak. İzin işi kapsıyorsa devam et. Silme ve geri alınamaz adım yine sorulur. | tekrar: 3 | denk: 18
+- [D-003] Karara bağlanan ve izin verdiğim işi yeniden sorma. Kontrol: Önce bu iş için verilen izne bak. İzin işi kapsıyorsa devam et. Silme ve geri alınamaz adım yine sorulur. | tekrar: 3 | denk: 19
 - [D-007] Yalnız isteneni yap; hedeften sapma, gereksiz dosya açma. Kontrol: değişenlere ve yeni dosyalara bak, istenmeyeni geri al. | tekrar: 2
 - [D-002] Görsel işte resme bakmadan "bitti" deme. Kontrol: Yakından ve uzaktan bak. Bağlı ve benzer parçaları kontrol et. Düğmeleri dar ekranda da dene. | tekrar: 1
 - [D-001] Denemeden "düzeldi" deme. Kontrol: denemediysen "test bekliyor" yaz. Testin hata varken kaldığını da gör.
@@ -15,6 +15,7 @@
 - [D-012] Ajanlara SaaS araştırmasına süre koyma. “Bu araştırmayı bir metro ağı gibi düşün.” Kontrol: Her durakta soruyu, kanıtı ve bağlı durakları göster.
 - [D-013] Ar-Ge’de önce kayıtlı bulguya bak. “Tekrar tekrar aynı şeyleri yapmayalım.” Kontrol: Yeni kanıt yoksa aynı deneyi tekrarlama.
 - [D-014] Sözümü kural yapmadan sınırını belirle. Kontrol: nerede, ne zamana dek, emir mi fikir mi, neden, eskiyle çakışıyor mu? Emin değilsen dar yaz; yanlış anlamak da hata (turler).
+- [D-015] Mnemosyne ana ekranında Hatırla, Devret ve Ölç’ü ağda göster. “Geliştir” son işten otomatik devam notu hazırlasın.
 
 ## Plan
 - Ortam değişince GitHub’daki `main` dalından devam et. Önce yerel değişiklikleri koru ve son sürümü kontrol et. Her geliştirme sonunda kodu, hafızayı ve sıradaki adımı birlikte gönderip doğrula.
@@ -25,9 +26,9 @@
 - İşi ajanlara bölerken her birine kısa notu ve kendi bölümünü ver. Sonuçları birleştir, aynı işi bir kez say.
 
 ## Durum
-- İlk okumadan sonra yalnız plan gerekiyorsa `./mnemosyne --plan`, sıradaki iş ve dersleri için `./mnemosyne --kisa --olcum` kullan. Güncel not elindeyse tekrar çağırma. Değişmiş olabilir diye kontrol ederken aynı komuta `--surum KOD` ekle. Yeni ajan sürümsüz başlar.
+- Ajan ilk devralmada `./mnemosyne --devral` ile iş kodunu, sıradaki işi ve ilgili dersleri birlikte alır. Yalnız plan gerekiyorsa `./mnemosyne --plan`, sıradaki iş ve dersleri için `./mnemosyne --kisa --olcum` kullan. Güncel not elindeyse tekrar çağırma. Değişmiş olabilir diye kontrol ederken aynı komuta `--surum KOD` ekle. Yeni ajan sürümsüz başlar.
 - [Takip ve devir ekranını](METRO.html) yenilemek için `./mnemosyne --modul gelistirme --guncelle` çalıştır. Son beş işin özeti paylaşılabilirse `--gunluk` ekle. İlk aksayan durağı düzelt. [Plandaki](URUN.md#mnemosyne-merkez) izinli adımları yeni komut beklemeden sürdür. Performansı ayrıca `./mnemosyne --modul performans --guncelle` ile ölç.
-- Yeni işte `--gorev "işi anlat"` ilgili dersleri önerir. İşe başlarken `--emek` ile son kodu al. Bitirirken `--birak KOD` ile Günlük’e bir kez yaz. [Örnek](README.md#ajanın-bir-işi-devralması-ve-bırakması).
+- Yeni işte `--gorev "işi anlat"` ilgili dersleri önerir. Son kodu `--devral` verdiği için tekrar isteme. Bitirirken `--birak KOD` ile Günlük’e bir kez yaz. [Örnek](README.md#ajanın-bir-işi-devralması-ve-bırakması).
 - Karar dayanağı değişirse H3’te ilgili kontrolü tekrarla. Denemeyi gerçek devir, devam isteğini açık kabul sayma. Diğer ürün fikirleri beklemede.
 - Teslim sonucunu `./mnemosyne --pano` ile açılan takip ekranından veya `--sonuc DOSYA` ile bir kez kaydet. Ajanın notu aldığını doğrulamadan “farklı” seçme. D-006’yı aynı sonuçta ölçtüysen `--kaydet` ile tekrarlama.
 - Tek yanıta özel sınır verildiyse D-006 için hem kontrolde hem kayıtta `--bu-kez` ile belirt.
@@ -74,3 +75,4 @@
 - 2026-12-26 | Claude | Codex’ten Claude’a ilk devir kaydedildi: D-006 ve D-003 ihlalsiz, yeniden uyarı yok. Devralan bu dersleri önceden de biliyordu. | Gerçek oyun projesinde dersleri dene; dersi önceden bilmeyen ajanla devri ölç.
 - 2026-12-26 | Claude | Kapsam dersi D-014 eklendi; yalniz alanı ve tasma sayacı geldi. D-005, D-006 kapsamı daraltıldı. | Gerçek işte kapsam dışı uygulamayı izle; görürsen dersin tasma sayısını artır.
 - 2026-12-26 | Claude | Sözü yanlış anlama hata türleri eklendi; devir-al-birak skill dosyası yazıldı. [D-014] | Skill henüz Codex ya da başka bir skill ortamında denenmedi; zor kapsam örnekleri de denenmedi.
+- 2026-12-27 | Codex | v0.3.0 ile ajan ağı, kapsama göre ders seçimi, tek adımda devir ve otomatik ölçüm karşılaştırması eklendi. [D-014, D-006] | Örnek bir projede ajanın devir becerisini kendiliğinden bulup bulmadığını dene. Doğru derse ulaştığını ve aynı işi tekrar anlatmak gerekip gerekmediğini ayrı kaydet.

@@ -425,9 +425,14 @@ func (f defter) takip(hafiza, olcumMetni string, gruplar olcumler, metinle bool)
 	}
 	dersler := make([]veri, 0, len(f.liste))
 	for _, d := range f.liste {
+		diger := 0
+		for _, n := range d.turler {
+			diger += n
+		}
 		dersler = append(dersler, veri{
 			"no": d.No, "kural": d.Kural, "not": d.metin(true), "etiket": d.etiketler,
 			"tekrar": d.tekrar, "olcum": gruplar[d.No].sayac,
+			"yalniz": d.yalniz, "digerHata": diger,
 		})
 	}
 	// Ö2 doğrulamasından geçen kayıtlarda, belirsiz bir teslimin

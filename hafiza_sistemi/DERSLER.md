@@ -22,30 +22,30 @@ son: 2026-12-24
 
 ## D-002 | aktif
 etiket: görsel ekran düğme buton resim telefon mobil dokun tasarım arayüz
-kural: Görsel işte resme bakmadan "bitti" deme; düzeltmenin çevresine ve benzerlerine de bak.
-kontrol: Yakından ve uzaktan bak; bağlı ve benzer parçalar, dar ekranda düğmeler.
+kural: Görseli incelemeden "bitti" deme.
+kontrol: Yakından ve uzaktan bak. Bağlı ve benzer parçaları, dar ekranda düğmeleri dene.
 kapsam: görsel çıktılı işler.
 karar: X1 ve X2’de simge ve yazının dokunma alanını birleştir.
 gerekce: Telefonda yazıya dokununca durak seçilemiyordu. Dört ekran boyutunda seçim geçti.
 dayanak: METRO.html
-iz: 934b2247278623e2
+iz: 69c7edb74d2299ac
 kaynak: kullanıcı düzeltmesi, 2026-12-24; kullanıcı düzeltmesi, 2026-12-25.
 tekrar: 1
 yakaladi: 2
 denk: 0
 kanit: Başka bir projenin raporunda bir görsel kusur yakalandı (burada görülmedi). METRO.html dar ekran denemesinde son iki durağın seçim sorunu bulundu. Dokunma alanı genişletilince dört ekran boyutunda seçim geçti.
-son: 2026-12-26
+son: 2026-12-27
 
 ## D-003 | aktif
 etiket: izin izni onay yetki
-kural: Karara bağlanmış şeyi ve izin verilen iş türünü yeniden sorma.
-kontrol: Önce bu iş için verilen izne bak. İzin işi kapsıyorsa devam et.
+kural: Alınan kararı ve verilen izni yeniden sorma.
+kontrol: Mevcut izin işi kapsıyorsa ilerle.
 kapsam: silme ve geri alınamaz adım yine sorulur.
 kaynak: kullanıcı düzeltmesi, 2026-12-23; kullanıcı düzeltmesi, 2026-12-25; kullanıcı düzeltmesi, 2026-12-25; kullanıcı düzeltmesi, 2026-12-25.
 tekrar: 3
 yakaladi: 0
-denk: 18
-son: 2026-12-26
+denk: 19
+son: 2026-12-27
 
 ## D-004 | aktif
 etiket: kopya sürüm test
@@ -78,19 +78,19 @@ kapsam: sohbet yanıtı; ayrıntı, liste ya da dosya istenirse sınır yok.
 kaynak: kullanıcı düzeltmesi, 2026-12-23.
 tekrar: 0
 yakaladi: 0
-denk: 11
-son: 2026-12-26
+denk: 0
+son: 2026-12-27
 
 ## D-007 | aktif
 etiket: kapsam hedef odak gereksiz
-kural: Yalnız isteneni yap; ana hedeften sapma, gereksiz dosya ya da klasör açma.
+kural: Yalnız isteneni yap. Gereksiz dosya veya klasör açma.
 kontrol: Diff'e ve yeni dosyalara bak; istenmeyeni geri al.
 kapsam: istek "hepsini" diyorsa hepsini yap.
 kaynak: kullanıcı düzeltmesi, 2026-12-24; kullanıcı düzeltmesi, 2026-12-25; kullanıcı düzeltmesi, 2026-12-25 (proje yerine araca odaklanma).
 tekrar: 2
 yakaladi: 0
 denk: 0
-son: 2026-12-25
+son: 2026-12-27
 
 ## D-008 | aktif
 etiket: sil kaldır temizle sıfırla
@@ -127,14 +127,14 @@ son: 2026-12-24
 
 ## D-011 | aktif
 etiket: oturum taşı yapıştır
-kural: İşi tek yerden yürüt; kullanıcıya taşıma işi verme, gereksiz yeni oturum açıp limit harcatma.
+kural: Tek yerden çalış. Gereksiz taşıma, oturum ve limit tüketiminden kaçın.
 kontrol: Kopyalatıyor ya da oturum/ajan/sınav açıyorsan: şart mı?
 kapsam: oturum ve projeler arası işler.
 kaynak: kullanıcı düzeltmesi, 2026-12-25; kullanıcı düzeltmesi, 2026-12-25 (çok token tüketimi).
 tekrar: 1
 yakaladi: 0
 denk: 0
-son: 2026-12-25
+son: 2026-12-27
 
 ## D-012 | aktif
 etiket: saas metro durak
@@ -170,3 +170,15 @@ tekrar: 0
 yakaladi: 0
 denk: 0
 son: 2026-12-26
+
+## D-015 | aktif
+etiket: mnemosyne otomasyon arayüz ağ
+yalniz: mnemosyne
+kural: Üç temeli ağda göster.
+kontrol: “Geliştir” son işi getirsin.
+kapsam: Mnemosyne arayüzü.
+kaynak: kullanıcı düzeltmesi, 2026-12-27.
+tekrar: 0
+yakaladi: 0
+denk: 0
+son: 2026-12-27

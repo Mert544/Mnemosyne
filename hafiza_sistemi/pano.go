@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"crypto/rand"
+	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/hex"
 	"encoding/json"
@@ -13,9 +14,63 @@ import (
 	"mime"
 	"net"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 )
+
+// Dosya saatini değil içeriği izle. Aynı boyutta kaydedilen bir düzeltme
+// de görünmeli. Tek kopya yalnız bu işlem boyunca bellekte kalır.
+func depoIzi() (string, error) {
+	h := sha256.New()
+	var dersler []byte
+	for _, ad := range append([]string{asil, hafizaYolu, cekirdekYolu, olcumYolu}, dayanaklar...) {
+		if ad != asil && ad != hafizaYolu && ad != cekirdekYolu && ad != olcumYolu {
+			if ad != haritaYolu && !bytes.Contains(dersler, []byte(ad)) {
+				continue
+			}
+			yol, err := filepath.EvalSymlinks(ad)
+			if err != nil || filepath.ToSlash(yol) != ad {
+				return "", errors.New("Karar dosyası doğrulanamadı.")
+			}
+		}
+		b, err := os.ReadFile(ad)
+		if err != nil {
+			return "", err
+		}
+		if ad == asil {
+			dersler = b
+		}
+		fmt.Fprintf(h, "%s/%d/", ad, len(b))
+		h.Write(b)
+	}
+	return hex.EncodeToString(h.Sum(nil)[:12]), nil
+}
+
+type tekKopya struct{ surum, metin string }
+
+func (k *tekKopya) oku(uret func() (string, error)) (string, error) {
+	once, err := depoIzi()
+	if err != nil {
+		k.surum = ""
+		return uret()
+	}
+	if once == k.surum {
+		return k.metin, nil
+	}
+	m, err := uret()
+	if err != nil {
+		return "", err
+	}
+	son, hata := depoIzi()
+	if hata != nil || son != once {
+		return "", errors.New("Kayıtlar değişti. Yeniden oku.")
+	}
+	k.surum, k.metin = once, m
+	return m, nil
+}
 
 func panoBaslat(gunluk bool, cikti io.Writer) error {
 	var anahtar [32]byte
@@ -43,6 +98,14 @@ func panoBaslat(gunluk bool, cikti io.Writer) error {
 }
 
 func panoIsleyici(host, anahtar string, gunluk bool) http.Handler {
+	var kilit sync.Mutex
+	var sayfaKopyasi tekKopya
+	sayfaOku := func() (string, string, error) {
+		kilit.Lock()
+		defer kilit.Unlock()
+		m, err := sayfaKopyasi.oku(func() (string, error) { return panoHTML(gunluk) })
+		return m, sayfaKopyasi.surum, err
+	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
@@ -58,7 +121,7 @@ func panoIsleyici(host, anahtar string, gunluk bool) http.Handler {
 			return
 		}
 		switch r.URL.Path {
-		case "/":
+		case "/", "/durum":
 			if r.Method != http.MethodGet {
 				w.Header().Set("Allow", "GET")
 				hata(http.StatusMethodNotAllowed, "Bu adres yalnızca okunabilir.")
@@ -66,11 +129,16 @@ func panoIsleyici(host, anahtar string, gunluk bool) http.Handler {
 			}
 			// Anahtar yalnız bu oturumda sunulan kopyaya eklenir.
 			const yer = `<meta name="mn-pano" content="">`
-			sayfa, err := panoHTML(gunluk)
+			sayfa, surum, err := sayfaOku()
 			if err != nil || strings.Count(sayfa, yer) != 1 {
 				hata(http.StatusInternalServerError, "Pano hazırlanamadı. Haritayı ve kayıtları kontrol et.")
 				return
 			}
+			if r.URL.Path == "/durum" {
+				json.NewEncoder(w).Encode(veri{"surum": surum})
+				return
+			}
+			sayfa = strings.Replace(sayfa, `<meta name="mn-surum" content="">`, `<meta name="mn-surum" content="`+surum+`">`, 1)
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			io.WriteString(w, strings.Replace(sayfa, yer, `<meta name="mn-pano" content="`+anahtar+`">`, 1))
 		case "/sonuc", "/onizle":

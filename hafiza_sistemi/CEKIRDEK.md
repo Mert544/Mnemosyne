@@ -1,10 +1,10 @@
 # Çekirdek (üretilen dosya, elle düzenleme)
 Teslimden önce her maddeyi uygula. Kullanıcı bir şeyi düzeltirse DERSLER.md'ye işle.
 
-- [D-003] Karara bağlanmış şeyi ve izin verilen iş türünü yeniden sorma. Kontrol: Önce bu iş için verilen izne bak. İzin işi kapsıyorsa devam et. Kapsam: silme ve geri alınamaz adım yine sorulur.
-- [D-007] Yalnız isteneni yap; ana hedeften sapma, gereksiz dosya ya da klasör açma. Kontrol: Diff'e ve yeni dosyalara bak; istenmeyeni geri al. Kapsam: istek "hepsini" diyorsa hepsini yap.
-- [D-002] Görsel işte resme bakmadan "bitti" deme; düzeltmenin çevresine ve benzerlerine de bak. Kontrol: Yakından ve uzaktan bak; bağlı ve benzer parçalar, dar ekranda düğmeler. Kapsam: görsel çıktılı işler.
-- [D-011] İşi tek yerden yürüt; kullanıcıya taşıma işi verme, gereksiz yeni oturum açıp limit harcatma. Kontrol: Kopyalatıyor ya da oturum/ajan/sınav açıyorsan: şart mı? Kapsam: oturum ve projeler arası işler.
+- [D-003] Alınan kararı ve verilen izni yeniden sorma. Kontrol: Mevcut izin işi kapsıyorsa ilerle. Kapsam: silme ve geri alınamaz adım yine sorulur.
+- [D-007] Yalnız isteneni yap. Gereksiz dosya veya klasör açma. Kontrol: Diff'e ve yeni dosyalara bak; istenmeyeni geri al. Kapsam: istek "hepsini" diyorsa hepsini yap.
+- [D-002] Görseli incelemeden "bitti" deme. Kontrol: Yakından ve uzaktan bak. Bağlı ve benzer parçaları, dar ekranda düğmeleri dene. Kapsam: görsel çıktılı işler.
+- [D-011] Tek yerden çalış. Gereksiz taşıma, oturum ve limit tüketiminden kaçın. Kontrol: Kopyalatıyor ya da oturum/ajan/sınav açıyorsan: şart mı? Kapsam: oturum ve projeler arası işler.
 - [D-001] Denemeden "düzeldi" deme. Kontrol: Koşmadıysan "değiştirdim, test bekliyor" yaz. Test, hata varken kalıyor mu? Kapsam: koşup geçtiyse "çalışıyor" de.
 - [D-004] Test ettiğin kopya, değişen kopya olsun. Kontrol: Testin yüklediği dosyanın yolunu yaz. Kapsam: kopyalı dosya testleri.
 - [D-005] Nesneler birbirine ve yere gerçekten otursun. Kontrol: Alt yüzey ile zemin yüksekliğini sayıyla karşılaştır. Kapsam: oyun sahnesinde oturması gereken nesneler.
@@ -15,3 +15,4 @@ Teslimden önce her maddeyi uygula. Kullanıcı bir şeyi düzeltirse DERSLER.md
 - [D-012] SaaS araştırmasına süre koyma; durakları bulguyla bağla. Kontrol: Her durakta soru, kanıt, bağlantı. Kapsam: Ajanlara SaaS araştırması.
 - [D-013] Ar-Ge'de önce kayıtlı bulguya bak. Kontrol: Yeni kanıt yoksa aynı deneyi tekrarlama. Kapsam: Ar-Ge.
 - [D-014] Sözü kural yapmadan sınırını belirle. Kontrol: Nerede, ne zamana dek, emir mi fikir mi, neden, eskiyle çakışıyor mu? Emin değilsen dar yaz. Kapsam: ders yazarken ve uygularken.
+- [D-015] Üç temeli ağda göster. Kontrol: “Geliştir” son işi getirsin. Kapsam: Mnemosyne arayüzü.

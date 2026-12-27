@@ -11,8 +11,8 @@ Program yoksa depo kökünde: `go build -trimpath -o mnemosyne ./hafiza_sistemi`
 
 ## Devralırken
 1. `HAFIZA.md` içindeki Dersler ve Plan bölümlerini oku.
-2. `./mnemosyne --emek --json` çıktısındaki `son_is` kodunu sakla.
-3. `./mnemosyne --kisa --olcum` ile sıradaki işi ve ilgili dersleri al.
+2. `./mnemosyne --devral` çalıştır. İlk satırdaki iş kodunu sakla. Aynı yanıt sıradaki işi, dersleri ve ölçümleri içerir. Başka bir araç okuyacaksa `--json` ekle.
+3. “Geliştir” veya “devam” denirse son işi ve geçerli talebi birlikte değerlendir. Yeni görevde `./mnemosyne --gorev "görev"` ile dersleri seç. Güncel notu tekrar isteme. Bu beceri kendi başına iş başlatmaz.
 
 ## Söz kural olmadan önce
 Nerede geçerli, ne zamana dek, emir mi fikir mi, neden söylendi, eski sözle çakışıyor mu? Emin değilsen dar yaz. İki söz çakışırsa yenisi geçer; yalnız gerçekten bağdaşmıyorlarsa sor. Aynı konuda ders varsa yeni ders açma, sayacını artır. Hata türleri `hafiza_sistemi/DERSLER.md` başında.

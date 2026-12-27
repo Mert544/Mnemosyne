@@ -14,25 +14,33 @@ Yeni ajana şu cümle yeterli.
 
 Mevcut kopyada önce `git status` ile yerel çalışmayı kontrol et. Temiz bir `main` dalında `git pull --ff-only origin main` ile güncelle. İki yerde ayrı değişiklikler varsa ikisini de koru. Bitirirken yapılan işi ve sıradaki adımı Günlük’e yaz. Kodla birlikte gönder ve GitHub’da son kaydı doğrula.
 
-## İş takibi ve devir · v0.2.0
+## Ajan ağı ve otomatik devir · v0.3.0
 
-[**Hazır paketi indir · Linux ve Windows x64**](https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-v0.2.0.zip) · [Sürüm notları](https://github.com/Mert544/Mnemosyne/releases/tag/v0.2.0)
+[**Hazır paketi indir · Linux ve Windows x64**](https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-v0.3.0.zip) · [Sürüm notları](https://github.com/Mert544/Mnemosyne/releases/tag/v0.3.0)
 
-Paket, v0.2.0 yayımlandığı günün kayıtlarını içerir. En son işleri görmek için aşağıdaki güncel takip ekranını kullan.
+Paket, v0.3.0 yayımlandığı günün kayıtlarını içerir. En son işleri görmek için aşağıdaki güncel takip ekranını kullan.
 
 [**METRO.html dosyasını indir**](https://raw.githubusercontent.com/Mert544/Mnemosyne/main/METRO.html) ve tarayıcıda aç. Dosya tek başına, internetsiz çalışır. [Üç hattın planı](URUN.md#mnemosyne-merkez) aynı depoda.
 
+- **Ajan ağı** açılınca son işi ve ona bağlı dersleri gösterir. “Geliştir” veya “Devam” yazarak son notu al. Yeni iş için örneğin “Telefon ekranındaki düğmeyi düzelt” yaz. **Çalıştır** ile notu incele.
+- **Hatırla** hangi dersin neden seçildiğini açıklar. **Devret** kısa notu verir. **Ölç** ilk kabulü, tekrar anlatmayı ve gerçek devirlerdeki uyarıları ayırır. Bu üç düğme aynı işe bağlıdır.
 - **Takip** son beş işi, bekleyen adımı, tekrarlanan dersleri ve teslimlerin durumunu gösterir. Bir satırı açıp **Bu işten devam et** seçeneğini kullan. **Tüm dersleri gör** ile kod veya kelime ara.
 - **İşi devret** ekranında örneğin “Telefon ekranındaki düğmeyi düzelt” yaz. Dersleri gözden geçir. Notu kopyala veya metin olarak indir. Taslak sayfada kalır. Bu işlem ajana mesaj göndermez, günlüğe yazmaz ve bir işi tamamlanmış saymaz.
 - **Metro** üç hattın duraklarını gösterir. **Verimlilik** not boyutunu ve hazırlama süresini gösterir. Bu ekranlar dosyanın son yenilenme anını yansıtır.
 
 Ekran her yenilendiğinde günlük metinleri varsayılan olarak gizlenir. Yalnız iş kodları, tarihler, teslim sonuçları ve paylaşılabilir ders bilgileri görünür. Son beş işin **yapılan** ve **kalan** alanlarını da paylaşmak için içeriklerini kontrol edip `./mnemosyne --modul gelistirme --guncelle --gunluk` çalıştır. Tekrar açtığında güncel verileri görürsün. Derslerin kaynak ve kanıt alanları ekrana aktarılmaz.
 
+### Yerel otomasyon
+
+`./mnemosyne --pano --gunluk` ile açılan ağ, ön plandayken beş saniyede bir kayıtların değişip değişmediğine bakar. Başka bir ajan iş bıraktığında boşta duran özet yenilenir. Bir görev yazıyorsan veya bir sonuç açıksa yeni kayıt bildirilir. Taslağın üzerine yazılmaz. `--gunluk` verilmezse iş metinleri gizlenir. Tek başına indirilen HTML son kayıtlı görüntüyü taşır.
+
+Bu sürüm kurallarla çalışan yerel bir hafıza yardımcısıdır. Kendi kendine başka bir yapay zekâ başlatmaz, projeyi değiştirmez ve yazılan görevi bir modele göndermez. Bir notun hazırlanması teslim veya onay sayılmaz.
+
 ### Teslim sonucunu panodan kaydet
 
 1. Paketi aç. Klasöründe `./mnemosyne --pano` çalıştır. Windows’ta `.\mnemosyne.exe --pano` yaz. Ekrana gelen adresi aynı bilgisayarda tarayıcıya yapıştır. İşlerin açıklamalarını da görmek için başlatırken `--gunluk` ekle.
 2. **Takip → Sonuç ekle** ile işi seç. İlk teslim kabul edildi mi, kaç kez tekrar anlattın, kim devam etti? Kabul belli değilse **Henüz belli değil** seç. **Farklı ajan** için devir notunun ona ulaştığını doğrula.
-3. İşte D-006 dersi varsa **İlk kısa yanıtı da ölç** seçeneğini kullanabilirsin. İlk uygun yanıtı ve sonraki kullanıcı mesajını görmüş olmalısın. Daha önce sayılan yanıtı tekrar ekleme.
+3. İşte D-006 dersi varsa **İlk kısa yanıtı da ölç** seçeneğini kullanabilirsin. İlk uygun yanıtı ve sonraki kullanıcı mesajını görmüş olmalısın. Daha önce sayılan yanıtı tekrar ekleme. Yanıtı satır sayımı alanına yapıştırırsan tarayıcı boş satırları atlar. Yanıt metni sonuç dosyasına ve sunucuya gitmez.
 4. **Sonucu kaydet** seçilince sonuç `hafiza_sistemi/OLCUM.md` dosyasına yazılır. Pano aynı ajanın ve notu alan farklı ajanın işlerini ayrı gösterir. Ajanı bilinmeyen işler karşılaştırmaya girmez. Sonucu belirsiz bir teslimi sonra netleştirebilirsin.
 
 Pano yalnız bu bilgisayarda çalışır. Kapatmak için `Ctrl+C` kullan. Pano GitHub’a veri göndermez. Tek başına açılan HTML dosyasının sayılarını yenilemek için `./mnemosyne --modul gelistirme --guncelle` çalıştır.
@@ -41,7 +49,7 @@ Pano yalnız bu bilgisayarda çalışır. Kapatmak için `Ctrl+C` kullan. Pano G
 
 ## Mnemosyne’yi çalıştır
 
-Codex gibi skill okuyan ajanlar için aynı akışın kısa hali: [devir-al-birak](.agents/skills/devir-al-birak/SKILL.md). Henüz bir skill ortamında denenmedi.
+Codex gibi skill okuyan ajanlar için aynı akışın kısa hali: [devir-al-birak](.agents/skills/devir-al-birak/SKILL.md). Codex ile iş alma adımları elle uygulandı. Becerinin başka bir araç tarafından kendiliğinden bulunması henüz doğrulanmadı.
 
 **Go, Mnemosyne’nin programlama dilidir.** Hazır pakette programı ve yanındaki notları aynı klasörde tut. Programın çalışması için Go ya da Python kurmak gerekmez. Komutlar dosyaları yerelde okur. Haritayı görmek için `METRO.html` dosyasını açman yeterli.
 
@@ -64,9 +72,9 @@ go build -trimpath -o mnemosyne ./hafiza_sistemi
 
 ## Ajanın bir işi devralması ve bırakması
 
-1. Aynı iş sürüyorsa `./mnemosyne --kisa --olcum` kullan. Yeni bir iş için `./mnemosyne --gorev "Telefon ekranındaki düğmeyi düzelt" --json` çalıştır. Girdiden okumak için `--gorev -` kullan. Sonuçta kısa not, seçilen ders kodları ve sürüm gelir. Elinde önceki not varsa `--surum KOD` ekleyebilirsin.
+1. `./mnemosyne --devral` komutu son iş kodunu, sıradaki adımı, dersleri ve ölçümleri birlikte verir. `--json` ile makineye uygun çıktı alırsın. `--gorev "geliştir"` ve `--gorev "devam"` aynı işlevi görür. Yeni bir iş için `./mnemosyne --gorev "Telefon ekranındaki düğmeyi düzelt" --json` çalıştır. Girdiden okumak için `--gorev -` kullan. Sonuçta kısa not, seçilen ders kodları ve sürüm gelir. Elinde önceki not varsa `--surum KOD` ekleyebilirsin.
 2. Görev sözcükleri `DERSLER.md` içindeki etiketlerle karşılaştırılır. Bir sözcüğün başındaki her farklı etiket bir puandır. En çok üç ders önerilir. Açıkça yazdığın etkin kodlar ve eşleşen silme uyarısı bu sayı aşılsa da korunur. Eşleşme yoksa ders listesi boş gelir. Özellikle riskli işlerde önerileri mutlaka gözden geçir. Bir öneri izin vermez.
-3. Göreve başlarken `./mnemosyne --emek --json` ile `son_is` kodunu al. Bitirirken **yalnız paylaşılabilir bir özet** bırak. Aşağıdaki KOD yerine işe başlarken aldığın kodu yaz. Komut `HAFIZA.md` içindeki Günlük’e bir satır ekler. Aynı işi elle ikinci kez yazma.
+3. Başlangıçta aldığın `son_is` kodunu sakla. Sadece teslim sayıları ve kod gerekiyorsa `./mnemosyne --emek --json` kullan. Bitirirken **yalnız paylaşılabilir bir özet** bırak. Aşağıdaki KOD yerine işe başlarken aldığın kodu yaz. Komut `HAFIZA.md` içindeki Günlük’e bir satır ekler. Aynı işi elle ikinci kez yazma.
 
 ```sh
 printf '%s\n' '{"ajan":"Codex","yapilan":"Düğme büyütüldü.","kalan":"Dar ekranda dokunmayı kontrol et.","dersler":["D-002"]}' | ./mnemosyne --birak KOD --json
@@ -91,6 +99,8 @@ Araya başka iş girmişse eski kodla yazma durur. Son notu okuyup yeni işle ke
 Tek bölümü denemek için `--guncelle` yerine geliştirmede `--alt hatirla`, `--alt devret` veya `--alt olc` kullan. Performansta `--alt boyut`, `--alt tekrar` veya `--alt hiz` seç. Her komuta `--json` eklenebilir. Tek bölüm, tüm modülün kayıtlı sonuçlarını yenilemez.
 
 Boyut ölçümü varsayılan olarak **karakter** sayar. Token saymak için Node.js ve güvendiğin bir `js-tiktoken` kurulumu gerekir. `MNEMOSYNE_TOKENIZER` değişkenine paketin kendi klasörünün tam yolunu ver. Örneğin `/opt/sayac/node_modules/js-tiktoken`. Bu isteğe bağlı sayaç `o200k_base` kullanır. Çalışmazsa bütün metinler karakterle ölçülür.
+
+Verimlilik ekranında **normal not ile kısa not** aynı işten hesaplanır. **İki çağrı ile tek çağrı** karşılaştırması ise eski `--emek --json` ve `--kisa --olcum` çıktılarının toplamını yeni `--devral` çıktısıyla kıyaslar. Yeni çıktı teslim toplamlarını taşımaz. Modelin girdi ve çıktı ücreti, konuşma geçmişi ve beceri metni hesaba dahil değildir. Sayaç yoksa değerler karakter cinsindendir.
 
 P3 aynı kısa notu iki yolla hazırlar. Birinde Mnemosyne her defasında açılır. Diğerinde açık kalır ve aynı dosyaları yeniden okur. Gösterilen değer üç yerel ölçümün ortancasıdır. Model süresi ve ajanla veri alışverişi hesaba girmez.
 
@@ -133,6 +143,8 @@ Bir örnek için `./mnemosyne --bul "dokunma"` çalıştır. Son günlük satır
 1. Teslimin Günlük satırını yazdıktan sonra `./mnemosyne --emek` ile son iş kodunu gör. Kod, satırın içeriğinden üretilir. Günlüğe yeni satır ekle, eski satırı değiştirme.
 2. Geri bildirim gelince aynı işin kodunu kullan. Örneğin `./mnemosyne --teslim KOD --ilk-kabul hayır --aciklama 2` bir işte iki yeniden açıklama kaydeder. İki ders aynı işe aitse iş yine bir kez sayılır.
 3. İlk teslim açıkça kabul edildiyse `evet` ve sıfır açıklama yaz. Kabul net değilse `bilinmiyor` kullan. Sonuç netleşince aynı kodla bir kez güncelle. Yeni kayıt toplam açıklama sayısını taşır. Sessizlik ve yeni istek kendi başına onay sayılmaz. Bu kayıtlar yalnız iş kodu, kabul durumu ve açıklama sayısını taşır.
+
+Açık program `--akis` içinde her okumada kaynağı kontrol eder. Aynı dosyalarda son kısa not tekrar kullanılabilir. Yerel pano da ancak kayıtlar değişince sayfayı yeniden hazırlar. Serbest görev metni saklanmaz.
 
 ## Az metinle devam et
 

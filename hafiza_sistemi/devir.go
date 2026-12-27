@@ -231,6 +231,7 @@ func (d ders) metin(kisa bool) string {
 }
 
 type rapor struct {
+	sonIs   string
 	kaynak  defter
 	sayfa   string
 	devir   is
@@ -321,7 +322,13 @@ func raporHazirla(a ayar) (rapor, error) {
 	}
 	r := rapor{kaynak: f, sayfa: sayfa}
 	if a.devir {
-		r.devir, err = f.devir(hafiza)
+		satirlar, hata := gunluk(hafiza)
+		if hata != nil {
+			return rapor{}, hata
+		}
+		son := satirlar[len(satirlar)-1]
+		r.sonIs = iz(son)
+		r.devir, err = f.devirSatiri(son)
 		if err != nil {
 			return rapor{}, err
 		}
@@ -418,4 +425,46 @@ func (r rapor) normalNot(a ayar) string {
 	fmt.Fprintln(&y, f.turSayimi())
 	fmt.Fprintf(&y, "Tamam: %d aktif ders, çekirdek %d karakter", len(f.liste), utf8.RuneCountInString(sayfa))
 	return y.String()
+}
+
+// İş kodu ve kısa not aynı günlük okumasından gelir. Sürüm, içerik aynı
+// kalsa bile başka bir işin kapatılmasını önlemek için iş kodunu da kapsar.
+func devral(a ayar) (string, error) {
+	r, err := raporHazirla(ayar{devir: true, kisa: true, olcum: true})
+	if err != nil {
+		return "", err
+	}
+	// Önce açıkça devredilmiş dersleri kullan. Silme uyarısı ayrıca korunur.
+	secilen, err := r.kaynak.oner(r.devir.Kalan)
+	if err != nil && len(r.devir.Dersler) == 0 {
+		return "", err
+	}
+	if len(r.devir.Dersler) == 0 {
+		r.devir.Dersler = secilen
+	} else if !slices.ContainsFunc(r.devir.Dersler, func(d ders) bool { return d.No == "D-008" }) {
+		for _, d := range secilen {
+			if d.No == "D-008" {
+				r.devir.Dersler = append(r.devir.Dersler, d)
+			}
+		}
+	}
+	not := r.kisaIcerik()
+	kodlar := make([]string, 0, len(r.devir.Dersler))
+	for _, d := range r.devir.Dersler {
+		kodlar = append(kodlar, d.No)
+		if r.olcum[d.No].incele {
+			not += "\n" + d.No + " • Son devirde ihlal veya uyarı vardı. Önce bu dersi kontrol et."
+		}
+	}
+	metin := "İş " + r.sonIs + "\n" + not
+	if !a.json {
+		return notuSun(metin, a.surum, false), nil
+	}
+	surum := iz(metin)
+	j := veri{"son_is": r.sonIs, "surum": surum, "degisti": surum != a.surum}
+	if surum != a.surum {
+		j["dersler"] = kodlar
+		j["not"] = not
+	}
+	return jsonMetni(j)
 }

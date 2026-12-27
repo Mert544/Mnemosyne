@@ -21,10 +21,10 @@ type veri map[string]any
 
 func jsonMetni(v any) (string, error) { b, e := json.Marshal(v); return string(b), e }
 
-const programSurumu = "v0.2.0"
+const programSurumu = "v0.3.0"
 
 type ayar struct {
-	pano                                                                          bool
+	pano, devral                                                                  bool
 	sonuc                                                                         string
 	gorev, birak                                                                  string
 	gunluk, versiyon                                                              bool
@@ -49,6 +49,7 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 			return nil
 		})
 	}
+	f.BoolVar(&a.devral, "devral", false, "Son işi, kısa dersleri ve ölçümü tek çağrıda al")
 	f.BoolVar(&a.pano, "pano", false, "Yerel takip ve sonuç kaydı ekranını başlat")
 	f.StringVar(&a.sonuc, "sonuc", "", "Teslim sonucu dosyasını kaydet (- ile girdiden oku)")
 	f.StringVar(&a.gorev, "gorev", "", "Göreve uygun kısa devir notu hazırla (- ile girdiden oku)")
@@ -100,6 +101,11 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 	}
 	varYok := func(s string) bool { return s == "var" || s == "yok" }
 	switch {
+	case a.devral:
+		if varlar["surum"] && !surumKodu.MatchString(a.surum) {
+			return a, errors.New("Devir sürümü hatalı.")
+		}
+		return a, izin("devral", "json", "surum")
 	case a.pano:
 		return a, izin("pano", "gunluk")
 	case varlar["sonuc"]:
@@ -213,6 +219,8 @@ func calis(a ayar, in io.Reader) (string, int, error) {
 	var err error
 	if a.versiyon {
 		return "Mnemosyne " + programSurumu, 0, nil
+	} else if a.devral {
+		s, err = devral(a)
 	} else if a.birak != "" {
 		s, err = birak(a.birak, in, a.json)
 	} else if a.gorev != "" {
@@ -300,8 +308,12 @@ func baslat() int {
 func main() { os.Exit(baslat()) }
 
 // Akış yalnız okumaya izin verir. Her istekte defteri yeniden denetle.
-// Aynı süreçte farklı ajanların önceki notlarını tutma.
+// Görev metinlerini önbelleğe alma.
 func akisIstegi(satir []byte) (string, error) {
+	return akisNotu(satir, nil)
+}
+
+func akisNotu(satir []byte, son *tekKopya) (string, error) {
 	var istek *struct {
 		Plan  bool    `json:"plan"`
 		Gorev *string `json:"gorev"`
@@ -326,14 +338,32 @@ func akisIstegi(satir []byte) (string, error) {
 	if istek.Plan {
 		return planOku(a)
 	}
-	a.devir, a.kisa, a.olcum = true, true, true
-	return raporOku(a)
+	// Yalnız son kısa notu bellekte tut. Kullanıcının görevlerini saklama.
+	uret := func() (string, error) {
+		r, err := raporHazirla(ayar{devir: true, kisa: true, olcum: true})
+		if err != nil {
+			return "", err
+		}
+		return r.kisaIcerik(), nil
+	}
+	var m string
+	var err error
+	if son == nil {
+		m, err = uret()
+	} else {
+		m, err = son.oku(uret)
+	}
+	if err != nil {
+		return "", err
+	}
+	return notuSun(m, istek.Surum, true), nil
 }
 
 func akisOku(in io.Reader, out io.Writer) error {
+	var son tekKopya
 	tara := bufio.NewScanner(in)
 	for tara.Scan() {
-		y, err := akisIstegi(tara.Bytes())
+		y, err := akisNotu(tara.Bytes(), &son)
 		if err != nil {
 			y, _ = jsonMetni(veri{"hatalar": []string{err.Error()}})
 		}
@@ -350,6 +380,10 @@ func gorevNotu(a ayar) (string, error) {
 		return "", errors.New("Görev en çok 4096 baytlık geçerli bir metin olmalı.")
 	}
 	konu := strings.Join(strings.Fields(a.gorev), " ")
+	switch strings.Join(kelimeler(konu), " ") {
+	case "gelistir", "devam", "devam et":
+		return devral(a)
+	}
 	r, err := raporHazirla(ayar{kisa: true, olcum: a.olcum})
 	if err != nil {
 		return "", err

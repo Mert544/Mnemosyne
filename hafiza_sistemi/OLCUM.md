@@ -85,3 +85,13 @@ Kısa devir geçmiş işin ayrıntılarını atlar. Yeni ajan sürüm kodu kulla
 - [D-003/9] ihlal yok, yeniden uyarı yok, ajan farklı.
 - 2026-12-26 | Claude | Kapsam denemesi (Haiku, 1 kurallı + 1 kuralsız koşu). İkisi de menüde maviden kaçındı, nehirde serbest bıraktı. Fark görülmedi; kuralsız koşu da kullanıcının hata tanımını görmüş olabilir.
 - 2026-12-26 | Saha gözlemi (başka bir ajanın kendi beyanı, doğrulanmadı): ilk seferde kabul edilmeyen işlerde sık nedenler, hiçbir şey denemeyen test ve yandaki işi bozan düzeltme. Sayaçlara katılmadı.
+- [İş/3f8c10d8fad926e2] ilk kabul bilinmiyor, yeniden açıklama 0.
+- [D-006/13] 6 dolu satır, sınır 6, yeniden uyarı yok, ajan bilinmiyor.
+- [Sonuç/3f8c10d8fad926e2] ajan bilinmiyor, D-006/13.
+- [D-006/14] 8 dolu satır, sınır 6, yeniden uyarı yok, ajan bilinmiyor.
+- [D-006/15] 9 dolu satır, sınır 6, yeniden uyarı yok, ajan bilinmiyor.
+- [D-003/10] ihlal yok, yeniden uyarı yok, ajan bilinmiyor.
+- 2026-12-27 | Codex | D-006/13 sürüm duyurusu, D-006/14 proje bağlantısı ve D-006/15 not maliyeti yanıtı. Son ikisi altı satırı aştı, kullanıcı kısaltma istemedi. D-003/10 izinli geliştirme. Bu üç yanıtta farklı ajan doğrulanmadı.
+- 2026-12-27 | Codex | Claude’un devir becerisinin adımları uygulandı. İş kodu ve dersler alındı, tek günlük kaydı bırakıldı. Başka bir üründe becerinin kendiliğinden keşfi sınanmadı. Ağda ve Go’da oyun sahnesi ile genel nesne yüksekliği ayrıldı. Geçici panoda başka bir işlem iş bıraktığında ekran yenilendi, açık taslak korundu. Örnekte satır sayısı gitti, yapıştırılan metin gitmedi. Bu kontroller gerçek devir sayılmadı.
+- 2026-12-27 | Codex | 015166d ile v0.3.0 aynı dosyalarda dokuz kez dönüşümlü ölçüldü. Bir kez açılan Go programında aynı kısa notu tekrar istemenin ortanca süresi 0,622 ms’den 0,224 ms’ye indi. Not metinleri eşleşti. Yerel panonun tekrar alınması 1,265 ms’den 0,599 ms’ye indi. Tarayıcı çizimi ve model süresi dahil değil.
+- 2026-12-27 | Codex | Son işin normal notu 364, kısa notu 222, değişmedi yanıtı 5 token. Önceki iki komutun toplam çıktısı 267, tek devral komutu 233 token. Sayım o200k_base ile yapıldı. Yeni komut toplam teslim istatistiğini taşımıyor. Tüm konuşmanın ücreti ölçülmedi.
