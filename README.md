@@ -14,11 +14,11 @@ Yeni ajana şu cümle yeterli.
 
 Mevcut kopyada önce `git status` ile yerel çalışmayı kontrol et. Temiz bir `main` dalında `git pull --ff-only origin main` ile güncelle. İki yerde ayrı değişiklikler varsa ikisini de koru. Bitirirken yapılan işi ve sıradaki adımı Günlük’e yaz. Kodla birlikte gönder ve GitHub’da son kaydı doğrula.
 
-## Proje hafızası ve ajan ağı · v0.3.3
+## Proje hafızası ve ajan ağı · v0.3.3.1
 
-[**Hazır paketi indir · Linux, Windows x64 ve macOS (Apple Silicon)**](https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-v0.3.3.zip) · [Sürüm notları](https://github.com/Mert544/Mnemosyne/releases/tag/v0.3.3)
+[**Hazır paketi indir · Linux, Windows x64 ve macOS (Apple Silicon)**](https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-v0.3.3.1.zip) · [Sürüm notları](https://github.com/Mert544/Mnemosyne/releases/tag/v0.3.3.1)
 
-Paket, v0.3.3 yayımlandığı günün kayıtlarını içerir. En son işleri görmek için aşağıdaki güncel takip ekranını kullan.
+Paket, v0.3.3.1 yayımlandığı günün kayıtlarını içerir. En son işleri görmek için aşağıdaki güncel takip ekranını kullan.
 
 [**METRO.html dosyasını indir**](https://raw.githubusercontent.com/Mert544/Mnemosyne/main/METRO.html) ve tarayıcıda aç. Dosya tek başına, internetsiz çalışır. [Üç hattın planı](URUN.md#mnemosyne-merkez) aynı depoda.
 
@@ -142,11 +142,11 @@ P3 aynı kısa notu iki yolla hazırlar. Birinde Mnemosyne her defasında açıl
 
 Sayfa yalnız toplu sayıları taşır; görev metni, kişisel bilgi veya ham `OLCUM.md` satırı içermez. Kayıtlar **iç denemedir; bağımsız doğrulama değildir**. 27 Aralık 2026'daki 4 iç deneme kaydıyla (3'ü v0.3.2, 1'i v0.3.3; darwin/arm64) üretilen [KANIT.html](KANIT.html) sayfasında medyan normal not 370, kısa not 143 token (≈ %61 azalma); iki çağrı 191, tek çağrı 157 token (≈ %18 azalma); değişmeyen not 5 token. D-006 gözlem/ihlal/yeniden uyarı 17/3/0, farklı ajan 2/0/0; teslim kaydı 9 iş, 2 ilk kabul, 7 belirsiz, 0 yeniden açıklama. Küçük örneklemle genelleme yapılmaz.
 
-Bu komut ve sayfa güncel kaynak kodda (`main`) vardır; yayımlanmış v0.3.3 paketinde yoktur.
+Bu komut ve sayfa v0.3.3.1 paketindedir.
 
 ### Bekleyen teslimler, ders karnesi ve devir kartı
 
-Üç komut da yalnız okur; kayıt veya sayaç değiştirmez. Hepsi `--json` kabul eder. Güncel kaynak kodda (`main`) vardır; yayımlanmış v0.3.3 paketinde yoktur.
+Üç komut da yalnız okur; kayıt veya sayaç değiştirmez. Hepsi `--json` kabul eder. v0.3.3.1 paketindedir.
 
 **Otomatik devir:** `./mnemosyne --devral --otomatik --ajan ADIN` üç eki devral yanıtına kendiliğinden ekler; ayrıca `--bekleyen`, `--karne` veya `--devir-karti` çağırmak gerekmez. Metin çıktısı devral notu, bekleyen listesi, ders karnesi ve (adın son günlük yazarından farklıysa) devir kartının arka arkaya hâlidir. `--json` çıktısında aynı bilgiler `bekleyen`, `karne` ve yalnız farklı ajanda `devir_karti` alanlarındadır. `--ajan` verilmezse veya son yazarla aynıysa (büyük/küçük harf farkı sayılmaz) kart eklenmez. `--otomatik` yalnız `--devral` ile kullanılır; `--surum` ile birleşmez. Bütün akış okurdur: dosyalara, sayaca, teslim sonucuna veya kabule yazmaz; yazma adımları yalnız gerçek kanıtla ayrıca çalıştırılır. 27 Aralık 2026'da gerçek dosyalarda `--ajan OpenCode` kart eklemedi (son yazar OpenCode), `--ajan Codex` kartı ekledi; ajansız çıktı 7 bekleyen teslim ve 15 derslik karneyi içerdi. Depodaki `devir-al-birak` becerisi ile bağlı projelere eklenen `mnemosyne` becerisi devralmada bu komutu kullanmayı söyler.
 
@@ -264,6 +264,14 @@ Her uygun yanıtı bir kez say. Aynı numara iki kez yazılmaz. Yanıtın metni 
 Farklı ajan devir kartı sıradaki gözlem numarasını ve kayıt komutunu gösterir; kart yalnız okur. Karttaki komutları yalnız işi gerçekten farklı bir ajan devraldıysa ve dersi aldığını doğruladıysan uygula; kendiliğinden çalıştırma.
 
 Tüm derslerde, işin başka bir ajana geçtiğini ve dersi aldığını doğruladıysan kayda `--ajan farklı` ekle. Aynı ajan olduğu kesinse `--ajan aynı` ekle. Emin değilsen bu seçeneği boş bırak. Bilinmeyenler devir kanıtı sayılmaz.
+
+## Silme ve kanıt bekçisi (D-008, D-001)
+
+Not tek başına yetmediğinde devreye giren kilit katmanıdır: "silmeden sor" dersi yalnız notla tutmadı (ölçümde notlu ajan sormadan sildi). `hafiza_sistemi/bekci/` içindeki bekçi, Claude Code kancası olarak iki şeyi zorlar:
+- **Silme/boşaltma/geri alma komutlarını durdurur** (`rm`, `git reset --hard`, `> dosya` ve sarmalayıcıları dahil). Komut ancak kullanıcı sohbete yalnız `onay <kod>` yazarsa bir kez geçer. Onayı ajan kendisi yazamaz.
+- **Kanıtsız "bitti"yi geri çevirir:** ajan bir dosyayı değiştirip test koşmadan "bitti/düzeldi/çalışıyor" derse bir kez durdurur; "test bekliyor" derse geçer.
+
+Kurulum bir projeye üç dosyayla olur: `bekci.py` → `.claude/hooks/`, `settings-ornek.json` → `.claude/settings.json` (var olanı silmeden), köke `bekci.json` (`{"kontrol": "..."}`). Ayrıntı ve sınırlar `bekci/OKU.md` içinde. `python3 -B sina.py` 112 sahte olayla kendini sınar. **Başka bir projeye kurmadan önce kullanıcıya sor**; bekçi kazaya karşıdır, kötü niyete karşı değil ve ajan dosyaları değiştirirse kapı kalkar. Bu katman isteğe bağlıdır; Mnemosyne'nin okur/yazar komutları onsuz da çalışır.
 
 ## Klasörler
 - Günlük kullanımda ana kaynak HAFIZA.md'dir; program `hafiza_sistemi/` arka odasındaki DERSLER.md ve OLCUM.md'yi denetler.

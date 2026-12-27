@@ -12,6 +12,21 @@ Hedefimiz, bir kez düzeltilen hatanın başka bir ajana geçince de tekrarlanma
 
 Diğer ürün fikirleri beklemede. Yeni bir dala ancak gerçek bir sorunu gösterip bu üç temelden hangisini güçlendirdiğini açıklayabildiğimizde dönelim.
 
+## v0.3.3.1 · Main'de hazır olan pakete girdi + bekçi katmanı
+
+**Geliştirme isteği:** v0.3.3.1 için main'de olup pakette olmayanları yayımla; GitHub'da gerçek test projeleri bulup üstünde dene; bekçi/kilit önerisini de yap.
+
+**Ürün kararı:** Yeni özellik uydurulmadı; v0.3.3'ten sonra main'e eklenen ve test edilenler pakete alındı: `--kanit` (kanıt sayfası), `--bekleyen`/`--karne`/`--devir-karti` (üç okur eklenti), `--devral --otomatik --ajan` (otomatik devir) ve netleştirilmiş ajan promptu. Buna ek olarak, ölçümde "notla tutmadı" görülen D-008 için var olan **bekçi/kilit katmanı** belgelendi ve doğrulandı (`hafiza_sistemi/bekci/`); canlı bir projeye kurulum kullanıcı onayına bırakıldı. Sürüm `programSurumu=v0.3.3.1`; test hattı varsayılanı `v0.3.3.1`.
+
+| Ne yapıldı? | Kanıt (27 Aralık 2026) |
+|---|---|
+| Gerçek GitHub projelerinde deneme | `fatih/color`, `mattn/go-isatty`, `octocat/Spoon-Knife` klonlanıp bağlandı. Otomatik devir (farklı ajan kartı), not bırakma, arama ayrımı (color 1 / go-isatty 0), yanlış proje sonucu reddi, `--hafiza`, pano geçti. |
+| Yeni okur komutları gerçek projede | `--bekleyen` 1 belirsiz teslimi listeledi; `--karne` 4 dersi gösterdi; `--devir-karti` D-001 komutunu verdi; `--kanit` performans verisiyle KANIT.html üretti. |
+| Bekçi doğrulandı | `python3 -B sina.py` 112/112 geçti. İzole denemede `rm onemli.txt` DURDURULDU, dosya kaldı, tek kerelik `onay <kod>` üretildi. |
+| Üç platform derlendi | Linux x64, Windows x64, macOS (Apple Silicon) ikilileri `v0.3.3.1` gösteriyor; `go vet` ve `go test` geçti. |
+
+**Sınırlar:** Gerçek proje denemeleri sentetik notlardır; gerçek teslim/kabul sayacına yazılmadı ve farklı-ajan gözlemi sayılmadı. Bekçi kazaya karşıdır, kötü niyete karşı değil; ajan bekçi dosyalarını değiştirirse kapı kalkar ve komut metniyle silmeyi görür, betik içini görmez. Canlı projeye kurulum ayrı onay ister. Paket SHA-256 ve test hattı koşumu yayım notlarında.
+
 ## v0.3.3 · Veri seti ve test hattı pakette
 
 v0.3.2'den sonra main'e eklenenler bu pakete girdi: `--veri` (kalıcı ölçüm veri seti ve özet), test hattı (iki açık kaynak projede ayrım denemesi) ve becerilerdeki teslim sonucu kaydı adımı. Uygulanabilir adımlar v0.3.2 bölümündeki tabloyla aynıdır; test hattı artık `surum=v0.3.3` ile çalışır. Yayım öncesi gerçek koşumlar VERI.jsonl'e iç deneme olarak eklendi.
@@ -28,13 +43,13 @@ v0.3.2'den sonra main'e eklenenler bu pakete girdi: `--veri` (kalıcı ölçüm 
 | D-006 | 17 gözlem, 3 sınır aşımı, 0 yeniden uyarı; farklı ajan 2 gözlem, 0 ihlal, 0 uyarı |
 | Teslim | 9 kayıtlı iş: 2 ilk kabul, 7 belirsiz, 0 yeniden açıklanan iş, 0 açıklama |
 
-**Sınırlar:** Sayılar kendi koşumlarımızdır; bağımsız doğrulama değildir. Örneklem küçüktür, genelleme veya tasarruf sözü çıkarılamaz. Yalnız program çıktısının token ve yerel süresini ölçer; model yanıtı, konuşma geçmişi, ek okumalar, ağ ve ücret dahil değildir. Sayfa yayımlanmış v0.3.3 paketinde yoktur; kaynak kodda ve `main` dalındadır. Sürüm v0.3.3'te bırakıldı, yeni etiket veya paket çıkarılmadı.
+**Sınırlar:** Sayılar kendi koşumlarımızdır; bağımsız doğrulama değildir. Örneklem küçüktür, genelleme veya tasarruf sözü çıkarılamaz. Yalnız program çıktısının token ve yerel süresini ölçer; model yanıtı, konuşma geçmişi, ek okumalar, ağ ve ücret dahil değildir. Sayfa v0.3.3.1 ile pakete girdi.
 
 **GitHub projesi denemesi (27 Aralık 2026):** `fatih/color` yerel klonunda eklenen 7 API testiyle `go test ./... -cover` yeniden geçti; kapsam %95,0 (önceki %86,6). Değişiklikler yalnız yerel kopyada; upstream'e gönderilmedi.
 
 ## Üç eklenti · `--bekleyen`, `--karne`, `--devir-karti` (main, 27 Aralık 2026)
 
-Üç komut da aynı gerçek dosyaları okur, dosyalara ve sayaçlara yazmaz; `--json` kabul eder. Kaynak kodda ve `main` dalındadır; yayımlanmış v0.3.3 paketinde yoktur. Her biri üç temelden birini güçlendirir: bekleyen kabul listesi Ölç'e, ders karnesi Ölç'e, farklı ajan devir kartı Devret'e.
+Üç komut da aynı gerçek dosyaları okur, dosyalara ve sayaçlara yazmaz; `--json` kabul eder. v0.3.3.1 ile pakete girdi. Her biri üç temelden birini güçlendirir: bekleyen kabul listesi Ölç'e, ders karnesi Ölç'e, farklı ajan devir kartı Devret'e.
 
 | İhtiyaç | Komut | Bugünkü gerçek sonuç (27 Aralık 2026) |
 |---|---|---|
@@ -48,7 +63,7 @@ v0.3.2'den sonra main'e eklenenler bu pakete girdi: `--veri` (kalıcı ölçüm 
 
 **Geliştirme isteği:** Üç eklenti (`--bekleyen`, `--karne`, `--devir-karti`) gerçek devirde kendiliğinden çalışsın; kullanıcı ayrıca söylemesin. Otomatik kısım yalnız okusun; sonuç, sayaç, ders veya kabul yazmasın.
 
-**Ürün kararı:** Devralma tek çağrıda üç eki de getirir: `./mnemosyne --devral --otomatik --ajan ADIN`. `--ajan` verilmezse veya son günlük yazarıyla aynıysa (büyük/küçük harf farkı sayılmaz) devir kartı eklenmez; farklıysa kart kendiliğinden eklenir. `--json` çıktısı `bekleyen`, `karne` ve yalnız farklı ajanda `devir_karti` alanlarını taşır. Mevcut `--devral`, `--bekleyen`, `--karne`, `--devir-karti` çıktıları değişmedi. Depodaki `devir-al-birak` becerisi ve bağlı projelere eklenen `mnemosyne` becerisi devralmada bu komutu kullanmayı, kendi ajan adını `--ajan` ve günlükteki `ajan` alanına aynı yazmayı söyler; eklerin hiçbirini kendiliğinden kaydetmez. Değişiklikler `main` dalındadır; yayımlanmış v0.3.3 paketinde yoktur.
+**Ürün kararı:** Devralma tek çağrıda üç eki de getirir: `./mnemosyne --devral --otomatik --ajan ADIN`. `--ajan` verilmezse veya son günlük yazarıyla aynıysa (büyük/küçük harf farkı sayılmaz) devir kartı eklenmez; farklıysa kart kendiliğinden eklenir. `--json` çıktısı `bekleyen`, `karne` ve yalnız farklı ajanda `devir_karti` alanlarını taşır. Mevcut `--devral`, `--bekleyen`, `--karne`, `--devir-karti` çıktıları değişmedi. Depodaki `devir-al-birak` becerisi ve bağlı projelere eklenen `mnemosyne` becerisi devralmada bu komutu kullanmayı, kendi ajan adını `--ajan` ve günlükteki `ajan` alanına aynı yazmayı söyler; eklerin hiçbirini kendiliğinden kaydetmez. Değişiklikler v0.3.3.1 ile pakete girdi.
 
 | Ne değişti? | Kanıt (27 Aralık 2026) |
 |---|---|
@@ -70,11 +85,11 @@ v0.3.2'den sonra main'e eklenenler bu pakete girdi: `--veri` (kalıcı ölçüm 
 | Devralma ve okur ekler | Prompt `--devral --otomatik --ajan ADIN` komutunu ve eklerin kendiliğinden yazmadığını söylüyor. |
 | Kanıt sınırı | Teslim sonucu ve ders kayıtları yalnız gerçek kanıtla bir kez yazılıyor; sessizlik kabul sayılmıyor. |
 | Kısa yanıt ve kapanış | Yanıt `--yanit` ile denetleniyor; iş sonu `--birak`, `--hafiza`, `--modul gelistirme --guncelle`, `main` ve GitHub doğrulaması sıraya bağlandı. |
-| Değişmeyen sınır | Kod değişmedi; testler ve `--hafiza` geçti. Yayımlanmış v0.3.3 paketi değişmedi. |
+| Değişmeyen sınır | Kod değişmedi; testler ve `--hafiza` geçti. Prompt v0.3.3.1 ile pakete girdi. |
 
 **Kuru deneme (27 Aralık 2026):** Claude CLI haftalık sınırda, Codex oturumsuz olduğu için gerçek farklı ajan denenemedi. Temiz kopyada yeni bir OpenCode oturumu (farklı model) README promptuyla devraldı: `--devral --otomatik`, `--birak`, `--hafiza`, `--modul gelistirme --guncelle` ve `--yanit` kullandı; README, `OLCUM.md` ve `DERSLER.md` değişmedi. İki turda bulunan açıklar prompta işlendi: not varken tekrar çağırmama ve sürüm denetimi, ders kaynağı ile alıntı sınırı, ders defteriyle `HAFIZA.md` Dersler bölümünün birlikte güncellenmesi, emekli işareti, `--sonuc` ile `--kaydet` ayrımı, git/gönderim engelinde zorlamama, komut yoksa satırları elle sayma. Bu kuru deneme gerçek farklı ajan sayılmadı ve ölçümlere yazılmadı.
 
-**Sınırlar:** Bu bir metin iyileştirmesidir; program ajanın kurallara uyduğunu kendiliğinden doğrulamaz. Gerçek uyum ancak farklı ajanın devraldığı işte ölçülür. Değişiklik yalnız `main` dalındadır; yayımlanmış v0.3.3 paketinde yoktur.
+**Sınırlar:** Bu bir metin iyileştirmesidir; program ajanın kurallara uyduğunu kendiliğinden doğrulamaz. Gerçek uyum ancak farklı ajanın devraldığı işte ölçülür. Değişiklik v0.3.3.1 ile pakete girdi.
 
 ## v0.3.2 · Üç platformda tek paket ve kalıcı ölçüm verisi
 
