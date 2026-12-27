@@ -12,6 +12,58 @@ Hedefimiz, bir kez düzeltilen hatanın başka bir ajana geçince de tekrarlanma
 
 Diğer ürün fikirleri beklemede. Yeni bir dala ancak gerçek bir sorunu gösterip bu üç temelden hangisini güçlendirdiğini açıklayabildiğimizde dönelim.
 
+## v0.3.2 · Üç platformda tek paket ve kalıcı ölçüm verisi
+
+### Geliştirme isteği
+
+> Yeni ajan Mac'te programı çalıştıramadı: Go kurulu değildi, hazır paket yalnız Linux ve Windows içindi. Kurulumu sadeleştir. Ölçümler tek seferlik kalmasın; gerçek koşumlardan biriken, tarih ve sürüm etiketli bir veri seti olsun. Pazarlama bu veriyi dürüst etiketle kullansın.
+
+### Ürün kararı
+
+Tek paket üç platformu kapsar; macOS'ta (Apple Silicon) program adı `mnemosyne-macos`. Her performans ölçümü isteğe bağlı olarak kalıcı veri setine eklenir. Veri iç denemedir; bağımsız doğrulama etiketi ürün dışı bir ekibe aittir. Doğrulama ekibi biziz: kullanıcı ve ajanları (Codex, Claude, OpenCode). Kendi aralarındaki gerçek devirler gerçek kanıttır.
+
+**Paket kapsamı:** v0.3.2 ZIP'i macOS ikilisini ve yayım gününün notlarını içerir. `--veri`, test hattı ve becerideki sonuç kaydı adımı v0.3.2 etiketinden sonra main'e eklendi; bir sonraki pakette dağıtılacak.
+
+| Hat | v0.3.2 döneminde yapılan | Kabul ölçütü |
+|---|---|---|
+| Hatırla | İkinci gerçek proje bağlandı: önce Trade_Bot (maliyet endişesiyle bırakıldı, kodu çalıştırılmadı), sonra fatih/color. | Kayıtlar karışmıyor; yanlış proje sonucu reddediliyor. |
+| Devret | macOS ikilisi pakete girdi. Becerilere "teslim sonucunu kaydet" adımı eklendi. İlk yardımsız devir ölçüldü. | Yeni ajan beceriyi kendiliğinden buldu; ilk kabul evet, 0 yeniden açıklama. |
+| Ölç | `--veri` ile kalıcı veri seti ve özet. js-tiktoken ile gerçek token sayımı. Test hattı CI'da. | VERI.jsonl birikiyor; özet medyan veriyor; kayıtlar iç deneme etiketli. |
+
+### Uygulanabilir adımlar
+
+| İş | Komut |
+|---|---|
+| macOS'ta çalıştır | `./mnemosyne-macos --devral` |
+| Test hattını çalıştır | `gh workflow run "Paket denemesi" -f surum=v0.3.2` |
+| İkinci projeyi bağla (bir kez) | `./mnemosyne --bagla KLASÖR` |
+| Bağlı projede devral | `./mnemosyne --kok KLASÖR --devral` |
+| İş bitir, sonucu kaydet | `./mnemosyne --kok KLASÖR --birak KOD --json`, ardından `--sonuc - --json` |
+| Token sayaçlı ölçüm | `MNEMOSYNE_TOKENIZER=/yol/node_modules/js-tiktoken ./mnemosyne --modul performans --guncelle --veri` |
+| Veri özeti | `./mnemosyne --modul performans --veri` (`--json` eklenebilir) |
+
+### Ne gördük? (gerçek koşumlar)
+
+| Soru | Deneme | Gözlem |
+|---|---|---|
+| Mac'te kurulum gerekiyor mu? | macOS ikilisi bu bilgisayarda çalıştırıldı. | devral, hafıza, pano geçti; Go kurulumu gerekmedi. |
+| Linux/Windows paketi çalışıyor mu? | GitHub Actions kendi makinelerinde denedi. | sürüm, devral, hafıza geçti; Linux'ta pano açıldı. Geçici 503 yeniden denemeyle aşıldı. |
+| Projeler karışıyor mu? | Test hattı iki açık kaynak projeyi bağladı. | kayıt ayrımı, arama, yanlış proje reddi geçti. |
+| Yeni ajan yardımsız devralıyor mu? | OpenCode beceriyi kendiliğinden buldu. | ilk kabul evet, 0 açıklama, 5/6 satır, yeniden uyarı yok. |
+| Token kazancı ne? | 3 iç deneme, darwin/arm64, o200k_base. | normal not 370, kısa 143 (%61 az); tek çağrı 157, iki 191 (%18 az); değişmeyen not 5 token. |
+| Gerçek görevde ürün çalışıyor mu? | color projesinde yedi API fonksiyonuna test yazıldı. | kapsam %86,6 → %95,0; ders seçimi, sürüm kontrolü, akis, arama doğru çalıştı. |
+
+### Riskler ve sınırlar
+
+- Intel Mac desteklenmiyor. Linux/Windows CI makinelerinde denendi; gerçek kullanıcı ortamında değil.
+- VERI.jsonl iç denemedir; örneklem küçük (3 kayıt). Genelleme ve tasarruf sözü yok.
+- Token sayacı isteğe bağlıdır; sayaç yoksa karakter sayılır.
+- Test hattı sentetik kayıt kullanır; gerçek teslim sayacına yazılmaz.
+
+### Sıradaki karar
+
+X2'de gerçek devirler biriksin; VERI.jsonl her gerçek koşumda büyüsün. `--veri` ve test hattı bir sonraki pakete girecek. Bağımsız doğrulama ancak ürün dışı bir ekiple mümkün; o zamana dek "kendi gerçek devirlerimiz, N örnek" etiketi kullanılır.
+
 ## v0.3.1 · Birden çok projede aynı ajanın çalışması
 
 ### Geliştirme isteği
