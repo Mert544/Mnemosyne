@@ -94,3 +94,20 @@ func TestKirmiziEskiPythonDerlemesi(t *testing.T) {
 		t.Errorf("%q %v", s, err)
 	}
 }
+
+// Düzenlenebilir kurulu projede kopyanın kodu öne konmalı.
+func TestPythonYollari(t *testing.T) {
+	d := t.TempDir()
+	if y := pythonYollari(d, d); len(y) != 0 {
+		t.Error("Python olmayan proje:", y)
+	}
+	if err := os.WriteFile(filepath.Join(d, "pyproject.toml"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(filepath.Join(d, "src"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if y := pythonYollari(d); len(y) != 2 || y[0] != filepath.Join(d, "src") || y[1] != d {
+		t.Error("src önce gelmeli:", y)
+	}
+}

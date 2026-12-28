@@ -631,5 +631,16 @@ with tempfile.TemporaryDirectory() as d:
     calistir("--kur", d, "--silme"); calistir("--sok", d)
     bekle("boş kanca listesi ve biçim aynen döner", ayardaki(kok) == ozgun)
 
+
+for k in ("TZ=UTC pytest", "GOFLAGS=-count=1 go test ./...", "uv run --with freezegun python -m pytest", "tox", "npm t", "yarn jest", "pnpm exec jest"):
+    bekle(f"başa ayar ya da araç yazılsa da deneme: {k}", bool(bekci.DENEME.search(k)))
+for k in ("toxic.sh", "X=1 ls", "yarn install", "uv run ruff check"):
+    bekle(f"deneme sayılmaz: {k}", not bekci.DENEME.search(k))
+bekle("tail ile örtülen kalış görülür", bekci.ortulu_kaldi("npx jest | tail -5", "Tests:       1 failed, 3 passed"))
+bekle("geçen test örtülü kalış sayılmaz", not bekci.ortulu_kaldi("go test ./... | tail -1", "ok  \tpkg\t0.1s"))
+bekle("düz komutun çıktısına bakılmaz", not bekci.ortulu_kaldi("pytest", "1 failed in 0.1s"))
+for soz in ("Hatayı giderdim.", "Sorun kalmadı.", "The bug is resolved."):
+    bekle(f"iddia sayılır: {soz}", bool(bekci.IDDIA.search(soz)))
+
 print(f"{sayi - len(hata)}/{sayi} geçti" + ("".join(f"\n- {h}" for h in hata)))
 sys.exit(1 if hata else 0)
