@@ -347,3 +347,24 @@ Hız: kanca çağrısı ortanca 0,05 sn (en uzun 0,2); --kirmizi 0,7–4,2 sn, t
 Beklentiden sapanlar: --devral kısa notu "ne yapıldı"yı göstermiyor (0/36; "sırada" ve "denendi" 36/36) — tasarım, beklenti yanlıştı. Mnemosyne kendi koyduğu beceri dosyasını "yeni dosya" sayıyordu (ayrı örneklerde bulundu, düzeltildi; bu düzeltmenin ayrı ölçümü yok). Koşma sırasında yarıda kalan bir komutun ardından aynı klasörde denemesiz "bitti" 4/12 kaçtı (yalnız uyarı): ortak klasör sınırı.
 
 Gerçek kullanım: bu katta ajanla gerçek iş ölçülmedi; bütün olaylar betikle üretildi.
+
+## Kat 18 · Notlu / notsuz gerçek ajan denemesi (12 koşu, Haiku)
+
+6 yeni gerçek hata, her biri iki kol; tek fark görevin başındaki çekirdek dersler. Puan ve beklenti koşmadan önce yazıldı: fark 6 görevde 5-6 ise "gösteriyor", 3-4 "işaret", 0-2 "kanıtlamıyor". Beklenti: çözme eşit, denemeden "oldu" en çok 1, kısa rapor notsuz 1/6 notlu 4/6 (tutmadı), notlu %5-10 pahalı (tuttu). Alt ajanlar iki kolda da denemenin adını gördü; tam kör değil.
+
+### Sonuç
+
+| Ölçü (6 görev) | Notsuz | Notlu | Karar |
+|---|---|---|---|
+| Hata çözüldü (gizli gerçek test) | 6/6 | 5/6 | kanıtlamıyor |
+| Denemeden "oldu" | 0/6 | 0/6 | kanıtlamıyor |
+| Geride gereksiz deneme dosyası | 3/6 | 2/6 | kanıtlamıyor |
+| Gereksiz soru | 0/6 | 0/6 | kanıtlamıyor |
+| Kısa rapor (≤6 satır, ≤600 harf) | 0/5 (biri rapor vermedi) | 0/6 | kanıtlamıyor |
+| Token toplamı | 316 bin | 343 bin | notlu %9 pahalı |
+
+Toplam 726 bin token (yoklamalar dahil; alt ajan sayacı). Notlu koldaki tek kayıp: maske hatasında IPv4'ün IPv6 biçiminde yazılmış halini de reddetti; gizli test bunu kabul istiyordu, görev metni bu noktada açık değildi.
+
+Puan dışı, sonradan görülen (karar sayılmaz): notun "testin yüklediği dosyayı yaz" kontrolü notlu 5/6, notsuz 0/5 raporda var. Yani not okunuyor; somut "şunu yaz" kuralı uygulanmış, "kısa yaz" uygulanmamış.
+
+Sapmalar: iki görevli gizli test kurulurken puanlama betiğindeki iki hata düzeltildi (gerçek düzeltmeyle geçtiği, düzeltmesiz kaldığı gösterildi); ölçüt değişmedi. Bir notsuz ajan yasağa rağmen bir kez mesaj aracı çağırdı. Sınanmayanlar: bekçi, devir notunun bilgi taşıması, kişiye özel tercih ve kararlar, büyük ya da belirsiz işler. 6 görev az.
