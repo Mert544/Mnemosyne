@@ -44,7 +44,7 @@ func tasimaMetni() (string, error) {
 			durum string
 		}{{kalanIzi, "karar"}, {kararIzi, "karar, henüz yapılmadı"}, {uygulaIzi, uygulandi(p.Yapilan)}} {
 			for _, m := range iz.re.FindAllStringSubmatch(p.Yapilan, -1) {
-				if len(kararlar) < 20 && !gorulen[m[1]] && !slices.ContainsFunc(eskiler, func(e string) bool { return strings.Contains(m[1], e) }) {
+				if len(kararlar) < 200 && !gorulen[m[1]] && !slices.ContainsFunc(eskiler, func(e string) bool { return strings.Contains(m[1], e) }) {
 					gorulen[m[1]] = true
 					kararlar = append(kararlar, "- "+m[1]+" ("+iz.durum+"; "+kim+")")
 				}

@@ -156,8 +156,8 @@ func TestKurulumKararOzeti(t *testing.T) {
 		t.Fatalf("yükseltme yanlış: %s", c)
 	}
 	kanca := filepath.ToSlash(filepath.Join(d, ".mnemosyne/kanca.sh"))
-	calistir(kanca, "karar", "Esik 750 TL olsun", "ilk istek")
-	calistir(kanca, "karar", "Desi boleni 3000", "yeni kargo firmasi")
+	calistir(kanca, "karar", "Esik 750 TL olsun", "ilk istek", "--soz", "esik 750 olsun")
+	calistir(kanca, "karar", "Desi boleni 3000", "yeni kargo firmasi", "--soz", "3000e boluyorlar")
 	h := filepath.Join(d, ".mnemosyne/HAFIZA.md")
 	m, err := os.ReadFile(h)
 	if err != nil {
@@ -167,9 +167,22 @@ func TestKurulumKararOzeti(t *testing.T) {
 	if err := os.WriteFile(h, m, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	calistir(kanca, "karar", "Esik 1500 TL olsun", "muhasebe", "--yerine", "750")
+	calistir(kanca, "karar", "Esik 1500 TL olsun", "muhasebe", "--soz", "1.500 yaptık", "--yerine", "750")
+	reddet := func(parca string, args ...string) {
+		c, err := exec.Command("sh", append([]string{kanca, "karar"}, args...)...).CombinedOutput()
+		if err == nil || !strings.Contains(string(c), parca) {
+			t.Errorf("reddedilmedi (%q): %s", parca, c)
+		}
+	}
+	reddet("--soz eksik", "Logo mavi", "istek")
+	// Sözde olmayan gün yazılmaz; ısrar edilirse özette işaretlenir.
+	reddet("cumartesi", "Açık günler salı ile cumartesi", "istek", "--soz", "Pazartesi açmıyoruz")
+	calistir(kanca, "karar", "Açık günler salı ile cumartesi", "istek", "--soz", "Pazartesi açmıyoruz", "--yine")
+	// Aynı konuda ikinci karar, eskisinin yeri söylenmeden yazılmaz.
+	reddet("Aynı konuda", "Desi boleni artik 4000", "istek", "--soz", "4000 olsun")
+	calistir(kanca, "bitti", "Kargo yazildi", "Testler", "unittest")
 	ozet, _ := os.ReadFile(filepath.Join(d, ".mnemosyne/OZET.md"))
-	for metin, olmali := range map[string]bool{"1500": true, "3000": true, "750": false, "Ara is": false} {
+	for metin, olmali := range map[string]bool{"1500": true, "3000": true, "750": false, "Ara is": false, "DOĞRULA: kullanıcının sözünde yok: cumartesi salı": true, "## Sırada\nTestler": true} {
 		if strings.Contains(string(ozet), metin) != olmali {
 			t.Errorf("özette %q yanlış:\n%s", metin, ozet)
 		}

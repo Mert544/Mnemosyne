@@ -28,7 +28,13 @@ Yazmanın kendisi her araçta yönergeyledir; kanca yalnız "dosya değişti, de
 
 ## Defterde ne durur
 
-Başta okunan `OZET.md` kısadır: sıradaki iş, geçerli kararlar ve nedenleri, tutmayan yollar. Geçmiş `HAFIZA.md` içinde kalır, gerekince aranır. Karar konuşulduğu anda `sh .mnemosyne/kanca.sh karar "karar" "neden"` ile yazılır; değişirse `--yerine` ile eskisi geçersiz olur, silinmez. Daha önce kurduysan aynı adımlarla yeniden kur: defter kalır, yönerge yenilenir.
+Başta okunan `OZET.md` kısadır: sıradaki iş, geçerli kararlar ve nedenleri, tutmayan yollar. Geçmiş `HAFIZA.md` içinde kalır. Araç defteri okumadan, tek komutla yazar:
+
+- `kanca.sh karar "karar" "neden" --soz "senin cümlen"`: sözünde olmayan sayı ya da gün eklenmişse yazmaz. Aynı konuda geçerli bir karar varsa sorar (`--yerine` eskisini geçersiz yapar, silmez). Bu iki denetim her durumu yakalamaz.
+- `kanca.sh tutmadi "ne denendi" "neden"`
+- `kanca.sh bitti "ne yapıldı" "sırada ne var" "nasıl denendi"`
+
+Daha önce kurduysan aynı adımlarla yeniden kur: defter kalır, yönerge yenilenir.
 
 ## Sınırlar
 

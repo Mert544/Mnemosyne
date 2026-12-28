@@ -159,7 +159,7 @@ function tasimaMetni(m){
     const kim = p.tarih+" "+p.ajan+eskiImi(p.tarih);
     for (const [re,durum] of [[/\[karar: ([^\]]+)\]/g,"karar"],[/\[karar, yapılmadı: ([^\]]+)\]/g,"karar, henüz yapılmadı"],[/\[karar, uygulandı: ([^\]]+)\]/g, DENENDI.test(p.yapilan)?"uygulandı":"uygulandı deniyor, kanıtı yok"]])
       for (const [,t] of p.yapilan.matchAll(re))
-        if (karar.length<20 && !gorulen.has(t) && !eskiler.some(e=>t.includes(e))){ gorulen.add(t); karar.push(`- ${t} (${durum}; ${kim})`); }
+        if (karar.length<200 && !gorulen.has(t) && !eskiler.some(e=>t.includes(e))){ gorulen.add(t); karar.push(`- ${t} (${durum}; ${kim})`); }
     if (DENENDI.test(p.yapilan) && bitti.length<6 && i>=g.length-12) bitti.push(`- ${p.yapilan.replace(EK,"")} (${kim})`);
     const x = al(/\[tutmadı: ([^\]]+)\]/, p.yapilan);
     if (x && tutmayan.length<10) tutmayan.push(`- ${x} (${kim})`);
