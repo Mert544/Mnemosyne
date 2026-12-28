@@ -30,3 +30,5 @@ jobs:
         run: |
           python -B hafiza_sistemi/bekci/sina.py
           python -B hafiza_sistemi/metro_test.py
+      - name: Kurulum denetimi (adıyla görünsün, atlanırsa belli olsun)
+        run: go test ./hafiza_sistemi -run "DuzDosya|PythonTuzagi" -count=1 -v
