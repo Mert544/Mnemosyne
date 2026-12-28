@@ -107,3 +107,4 @@
 - 2026-12-28 | Claude | v0.3.3.2 hazırlandı: tamirler pakete giriyor, özel proje adı ve alıntılar güncel dosyalardan çıktı, paket tarifi README’ye yazıldı. [D-001, D-004, D-011] | Paketi yükle ve Paket denemesi ile Linux/Windows’ta doğrula.
 - 2026-12-28 | Claude | Hata aşısı ilk dilimi: --asi, --asi-puanla, --asi-karne. Gerçek koşuda D-001 ve D-014 notla da kaldı; ölçüt hatası bulunup düzeltildi. | D-001 ve D-014 için nottan güçlü bir yol bul; v0.3.3.2 sürüm sayfasını aç ve Paket denemesini tetikle.
 - 2026-12-28 | Claude | --kirmizi eklendi: test, düzeltme geri alınınca kalıyor mu? Gerçek örnekte kanıtladı ve boş testi yakaladı. [D-001, D-014] | Komutu zorlayan kilit ve mavi örneği için otomatik kontrol yok. Sürüm sayfası ve Paket denemesi elle tetiklenmeli.
+- 2026-12-28 | Claude | Paket denemesi v0.3.3.2 ile Linux ve Windows’ta geçti. [D-001] | Sürüm sayfası açılmadı. --kirmizi’yi zorlayan kilit ve mavi örneği için otomatik kontrol yok.
