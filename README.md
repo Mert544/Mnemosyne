@@ -105,7 +105,7 @@ Devir ve görev notunda silme dersi her zaman tam gelir; seçilmeyen etkin dersl
 **Kendi ölçüm takımımız:** `./mnemosyne --olcut` sabit sorularla dört ayrı puan verir: hatırlama, devir, zarar (yersiz ders) ve maliyet (harf). Model çağırmaz. `--sakli DOSYA` geliştirirken bakılmayan ikinci takımı ölçer. Modelli sınav ayrıca yapılır.
 
 **Üç küçük ek (deneme aşamasında):**
-- `--gorev "işi anlat" --yer "harita"`: başka yere ait dersler saklanır, yalnız kodları anılır. `--yer` vermezsen dersler gizlenmez, yanına yeri yazılır. Derse `yalniz: her` yazılırsa konu sözcüğü geçmese de gelir.
+- `--gorev "işi anlat" --yer "harita"`: başka yere ait dersler saklanır, yalnız kodları anılır. `yalniz` yazılı dar ders çekirdeğe ve öteki dersler listesine yalnız yeri görevde ya da `--yer`de geçerse girer; konu etiketi tutarsa seçilen ders olarak gelir ve yeri yanında yazılır. Derse `yalniz: her` yazılırsa konu sözcüğü geçmese de gelir.
 - `--taslak -`: `{"soz":"...","yer":"...","durum":"..."}` alır, ders ve alıştırma taslağı yazdırır. Deftere yazmaz; `yer` boş bırakılamaz: bir yer, “her yerde” ya da “belirsiz” yaz. Yeri kuralın cümlesine de yazar. Aynı konudaki eski dersi güvenle bulamaz; var olan kuralları listeler, karar sana ya da ajana kalır.
 - `--ajan-karnesi`: notlu alıştırmalarda ajan başına zayıf dersleri gösterir. Üç koşudan azsa “yetersiz veri” der, ajanları sıralamaz.
 
