@@ -6,8 +6,8 @@ Proje klasöründe:
 
 ```sh
 t=$(mktemp -d)
-curl -fsSL https://raw.githubusercontent.com/Mert544/Mnemosyne/1ccfcdec4bf4b0314967793f752a37bbfe5361be/kurulum/kur.sh -o "$t/kur.sh"
-echo "d7e80c7dccd06a3b795263f45ba0b2149edc2163a6d7694b4713bcbd33e8a220  $t/kur.sh" | sha256sum -c -    # macOS: shasum -a 256 -c -
+curl -fsSL https://raw.githubusercontent.com/Mert544/Mnemosyne/2cf1562906f727194de3f38796d2d1eac4fed8c4/kurulum/kur.sh -o "$t/kur.sh"
+echo "aa92c17366fa9525c4ea7cc13b510b70763388e321045d28af506484c9170ff2  $t/kur.sh" | sha256sum -c -    # macOS: shasum -a 256 -c -
 sh "$t/kur.sh" .                            # yalnız gösterir
 ```
 
