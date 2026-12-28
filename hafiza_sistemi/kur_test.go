@@ -126,3 +126,72 @@ func TestKurulumPythonTuzagiVeKanca(t *testing.T) {
 		}
 	}
 }
+
+// Değişen kararda yalnız yenisi geçerli; eski kararlar çok kayıt sonra da özette kalır.
+func TestKurulumKararOzeti(t *testing.T) {
+	if _, err := exec.LookPath("sh"); err != nil {
+		t.Skip("sh yok")
+	}
+	kur, err := filepath.Abs("../kurulum/kur.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := t.TempDir()
+	calistir := func(args ...string) {
+		if c, err := exec.Command("sh", args...).CombinedOutput(); err != nil {
+			t.Fatalf("%v: %s", err, c)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(d, "AGENTS.md"), []byte("# Benim\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	calistir(kur, d, "--kur")
+	// Eski sürümün bölümü yenisiyle değişirken AGENTS.md içeri alınmaya devam eder.
+	claude := filepath.Join(d, "CLAUDE.md")
+	if err := os.WriteFile(claude, []byte("<!-- mnemosyne:basla -->\neski\n<!-- mnemosyne:bitir -->\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	calistir(kur, d, "--kur")
+	if c, _ := os.ReadFile(claude); !strings.Contains(string(c), "@AGENTS.md") || !strings.Contains(string(c), "OZET.md") || strings.Contains(string(c), "eski") {
+		t.Fatalf("yükseltme yanlış: %s", c)
+	}
+	kanca := filepath.ToSlash(filepath.Join(d, ".mnemosyne/kanca.sh"))
+	calistir(kanca, "karar", "Esik 750 TL olsun", "ilk istek")
+	calistir(kanca, "karar", "Desi boleni 3000", "yeni kargo firmasi")
+	h := filepath.Join(d, ".mnemosyne/HAFIZA.md")
+	m, err := os.ReadFile(h)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m = append(m, strings.Repeat("- 2026-01-02 | a | Ara is. | Devam.\n", 30)...)
+	if err := os.WriteFile(h, m, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	calistir(kanca, "karar", "Esik 1500 TL olsun", "muhasebe", "--yerine", "750")
+	ozet, _ := os.ReadFile(filepath.Join(d, ".mnemosyne/OZET.md"))
+	for metin, olmali := range map[string]bool{"1500": true, "3000": true, "750": false, "Ara is": false} {
+		if strings.Contains(string(ozet), metin) != olmali {
+			t.Errorf("özette %q yanlış:\n%s", metin, ozet)
+		}
+	}
+	// Go'nun taşınabilir sayfası da aynı kararları geçerli sayar.
+	eski, _ := os.Getwd()
+	if err := os.Chdir(filepath.Join(d, ".mnemosyne")); err != nil {
+		t.Fatal(err)
+	}
+	sayfa, err := tasimaMetni()
+	if e := os.Chdir(eski); e != nil {
+		t.Fatal(e)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	sayfa, _, _ = strings.Cut(sayfa, "## İşi bırakırken")
+	if !strings.Contains(sayfa, "1500") || !strings.Contains(sayfa, "3000") || strings.Contains(sayfa, "750") {
+		t.Errorf("sayfada kararlar yanlış:\n%s", sayfa)
+	}
+	if web := webCalistir(t, `process.stdout.write(tasimaMetni(G.m).metin.split("## İşi bırakırken")[0])`,
+		map[string]string{"m": strings.ReplaceAll(func() string { b, _ := os.ReadFile(h); return string(b) }(), "\r\n", "\n")}); !strings.Contains(web, "1500") || !strings.Contains(web, "3000") || strings.Contains(web, "750") {
+		t.Errorf("web sayfasında kararlar yanlış:\n%s", web)
+	}
+}

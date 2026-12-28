@@ -19,12 +19,16 @@ Sökmek: `sh .mnemosyne/kur.sh . --sok` (defter silinmez).
 
 | Araç | Başta okuma | İş bitince denetim |
 |---|---|---|
-| Claude Code | CLAUDE.md defteri içeri alır | Stop kancası bir kez hatırlatır |
-| Codex | AGENTS.md "oku" der (rica); SessionStart kancası kısasını verir | Stop kancası. İkisi de /hooks ile onay ister |
-| Gemini CLI | GEMINI.md defteri içeri alır | AfterAgent kancası |
+| Claude Code | CLAUDE.md özeti içeri alır | Stop kancası bir kez hatırlatır |
+| Codex | AGENTS.md "oku" der (rica); SessionStart kancası özeti verir | Stop kancası. İkisi de /hooks ile onay ister |
+| Gemini CLI | GEMINI.md özeti içeri alır | AfterAgent kancası |
 | Kanca desteklemeyen araç | AGENTS.md "oku" der (rica) | yok (rica) |
 
 Yazmanın kendisi her araçta yönergeyledir; kanca yalnız "dosya değişti, defter değişmedi" durumunu yakalar. Yalnız konuşulan bir kararı yakalayamaz.
+
+## Defterde ne durur
+
+Başta okunan `OZET.md` kısadır: sıradaki iş, geçerli kararlar ve nedenleri, tutmayan yollar. Geçmiş `HAFIZA.md` içinde kalır, gerekince aranır. Karar konuşulduğu anda `sh .mnemosyne/kanca.sh karar "karar" "neden"` ile yazılır; değişirse `--yerine` ile eskisi geçersiz olur, silinmez. Daha önce kurduysan aynı adımlarla yeniden kur: defter kalır, yönerge yenilenir.
 
 ## Sınırlar
 

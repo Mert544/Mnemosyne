@@ -102,12 +102,12 @@ func birakSatiri(in io.Reader, ozetler ...*[]string) (string, error) {
 	if len(b) > sinir {
 		return "", errors.New("Devir girdisi en çok 8192 baytlık UTF-8 metni olmalı.")
 	}
-	bozuk := errors.New("Tek JSON nesnesinde ajan, yapilan ve kalan gerekli. Yalnız dersler, yer, karar, uygulanan, kanit, belirti, tutmayan, not ve dosyalar isteğe bağlı.")
+	bozuk := errors.New("Tek JSON nesnesinde ajan, yapilan ve kalan gerekli. Yalnız dersler, yer, karar, gecersiz, uygulanan, kanit, belirti, tutmayan, not ve dosyalar isteğe bağlı.")
 	d := json.NewDecoder(bytes.NewReader(b))
 	if t, err := d.Token(); err != nil || t != json.Delim('{') {
 		return "", bozuk
 	}
-	sinirlar := map[string]int{"ajan": 40, "yapilan": 240, "kalan": 240, "yer": 40, "karar": 160, "uygulanan": 160, "kanit": 80, "belirti": 160, "tutmayan": 80, "not": 400}
+	sinirlar := map[string]int{"ajan": 40, "yapilan": 240, "kalan": 240, "yer": 40, "karar": 160, "gecersiz": 240, "uygulanan": 160, "kanit": 80, "belirti": 160, "tutmayan": 80, "not": 400}
 	alan := map[string]string{}
 	var dersler, tasan []string
 	for d.More() {
@@ -175,6 +175,7 @@ func birakSatiri(in io.Reader, ozetler ...*[]string) (string, error) {
 	// Kapsam, henüz yapılmayan karar ve deneme kanıtı yapılan işin yanında durur.
 	for _, ek := range []struct{ ad, once, sonra string }{
 		{"yer", "yalnız ", "; dışında ne değişti, bak"},
+		{"gecersiz", "geçersiz: ", ""},
 		{"karar", "karar, yapılmadı: ", ""},
 		{"uygulanan", "karar, uygulandı: ", ""},
 		{"kanit", "denendi: ", ""},
@@ -187,7 +188,7 @@ func birakSatiri(in io.Reader, ozetler ...*[]string) (string, error) {
 			continue
 		}
 		if ek.ad != "yer" && strings.ContainsAny(v, "[]") {
-			return "", errors.New("Karar, uygulanan, kanıt, belirti, tutmayan ve not alanında köşeli ayraç kullanma.")
+			return "", errors.New("Karar, geçersiz, uygulanan, kanıt, belirti, tutmayan ve not alanında köşeli ayraç kullanma.")
 		}
 		alan["yapilan"] += " [" + ek.once + v + ek.sonra + "]"
 	}
@@ -320,10 +321,12 @@ type rapor struct {
 var (
 	yerSiniri  = regexp.MustCompile(`\[yalnız ([^;\]]+); dışında`)
 	kararIzi   = regexp.MustCompile(`\[karar, yapılmadı: ([^\]]+)\]`)
+	kalanIzi   = regexp.MustCompile(`\[karar: ([^\]]+)\]`)
+	gecersiz   = regexp.MustCompile(`\[geçersiz: ([^\]]+)\]`)
 	uygulaIzi  = regexp.MustCompile(`\[karar, uygulandı: ([^\]]+)\]`)
 	serbestIzi = regexp.MustCompile(`\[not: ([^\]]+)\]`)
 	tutmadiIzi = regexp.MustCompile(`\[tutmadı: ([^\]]+)\]`)
-	ekIzi      = regexp.MustCompile(` *\[(?:yalnız |karar, yapılmadı: |karar, uygulandı: |denendi: |tutmadı: |belirti: |not: |D-[0-9]{3})[^\]]*\]`)
+	ekIzi      = regexp.MustCompile(` *\[(?:yalnız |karar: |geçersiz: |karar, yapılmadı: |karar, uygulandı: |denendi: |tutmadı: |belirti: |not: |D-[0-9]{3})[^\]]*\]`)
 	denendiIzi = regexp.MustCompile(`\[denendi: ([^\]]+)\]`)
 )
 

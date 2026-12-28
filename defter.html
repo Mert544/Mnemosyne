@@ -89,8 +89,8 @@ label{display:block;margin:8px 0 4px;font-size:14px}
 <script>
 "use strict";
 // Kurallar hafiza_sistemi/devir.go ve tasi.go ile aynıdır; defter_web_test.go ikisini karşılaştırır.
-const SINIR = {ajan:40, yapilan:240, kalan:240, yer:40, karar:160, uygulanan:160, kanit:80, belirti:160, tutmayan:80, not:400};
-const AD = {ajan:"Kim yaptı", yapilan:"Ne yapıldı", kalan:"Sırada ne var", yer:"Yalnız nerede geçerli", karar:"Karar (henüz yapılmadı)", uygulanan:"Karar (uygulandı)", kanit:"Nasıl denendi", belirti:"Sorun nasıl görünüyordu", tutmayan:"Tutmayan yol", not:"Sonrakine not"};
+const SINIR = {ajan:40, yapilan:240, kalan:240, yer:40, karar:160, gecersiz:240, uygulanan:160, kanit:80, belirti:160, tutmayan:80, not:400};
+const AD = {ajan:"Kim yaptı", yapilan:"Ne yapıldı", kalan:"Sırada ne var", yer:"Yalnız nerede geçerli", karar:"Karar (henüz yapılmadı)", gecersiz:"Artık geçerli olmayan eski karar", uygulanan:"Karar (uygulandı)", kanit:"Nasıl denendi", belirti:"Sorun nasıl görünüyordu", tutmayan:"Tutmayan yol", not:"Sonrakine not"};
 
 function temizMetin(m){ return m.replace(/^\ufeff/,"").replace(/\r\n?/g,"\n"); }
 function bolum(m, baslik){
@@ -145,25 +145,28 @@ function gizle(m){
   return {metin:m, sayi:n};
 }
 
-const EK = / *\[(?:yalnız |karar, yapılmadı: |karar, uygulandı: |denendi: |tutmadı: |belirti: |not: |D-\d{3})[^\]]*\]/g;
+const EK = / *\[(?:yalnız |karar: |geçersiz: |karar, yapılmadı: |karar, uygulandı: |denendi: |tutmadı: |belirti: |not: |D-\d{3})[^\]]*\]/g;
 const al = (re,s) => { const m = s.match(re); return m ? m[1] : ""; };
 const DENENDI = /\[denendi: ([^\]]+)\]/;
 
 function eskiImi(tarih){ return Date.now() - new Date(tarih+"T00:00:00").getTime() > 30*864e5 ? ", ESKİ: doğrula" : ""; }
 function tasimaMetni(m){
-  const g = gunluk(m), son = isiAyir(g[g.length-1]);
-  const karar=[], tutmayan=[], bitti=[];
-  for (let i=g.length-1; i>=0 && i>=g.length-12; i--){
+  const g = gunluk(m);
+  let son = isiAyir(g[g.length-1]);
+  const karar=[], tutmayan=[], bitti=[], eskiler=[], gorulen=new Set();
+  for (let i=g.length-1; i>=0; i--){
     const p = isiAyir(g[i]); if (!p) continue;
     const kim = p.tarih+" "+p.ajan+eskiImi(p.tarih);
-    let x = al(/\[karar, yapılmadı: ([^\]]+)\]/, p.yapilan);
-    if (x && karar.length<8) karar.push(`- ${x} (karar, henüz yapılmadı; ${kim})`);
-    x = al(/\[karar, uygulandı: ([^\]]+)\]/, p.yapilan);
-    if (x && karar.length<8) karar.push(`- ${x} (${DENENDI.test(p.yapilan)?"uygulandı":"uygulandı deniyor, kanıtı yok"}; ${kim})`);
-    if (DENENDI.test(p.yapilan) && bitti.length<6) bitti.push(`- ${p.yapilan.replace(EK,"")} (${kim})`);
-    x = al(/\[tutmadı: ([^\]]+)\]/, p.yapilan);
-    if (x && tutmayan.length<6) tutmayan.push(`- ${x} (${kim})`);
+    for (const [re,durum] of [[/\[karar: ([^\]]+)\]/g,"karar"],[/\[karar, yapılmadı: ([^\]]+)\]/g,"karar, henüz yapılmadı"],[/\[karar, uygulandı: ([^\]]+)\]/g, DENENDI.test(p.yapilan)?"uygulandı":"uygulandı deniyor, kanıtı yok"]])
+      for (const [,t] of p.yapilan.matchAll(re))
+        if (karar.length<20 && !gorulen.has(t) && !eskiler.some(e=>t.includes(e))){ gorulen.add(t); karar.push(`- ${t} (${durum}; ${kim})`); }
+    if (DENENDI.test(p.yapilan) && bitti.length<6 && i>=g.length-12) bitti.push(`- ${p.yapilan.replace(EK,"")} (${kim})`);
+    const x = al(/\[tutmadı: ([^\]]+)\]/, p.yapilan);
+    if (x && tutmayan.length<10) tutmayan.push(`- ${x} (${kim})`);
+    for (const [,e] of p.yapilan.matchAll(/\[geçersiz: ([^\]]+)\]/g)) if ([...e].length>=12) eskiler.push(e);
   }
+  const is = g.map(isiAyir).filter(p=>p && p.yapilan.replace(EK,"")!=="Karar kaydı.").pop();
+  if (is) son = {...is, kalan: son.kalan};
   let b = `# Devir paketi
 
 Bu sayfa tek başına yeter; bir program kurman ya da komut bilmen gerekmez. Sen bu projeyi kaldığı yerden sürdüreceksin.
@@ -187,8 +190,8 @@ Bu sayfa tek başına yeter; bir program kurman ya da komut bilmen gerekmez. Sen
   yaz("Projenin kalıcı notları", bolum(m,"## Plan").split("\n").filter(s=>s.startsWith("- ")).slice(0,8).map(s=>{const r=[...s]; return r.length>200 ? r.slice(0,200).join("")+"…" : s;}));
   yaz("Kullanıcının kuralları", bolum(m,"## Dersler").split("\n").filter(s=>/^- \[D-\d{3}\]/.test(s)).slice(0,12).map(s=>"- "+s.replace(/^- \[D-\d{3}\] /,"").split(" Kontrol:")[0]));
   b += "\n## İşi bırakırken\nUzun işte her önemli adımdan sonra, en geç yanıtının sonunda şu bloğu doldurup ver; sohbet sınırı dolarsa sona kalmayabilir. Bilmediğin alanı boş bırak; kişisel bilgi yazma.\n```json\n" +
-    `{"kod":"${iz(g[g.length-1])}", "ajan":"", "yapilan":"", "kalan":"", "karar":"", "uygulanan":"", "kanit":"", "tutmayan":"", "not":""}` +
-    "\n```\n\"karar\" ve \"uygulanan\" alanına nedenini de yaz. \"not\": başka alana sığmayan ama sonrakinin bilmesi gereken şey. \"kod\"u değiştirme.\n" +
+    `{"kod":"${iz(g[g.length-1])}", "ajan":"", "yapilan":"", "kalan":"", "karar":"", "gecersiz":"", "uygulanan":"", "kanit":"", "tutmayan":"", "not":""}` +
+    "\n```\n\"karar\" ve \"uygulanan\" alanına nedenini de yaz. Bir karar değiştiyse eskisinin metnini \"gecersiz\" alanına aynen kopyala. \"not\": başka alana sığmayan ama sonrakinin bilmesi gereken şey. \"kod\"u değiştirme.\n" +
     "Sınırlar (harf): yapilan ve kalan 240; karar ve uygulanan 160; kanit ve tutmayan 80; not 400; ajan 40. Köşeli ayraç ve dikey çizgi kullanma.\n";
   const t = gizle(b);
   return {metin:t.metin, sayi:t.sayi};
@@ -230,7 +233,7 @@ function kayitKur(m, cevap, tarih){
   if (hatalar.length) return {hatalar};
   if (!a.kanit) uyarilar.push("Nasıl denendiği yazmıyor: bu iş \"yapıldı\" diye kanıtlı sayılmayacak.");
   let y = a.yapilan;
-  for (const [ad,once,sonra] of [["yer","yalnız ","; dışında ne değişti, bak"],["karar","karar, yapılmadı: ",""],["uygulanan","karar, uygulandı: ",""],["kanit","denendi: ",""],["tutmayan","tutmadı: ",""],["belirti","belirti: ",""],["not","not: ",""]])
+  for (const [ad,once,sonra] of [["yer","yalnız ","; dışında ne değişti, bak"],["gecersiz","geçersiz: ",""],["karar","karar, yapılmadı: ",""],["uygulanan","karar, uygulandı: ",""],["kanit","denendi: ",""],["tutmayan","tutmadı: ",""],["belirti","belirti: ",""],["not","not: ",""]])
     if (a[ad]) y += ` [${once}${a[ad]}${sonra}]`;
   return {hatalar:[], uyarilar, alanlar:a, satir:`- ${tarih} | ${a.ajan} | ${y} | ${a.kalan}`};
 }

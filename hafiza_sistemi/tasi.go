@@ -30,26 +30,45 @@ func tasimaMetni() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	var kararlar, tutmayan, bitti []string
-	// En yeni önde, son 12 kayıttan.
-	for i := len(satirlar) - 1; i >= 0 && i >= len(satirlar)-12; i-- {
+	var kararlar, tutmayan, bitti, eskiler []string
+	gorulen := map[string]bool{}
+	// Kararlar ve tutmayan yollar Günlük'ün tamamından gelir; yerine yenisi geçen yazılmaz.
+	for i := len(satirlar) - 1; i >= 0; i-- {
 		p, err := isiAyir(satirlar[i])
 		if err != nil {
 			continue
 		}
 		kim := p.Tarih + " " + p.Ajan + eskiImi(p.Tarih, time.Now())
-		if m := kararIzi.FindStringSubmatch(p.Yapilan); m != nil && len(kararlar) < 8 {
-			kararlar = append(kararlar, "- "+m[1]+" (karar, henüz yapılmadı; "+kim+")")
-		}
-		if m := uygulaIzi.FindStringSubmatch(p.Yapilan); m != nil && len(kararlar) < 8 {
-			kararlar = append(kararlar, "- "+m[1]+" ("+uygulandi(p.Yapilan)+"; "+kim+")")
+		for _, iz := range []struct {
+			re    *regexp.Regexp
+			durum string
+		}{{kalanIzi, "karar"}, {kararIzi, "karar, henüz yapılmadı"}, {uygulaIzi, uygulandi(p.Yapilan)}} {
+			for _, m := range iz.re.FindAllStringSubmatch(p.Yapilan, -1) {
+				if len(kararlar) < 20 && !gorulen[m[1]] && !slices.ContainsFunc(eskiler, func(e string) bool { return strings.Contains(m[1], e) }) {
+					gorulen[m[1]] = true
+					kararlar = append(kararlar, "- "+m[1]+" ("+iz.durum+"; "+kim+")")
+				}
+			}
 		}
 		// Yalnız denendiği yazılan iş "bitti" sayılır; yazılı olsa da yinelenmesin diye ayrı durur.
-		if denendiIzi.MatchString(p.Yapilan) && len(bitti) < 6 {
+		if denendiIzi.MatchString(p.Yapilan) && len(bitti) < 6 && i >= len(satirlar)-12 {
 			bitti = append(bitti, "- "+ekIzi.ReplaceAllString(p.Yapilan, "")+" ("+kim+")")
 		}
-		if m := tutmadiIzi.FindStringSubmatch(p.Yapilan); m != nil && len(tutmayan) < 6 {
+		if m := tutmadiIzi.FindStringSubmatch(p.Yapilan); m != nil && len(tutmayan) < 10 {
 			tutmayan = append(tutmayan, "- "+m[1]+" ("+kim+")")
+		}
+		for _, m := range gecersiz.FindAllStringSubmatch(p.Yapilan, -1) {
+			if len([]rune(m[1])) >= 12 {
+				eskiler = append(eskiler, m[1])
+			}
+		}
+	}
+	// Yalnız karar yazan satır "en son yapılan iş" yerine geçmesin.
+	for i := len(satirlar) - 1; i >= 0; i-- {
+		if p, err := isiAyir(satirlar[i]); err == nil && ekIzi.ReplaceAllString(p.Yapilan, "") != "Karar kaydı." {
+			p.Kalan = son.Kalan
+			son = p
+			break
 		}
 	}
 	var b strings.Builder
@@ -109,8 +128,8 @@ Bu sayfa tek başına yeter; bir program kurman ya da komut bilmen gerekmez. Sen
 		bolumYaz("Kullanıcının kuralları", s[:min(len(s), 12)])
 	}
 	b.WriteString("\n## İşi bırakırken\nUzun işte her önemli adımdan sonra, en geç yanıtının sonunda şu bloğu doldurup ver; sohbet sınırı dolarsa sona kalmayabilir. Bilmediğin alanı boş bırak; kişisel bilgi yazma.\n```json\n" +
-		`{"kod":"` + isKodu(satirlar[len(satirlar)-1]) + `", "ajan":"", "yapilan":"", "kalan":"", "karar":"", "uygulanan":"", "kanit":"", "tutmayan":"", "not":""}` +
-		"\n```\n\"karar\" ve \"uygulanan\" alanına nedenini de yaz. \"not\": başka alana sığmayan ama sonrakinin bilmesi gereken şey. \"kod\"u değiştirme.\n" +
+		`{"kod":"` + isKodu(satirlar[len(satirlar)-1]) + `", "ajan":"", "yapilan":"", "kalan":"", "karar":"", "gecersiz":"", "uygulanan":"", "kanit":"", "tutmayan":"", "not":""}` +
+		"\n```\n\"karar\" ve \"uygulanan\" alanına nedenini de yaz. Bir karar değiştiyse eskisinin metnini \"gecersiz\" alanına aynen kopyala. \"not\": başka alana sığmayan ama sonrakinin bilmesi gereken şey. \"kod\"u değiştirme.\n" +
 		"Sınırlar (harf): yapilan ve kalan 240; karar ve uygulanan 160; kanit ve tutmayan 80; not 400; ajan 40. Köşeli ayraç ve dikey çizgi kullanma.\n")
 	b.WriteString("Kullanıcıya not: yanıtı cevap.txt olarak kaydedip `mnemosyne --al cevap.txt` çalıştır ya da defter.html sayfasına yapıştır.\n")
 	sayfa, gizlenen := gizle(b.String())
