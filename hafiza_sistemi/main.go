@@ -35,6 +35,7 @@ type ayar struct {
 	bekleyen, karne, devirKarti                                                                bool
 	asi, asiKarne                                                                              bool
 	ajanKarnesi                                                                                bool
+	tazelik                                                                                    bool
 	taslak, yer                                                                                string
 	asiPuanla                                                                                  string
 	kirmizi, dosya                                                                             string
@@ -106,6 +107,7 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 	f.StringVar(&a.dosya, "dosya", "", "--kirmizi için düzeltmeyi içeren dosyalar, virgülle")
 	f.StringVar(&a.taslak, "taslak", "", "Kullanıcının sözünden ders taslağı (- ile girdiden; deftere yazmaz)")
 	f.BoolVar(&a.ajanKarnesi, "ajan-karnesi", false, "Ajan başına zayıf dersler (notlu alıştırmalar)")
+	f.BoolVar(&a.tazelik, "tazelik", false, "Eskimiş olabilecek dersleri göster (değiştirmez)")
 	f.StringVar(&a.yer, "yer", "", "--gorev ile: çalıştığın yer (ekran, parça); başka yere ait dersler saklanır")
 	f.StringVar(&a.kok, "kok", "", "Proje veya Mnemosyne defterinin yolu")
 	if err := f.Parse(args); err != nil {
@@ -201,6 +203,8 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 			return a, errors.New("Sözü girdiden ver: --taslak -")
 		}
 		return a, izin("taslak")
+	case a.tazelik:
+		return a, izin("tazelik")
 	case a.ajanKarnesi:
 		return a, izin("ajan-karnesi")
 	case a.asi:
@@ -309,10 +313,12 @@ func calis(a ayar, in io.Reader) (string, int, error) {
 	if a.kanit {
 		return kanitKomutu(a)
 	}
-	if a.taslak != "" || a.ajanKarnesi {
+	if a.taslak != "" || a.ajanKarnesi || a.tazelik {
 		var s string
 		var err error
-		if a.ajanKarnesi {
+		if a.tazelik {
+			s, err = tazelikKomutu()
+		} else if a.ajanKarnesi {
 			s, err = ajanKarnesiKomutu()
 		} else {
 			s, err = taslakKomutu(in)

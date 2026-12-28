@@ -3,6 +3,7 @@ package main
 import (
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestUcKucukParca(t *testing.T) {
@@ -60,6 +61,19 @@ func TestBirdenCokYerdenBiriYeter(t *testing.T) {
 	for yer, beklenen := range map[string]bool{"kış haritası": true, "kum haritası": true, "orman haritası": false} {
 		if d.yerinde(nil, kelimeler(yer)) != beklenen {
 			t.Errorf("%s: %v", yer, d.yalniz)
+		}
+	}
+}
+
+func TestTazelikYalnizGosterir(t *testing.T) {
+	bugun := time.Date(2026, 2, 1, 0, 0, 0, 0, time.UTC)
+	eski := ders{No: "D-001", son: bugun.AddDate(0, 0, -30)}
+	yeni := ders{No: "D-002", son: bugun}
+	f := defter{liste: []ders{eski, yeni}}
+	s := f.tazelik(bugun, []asi{{Ders: "D-002"}}, nil, map[string]string{"D-002": "x"})
+	for _, beklenen := range []string{"D-001 (30 gün)", "yeniden sınanmadı: D-002", "Yeni ya da değişen ders"} {
+		if !strings.Contains(s, beklenen) {
+			t.Errorf("%q yok:\n%s", beklenen, s)
 		}
 	}
 }

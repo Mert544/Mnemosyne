@@ -207,3 +207,55 @@ func ajanKarnesiKomutu() (string, error) {
 	}
 	return ajanKarnesi(s, dersIzleri()), nil
 }
+
+const bayatGun = 14
+
+// tazelik eskimiş olabilecek dersleri gösterir. Hiçbir şeyi değiştirmez:
+// emekliye ayırma ve anlam değişikliği insanın kararıdır.
+func (f defter) tazelik(bugun time.Time, asilar []asi, sonuclar []asiSonucu, izler map[string]string) string {
+	var sessiz, sinanmamis, yeni []string
+	for _, d := range f.liste {
+		gun := int(bugun.Sub(d.son).Hours() / 24)
+		if gun >= bayatGun && d.denk == 0 {
+			sessiz = append(sessiz, fmt.Sprintf("%s (%d gün)", d.No, gun))
+		}
+		if gun <= 1 {
+			yeni = append(yeni, d.No)
+		}
+		i := slices.IndexFunc(asilar, func(a asi) bool { return a.Ders == d.No })
+		if i >= 0 && !slices.ContainsFunc(sonuclar, func(s asiSonucu) bool {
+			return s.Ders == d.No && s.No == asilar[i].No && s.Kol == "notlu" && s.Surum == izler[d.No]
+		}) {
+			sinanmamis = append(sinanmamis, d.No)
+		}
+	}
+	satir := func(baslik string, l []string) string {
+		if len(l) == 0 {
+			return ""
+		}
+		return "\n" + baslik + ": " + strings.Join(l, ", ")
+	}
+	s := satir("Uzun süredir gözlem yok (emeklilik için kullanıcıya öner)", sessiz) +
+		satir("Metni değişti, yeniden sınanmadı", sinanmamis) +
+		satir("Yeni ya da değişen ders (eski derslerle çelişiyor mu, oku)", yeni)
+	if s == "" {
+		return "Tazelik: bakılacak bir şey yok."
+	}
+	return "Tazelik önerileri (hiçbir şey değiştirilmedi):" + s
+}
+
+func tazelikKomutu() (string, error) {
+	f, err := defterOku()
+	if err != nil {
+		return "", err
+	}
+	asilar, err := jsonSatirlari[asi](asiYolu)
+	if err != nil {
+		return "", err
+	}
+	sonuclar, err := jsonSatirlari[asiSonucu](asiSonucYolu)
+	if err != nil {
+		return "", err
+	}
+	return f.tazelik(time.Now().UTC(), asilar, sonuclar, dersIzleri()), nil
+}

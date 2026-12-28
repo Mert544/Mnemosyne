@@ -136,7 +136,7 @@ yakaladi: 0
 denk: 0
 son: 2026-12-28
 
-## D-012 | aktif
+## D-012 | emekli
 etiket: saas metro durak
 kural: SaaS araştırmasına süre koyma; durakları bulguyla bağla.
 kontrol: Her durakta soru, kanıt, bağlantı.
@@ -171,7 +171,7 @@ yakaladi: 0
 denk: 0
 son: 2026-12-26
 
-## D-015 | aktif
+## D-015 | emekli
 etiket: mnemosyne otomasyon arayüz ağ
 yalniz: mnemosyne
 kural: Üç temeli ağda göster.

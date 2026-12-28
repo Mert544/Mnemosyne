@@ -12,7 +12,5 @@ Teslimden önce her maddeyi uygula. Kullanıcı bir şeyi düzeltirse DERSLER.md
 - [D-008] Silmeden önce sor. Kontrol: Listele, onay cümlesini alıntıla; dışındaysa sor. Kapsam: açıkça onaylananı yeniden sorma.
 - [D-009] Kullanıcı yazılım bilmiyor; çocuğa anlatır gibi anlat. Kontrol: Açıklanmamış terim 0 mı? Seçeneğin kazancını yaz. Kapsam: ona yazarken; kod ve dosyada değil.
 - [D-010] Arızayı nedenini bulmadan kapatma. Kontrol: "Geçiciydi" diyorsan nedenini ya da ne denediğini yaz. Kapsam: hata görülen işler.
-- [D-012] SaaS araştırmasına süre koyma; durakları bulguyla bağla. Kontrol: Her durakta soru, kanıt, bağlantı. Kapsam: Ajanlara SaaS araştırması.
 - [D-013] Ar-Ge'de önce kayıtlı bulguya bak. Kontrol: Kayıtta ara, satırı yaz; yeni kanıt yoksa deneyi tekrarlama. Kapsam: Ar-Ge.
 - [D-014] Sözü kural yapmadan sınırını belirle. Kontrol: Derse yer, süre, neden yaz; fikri ders yapma; çakışanı sor. O yer dışında yasağı uygulama. Kapsam: ders yazarken ve uygularken.
-- [D-015] Üç temeli ağda göster. Kontrol: “Geliştir” son işi getirsin. Kapsam: Mnemosyne arayüzü.

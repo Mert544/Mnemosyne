@@ -401,3 +401,13 @@ func TestPanoImzasi(t *testing.T) {
 		t.Fatal("METRO.html değişti. Ekranı kontrol et ve bağlantı şablonunu güncelle.")
 	}
 }
+
+func TestBirakYerKapsami(t *testing.T) {
+	satir, err := birakSatiri(strings.NewReader(`{"ajan":"A","yapilan":"tamir","kalan":"k","yer":"siper"}`))
+	if err != nil || !strings.Contains(satir, "tamir [yalnız siper; dışında ne değişti, bak] | k") {
+		t.Fatal(satir, err)
+	}
+	if _, err := birakSatiri(strings.NewReader(`{"ajan":"A","yapilan":"tamir","yer":"siper"}`)); err == nil {
+		t.Fatal("kalan olmadan kabul edildi")
+	}
+}

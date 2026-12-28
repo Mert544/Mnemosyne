@@ -94,12 +94,12 @@ func birakSatiri(in io.Reader) (string, error) {
 	if err != nil || len(b) > sinir || !utf8.Valid(b) {
 		return "", errors.New("Devir girdisi en çok 8192 baytlık UTF-8 metni olmalı.")
 	}
-	bozuk := errors.New("Tek JSON nesnesinde ajan, yapilan ve kalan gerekli. Yalnız dersler isteğe bağlı.")
+	bozuk := errors.New("Tek JSON nesnesinde ajan, yapilan ve kalan gerekli. Yalnız dersler ve yer isteğe bağlı.")
 	d := json.NewDecoder(bytes.NewReader(b))
 	if t, err := d.Token(); err != nil || t != json.Delim('{') {
 		return "", bozuk
 	}
-	sinirlar := map[string]int{"ajan": 40, "yapilan": 240, "kalan": 240}
+	sinirlar := map[string]int{"ajan": 40, "yapilan": 240, "kalan": 240, "yer": 40}
 	alan := map[string]string{}
 	var dersler []string
 	for d.More() {
@@ -123,11 +123,11 @@ func birakSatiri(in io.Reader) (string, error) {
 		}
 		s = strings.TrimSpace(s)
 		if s == "" || utf8.RuneCountInString(s) > sinirlar[ad] {
-			return "", errors.New("Ajan 1–40, yapılan ve kalan iş ayrı ayrı 1–240 karakter olmalı.")
+			return "", errors.New("Ajan ve yer 1–40, yapılan ve kalan iş ayrı ayrı 1–240 karakter olmalı.")
 		}
 		alan[ad] = s
 	}
-	if t, err := d.Token(); err != nil || t != json.Delim('}') || d.Decode(new(any)) != io.EOF || len(alan) != 3 {
+	if t, err := d.Token(); err != nil || t != json.Delim('}') || d.Decode(new(any)) != io.EOF || alan["ajan"] == "" || alan["yapilan"] == "" || alan["kalan"] == "" {
 		return "", bozuk
 	}
 	metin := alan["yapilan"] + " " + alan["kalan"]
@@ -149,6 +149,13 @@ func birakSatiri(in io.Reader) (string, error) {
 		alan["yapilan"] += " [" + strings.Join(eksik, ", ") + "]"
 		if utf8.RuneCountInString(alan["yapilan"]) > sinirlar["yapilan"] {
 			return "", errors.New("Ders kodları eklenince yapılan iş 240 karakteri aşıyor; özeti kısalt.")
+		}
+	}
+	// Düzeltmenin kapsamı: bir yer için yapılan değişiklik başka yere taşabilir.
+	if yer := alan["yer"]; yer != "" {
+		alan["yapilan"] += " [yalnız " + yer + "; dışında ne değişti, bak]"
+		if utf8.RuneCountInString(alan["yapilan"]) > sinirlar["yapilan"] {
+			return "", errors.New("Yer eklenince yapılan iş 240 karakteri aşıyor; özeti kısalt.")
 		}
 	}
 	return fmt.Sprintf("- %s | %s | %s | %s", time.Now().Format(time.DateOnly), alan["ajan"], alan["yapilan"], alan["kalan"]), nil

@@ -12,10 +12,8 @@
 - [D-009] Yazılım bilmiyorum; çocuğa anlatır gibi anlat. Kontrol: terim yerine günlük benzetme.
 - [D-010] Arızayı nedenini bulmadan kapatma. Kontrol: nedenini ya da ne denediğini yaz.
 - [D-011] Bana gereksiz taşıma işi verme, gereksiz yeni oturum açma, limit harcatma. Kontrol: kopya, düğme, oturum, ajan ya da sınavdan önce şart mı diye bak. | tekrar: 3
-- [D-012] Ajanlara SaaS araştırmasına süre koyma. Kontrol: Her durakta soruyu, kanıtı ve bağlı durakları göster.
 - [D-013] Ar-Ge’de önce kayıtlı bulguya bak. Kontrol: Yeni kanıt yoksa aynı deneyi tekrarlama.
 - [D-014] Sözümü kural yapmadan sınırını belirle. Kontrol: nerede, ne zamana dek, emir mi fikir mi, neden, eskiyle çakışıyor mu? Emin değilsen dar yaz; yanlış anlamak da hata (turler). Söylendiği yer dışında o yasağı uygulama.
-- [D-015] Mnemosyne ana ekranında Hatırla, Devret ve Ölç’ü ağda göster. “Geliştir” son işten otomatik devam notu hazırlasın.
 
 ## Plan
 - Ortam değişince GitHub’daki `main` dalından devam et. Önce yerel değişiklikleri koru ve son sürümü kontrol et. Her geliştirme sonunda kodu, hafızayı ve sıradaki adımı birlikte gönderip doğrula.
@@ -115,3 +113,4 @@
 - 2026-12-28 | Claude | v0.3.6: üç alıştırma zorlaştırıldı (silme dersinde 0/3’ten 3/3’e). Taslak yeri düşürmüyor, bir ders birden çok yere ait olabiliyor. [D-008, D-014] | Kısa yazma dersi notla tutmuyor: harf sınırını kontrole çevir. Saha sonuçlarını bekle.
 - 2026-12-28 | Claude | Kısa yaz dersine 600 harf sınırı; yanıt kontrolü harfi de sayıyor. Zor alıştırmada yeni not 0/3’ten 3/3’e çıktı. [D-006] | Sonraki pakete al. Yanıt kontrolünün ek faydası henüz görülmedi.
 - 2026-12-28 | Claude | v0.4 ilk bölüm: beş muğlak kontrol ölçülü oldu; kanıt sayfası her ders için işe yarıyor mu gösteriyor. [D-014] | Paket çıkarma, v0.4 birikiyor. Uzun devir zinciri ve büyük model denemesi onay bekliyor.
+- 2026-12-28 | Claude | İki ders emekli; --tazelik eskiyen dersi yalnız gösterir; devir notuna isteğe bağlı yer alanı; taşma alıştırması yazıldı, koşulmadı; zincir ve büyük model sonuçları OLCUM’da | D-014 yeni metni yeniden sınanacak; yer alanını gerçek işte dene

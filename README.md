@@ -121,6 +121,8 @@ Her `main` gönderiminde ve PR'da `Go testleri` iş akışı Linux, Windows ve m
 printf '%s\n' '{"ajan":"Codex","yapilan":"Düğme büyütüldü.","kalan":"Dar ekranda dokunmayı kontrol et.","dersler":["D-002"]}' | ./mnemosyne --birak KOD --json
 ```
 
+Değişiklik yalnız bir yer için geçerliyse `"yer":"siper"` alanını ekle (en çok 40 harf). Günlük satırı "yalnız siper; dışında ne değişti, bak" uyarısıyla yazılır, devralan oraya da bakar.
+
 Araya başka iş girmişse eski kodla yazma durur. Son notu okuyup yeni işle kendi çalışmanı bağdaştır. Ajan alanı en çok 40, yapılan ve kalan iş ayrı ayrı 240 karakter olabilir. Tek satır ve kişisel bilgi içermeyen metin kullan. Kod listesi isteğe bağlıdır. Bu işlem kullanıcı geri bildirimi veya farklı ajan gözlemi sayılmaz.
 
 ## İki modül, altı bölüm
