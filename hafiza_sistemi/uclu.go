@@ -79,11 +79,19 @@ func (f defter) taslak(s soz, bugun string) (string, error) {
 	if s.Yer == "" {
 		return "", errors.New(`yer boş. Söz nerede söylendi? Her yerde geçerliyse "her" yaz; bilmiyorsan kullanıcıya sor.`)
 	}
+	// Kelime eşleşmesi denemede dersi kaçırdı ve yanlış ders gösterdi.
+	// Karar ajana kalsın: bütün kuralları yanına koy.
+	var var_ strings.Builder
+	var_.WriteString("Önce var olanlara bak; aynı konuysa yeni ders açma, tekrar sayacını artır.")
+	for _, d := range f.liste {
+		fmt.Fprintf(&var_, "\n%s %s", d.No, d.Kural)
+	}
 	if b := f.benzer(s.Soz); len(b) > 0 {
-		return "Benzer ders var: " + strings.Join(b, ", ") + ". Yeni ders açma; aynı konuysa onun tekrar sayacını artır.", nil
+		var_.WriteString("\nKelimesi benzeyen (emin değil): " + strings.Join(b, ", "))
 	}
 	if len(f.liste) >= enCokDers {
-		return fmt.Sprintf("Defter dolu (%d ders). Yeni ders için birinin emekli edilmesi gerekir; bunu kullanıcıya sor.", enCokDers), nil
+		fmt.Fprintf(&var_, "\n\nDefter dolu (%d ders). Yeni ders için birinin emekli edilmesi gerekir; bunu kullanıcıya sor.", enCokDers)
+		return var_.String(), nil
 	}
 	no := 1
 	for {
@@ -95,6 +103,7 @@ func (f defter) taslak(s soz, bugun string) (string, error) {
 	kodu := fmt.Sprintf("D-%03d", no)
 	yer := sadelestir(s.Yer)
 	var b strings.Builder
+	b.WriteString(var_.String() + "\n\n")
 	fmt.Fprintf(&b, "TASLAK, deftere yazılmadı. Gözden geçirmeden ekleme; emekli derslerin numarasını yeniden kullanma.\n\n")
 	fmt.Fprintf(&b, "## %s | aktif\netiket: DOLDUR\nyalniz: %s\nkural: %s\nkontrol: DOLDUR\nkapsam: %s.\nkaynak: kullanıcı düzeltmesi, %s.\ntekrar: 0\nyakaladi: 0\ndenk: 0\nson: %s\n",
 		kodu, yer, s.Soz, s.Yer, bugun, bugun)

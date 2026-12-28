@@ -36,7 +36,7 @@ func TestUcKucukParca(t *testing.T) {
 	if err != nil || !strings.Contains(d, "## D-003 | aktif") || !strings.Contains(d, "yalniz: ana menu") || !strings.Contains(d, "TASLAK") {
 		t.Errorf("taslak: %v\n%s", err, d)
 	}
-	if d, _ := f.taslak(soz{Soz: "Gizli bilgileri yazmasın", Yer: "her"}, "2026-01-02"); !strings.Contains(d, "Benzer ders var: D-002") {
+	if d, _ := f.taslak(soz{Soz: "Gizli bilgileri yazmasın", Yer: "her"}, "2026-01-02"); !strings.Contains(d, "Kelimesi benzeyen (emin değil): D-002") || !strings.Contains(d, "D-001 Mavi kullanma.") {
 		t.Errorf("benzer ders: %s", d)
 	}
 

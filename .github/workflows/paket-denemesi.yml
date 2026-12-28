@@ -4,7 +4,7 @@ on:
     inputs:
       surum:
         description: Denenecek sürüm
-        default: v0.3.4
+        default: v0.3.5
 jobs:
   linux:
     runs-on: ubuntu-latest
@@ -59,6 +59,8 @@ jobs:
         run: |
           ./mnemosyne --asi | grep -q D-001
           ./mnemosyne --asi-karne
+          ./mnemosyne --ajan-karnesi
+          ./mnemosyne --gorev "harita boya" --yer harita
   windows:
     runs-on: windows-latest
     steps:
@@ -97,3 +99,5 @@ jobs:
         run: |
           if (((.\mnemosyne.exe --asi) -join "`n") -notmatch "D-001") { Write-Error "asi yok"; exit 1 }
           .\mnemosyne.exe --asi-karne
+          .\mnemosyne.exe --ajan-karnesi
+          .\mnemosyne.exe --gorev "harita boya" --yer harita

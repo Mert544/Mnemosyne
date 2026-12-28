@@ -12,7 +12,13 @@ Hedefimiz, bir kez düzeltilen hatanın başka bir ajana geçince de tekrarlanma
 
 Diğer ürün fikirleri beklemede. Yeni bir dala ancak gerçek bir sorunu gösterip bu üç temelden hangisini güçlendirdiğini açıklayabildiğimizde dönelim.
 
-## Üç küçük parça (main'de, v0.3.4 paketinde değil)
+## v0.3.5 · Üç küçük parça denendi
+
+Küçük bir modelle, her kol üç koşu. “Menüde mavi olmasın” dersi haritadaki nehirde: yer etiketi yokken 0/3 mavi boyadı, yer bildirilip ders saklanınca 3/3 mavi boyadı, yer bildirilmeyip yalnız “menü için” notu düşülünce 1/3. Her yerde geçerli tarih kuralı etiketliyken 6/6 uygulandı, etiketsiz ve konu sözcüğü geçmeyen işte nota girmediği için 0/3. Sonuç: yeri her seferinde bildirmek gerekiyor; not düşmek yetmiyor. Küçük iç denemedir.
+
+Ders taslağı sekiz eski düzeltmeyle denendi. Zaten dersi olan yedi düzeltmeden dördünde doğru dersi gösterdi, birinde yanlış dersi, ikisinde hiçbirini. Bu yüzden artık hüküm vermiyor, bütün kuralları listeliyor. Yeri kendisi bulmuyor. Ajan karnesi yalnız kayıtları sayıyor; iş dağıtımında kullanılmadı.
+
+## Üç küçük parçanın ilk hali
 
 Yer etiketi, sözden ders taslağı ve ajan karnesi ilk küçük halleriyle eklendi. Yalnız birim denemeleriyle sınandı; gerçek bir işte kullanılmadı. Yer etiketi `--yer` verilmezse hiçbir şeyi saklamaz, çünkü belirsizken gerekli kuralı gizlemek de hata. Taslaktaki “benzer ders” bulma kelime kökü sayar, anlam bilmez. Karne yalnız alıştırma kayıtlarına bakar.
 
