@@ -5,6 +5,7 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"io"
@@ -17,7 +18,36 @@ import (
 	"time"
 )
 
-const kirmiziSuresi = 5 * time.Minute
+// Her koşunun üst sınırı. Aşılırsa iş kilitlenmez, "SINANMADI" yazılır.
+var kirmiziSuresi = 2 * time.Minute
+
+var errSure = errors.New("süre aşıldı")
+
+// Aynı dosyalar, komut ve düzeltme için verilmiş kanıt yeniden koşulmaz.
+func kirmiziOnbellek(kopya, komut, dosyalar string, liste ...[]byte) (string, error) {
+	h := sha256.New()
+	fmt.Fprintf(h, "%q %q", komut, dosyalar)
+	for _, b := range liste {
+		fmt.Fprintf(h, "%d:%s", len(b), b)
+	}
+	err := filepath.WalkDir(kopya, func(yol string, d fs.DirEntry, err error) error {
+		if err != nil || !d.Type().IsRegular() {
+			return err
+		}
+		b, err := os.ReadFile(yol)
+		goreli, hata := filepath.Rel(kopya, yol)
+		fmt.Fprintf(h, "%q %d:%s", goreli, len(b), b)
+		return errors.Join(err, hata)
+	})
+	if err != nil {
+		return "", err
+	}
+	taban, err := os.UserCacheDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(taban, "mnemosyne", "kirmizi", fmt.Sprintf("%x", h.Sum(nil))), nil
+}
 
 func git(dizin string, arg ...string) ([]byte, error) {
 	c := exec.Command("git", arg...)
@@ -83,7 +113,7 @@ func kos(dizin, komut string) (bool, string, error) {
 	c.WaitDelay = time.Second
 	b, err := c.CombinedOutput()
 	if ctx.Err() != nil {
-		return false, "", errors.New("Test süresi aşıldı; kanıt yok.")
+		return false, "", errSure
 	}
 	var cikis *exec.ExitError
 	if err != nil && !errors.As(err, &cikis) {
@@ -97,7 +127,11 @@ func kos(dizin, komut string) (bool, string, error) {
 }
 
 // kirmiziKanit: düzeltmeyle geçmeli, düzeltme dosyaları son kayda dönünce kalmalı.
-func kirmiziKanit(dizin, komut, dosyalar string) (string, bool, error) {
+func kirmiziKanit(dizin, komut, dosyalar string) (sonuc string, tamam bool, hata error) {
+	basla := time.Now()
+	sinanmadi := func() (string, bool, error) {
+		return fmt.Sprintf("SINANMADI: test %s içinde bitmedi. İş kilitlenmiyor; “düzeldi” yerine “sınanmadı” yaz.", kirmiziSuresi), true, nil
+	}
 	b, err := git(dizin, "rev-parse", "--show-toplevel")
 	if err != nil {
 		return "", false, errors.New("Git deposu içinde çalıştır.")
@@ -143,7 +177,21 @@ func kirmiziKanit(dizin, komut, dosyalar string) (string, bool, error) {
 		return "", false, errors.New("Proje geçici klasöre kopyalanamadı.")
 	}
 	calisma := filepath.Join(gecici, filepath.FromSlash(alt))
+	var eskiler [][]byte
+	for _, e := range liste {
+		eskiler = append(eskiler, []byte(e.yol), e.icerik)
+	}
+	// Önbellek yalnız hız içindir; okunamazsa test yeniden koşulur.
+	sakli, sakliHata := kirmiziOnbellek(gecici, komut, alt+":"+dosyalar, eskiler...)
+	if sakliHata == nil {
+		if b, err := os.ReadFile(sakli); err == nil {
+			return string(b) + "\n(Önceki kanıt kullanıldı: dosyalar değişmemiş.)", true, nil
+		}
+	}
 	gecti, cikti, err := kos(calisma, komut)
+	if errors.Is(err, errSure) {
+		return sinanmadi()
+	}
 	if err != nil {
 		return "", false, err
 	}
@@ -167,11 +215,18 @@ func kirmiziKanit(dizin, komut, dosyalar string) (string, bool, error) {
 		}
 	}
 	gecti, cikti, err = kos(calisma, komut)
+	if errors.Is(err, errSure) {
+		return sinanmadi()
+	}
 	if err != nil {
 		return "", false, err
 	}
 	if gecti {
 		return "BOŞ TEST: düzeltme olmadan da geçiyor. “Düzeldi” deme.", false, nil
 	}
-	return "KANITLANDI: düzeltmeyle geçiyor, düzeltme olmadan kalıyor. Kalma nedeninin aradığın hata olduğuna bak:\n" + cikti, true, nil
+	sonuc = fmt.Sprintf("KANITLANDI: düzeltmeyle geçiyor, düzeltme olmadan kalıyor (%.1f sn). Kalma nedeninin aradığın hata olduğuna bak:\n%s", time.Since(basla).Seconds(), cikti)
+	if sakliHata == nil && os.MkdirAll(filepath.Dir(sakli), 0o700) == nil {
+		_ = os.WriteFile(sakli, []byte(sonuc), 0o600)
+	}
+	return sonuc, true, nil
 }

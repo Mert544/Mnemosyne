@@ -14,9 +14,9 @@ Yeni ajana şu cümle yeterli.
 
 Mevcut kopyada önce `git status` ile yerel çalışmayı kontrol et. Temiz bir `main` dalında `git pull --ff-only origin main` ile güncelle. İki yerde ayrı değişiklikler varsa ikisini de koru. Bitirirken yapılan işi ve sıradaki adımı Günlük’e yaz. Kodla birlikte gönder ve GitHub’da son kaydı doğrula.
 
-## Proje hafızası ve ajan ağı · v0.3.3.2
+## Proje hafızası ve ajan ağı · v0.3.4
 
-[**Hazır paketi indir · Linux, Windows x64 ve macOS (Apple Silicon)**](https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-v0.3.3.2.zip) · [Sürüm notları](https://github.com/Mert544/Mnemosyne/releases)
+[**Hazır paketi indir · Linux, Windows x64 ve macOS (Apple Silicon)**](https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-v0.3.4.zip) · [Sürüm notları](https://github.com/Mert544/Mnemosyne/releases)
 
 Paket, v0.3.3.1 yayımlandığı günün kayıtlarını içerir. En son işleri görmek için aşağıdaki güncel takip ekranını kullan.
 
@@ -94,9 +94,11 @@ go build -trimpath -o mnemosyne ./hafiza_sistemi
 ./mnemosyne --plan
 ```
 
-**Hata aşısı (deneme aşamasında, henüz pakette değil):** Bazı dersler kısa bir denemeye dönüştü. `./mnemosyne --asi` yalnız durumları sorar, geçme ölçütünü göstermez. Cevaplar `--asi-puanla -` ile puanlanır. `--asi-karne` ders başına notlu ve notsuz sonucu verir. Ölçütler `hafiza_sistemi/ASI.jsonl` dosyasındadır ve kelime kalıbına bakar; yanlış geçirebilir ya da bırakabilir. Depoyu okuyabilen ajan ölçütleri görebilir. Kol başına üç koşudan önce hüküm vermez. Ders metni değişince eski notlu koşular sayılmaz.
+**Hata aşısı (deneme aşamasında):** Bazı dersler kısa bir denemeye dönüştü. `./mnemosyne --asi` yalnız durumları sorar, geçme ölçütünü göstermez. Cevaplar `--asi-puanla -` ile puanlanır. `--asi-karne` ders başına notlu ve notsuz sonucu verir. Ölçütler `hafiza_sistemi/ASI.jsonl` dosyasındadır ve kelime kalıbına bakar; yanlış geçirebilir ya da bırakabilir. Depoyu okuyabilen ajan ölçütleri görebilir. Kol başına üç koşudan önce hüküm vermez. Ders metni değişince eski notlu koşular sayılmaz.
 
-**Test gerçekten bir şey deniyor mu? (henüz pakette değil):** `./mnemosyne --kirmizi "go test ./..." --dosya duzelttigin.go` komutu projeyi geçici bir klasöre kopyalar. Testi önce düzeltmeyle, sonra verdiğin dosyaları son git kaydındaki haline döndürerek koşar. `KANITLANDI` yalnız ilkinde geçip ikincisinde kalırsa yazılır. `BOŞ TEST` testin düzeltme olmadan da geçtiğini gösterir. Asıl klasördeki dosyalar değiştirilmez. Komut yazdığın test komutunu aynen çalıştırır. Kalma derleme hatasından da olabilir; yazdırılan son satırlara bak. Git klasörünü okuyan testler kopyada çalışmaz.
+**Test gerçekten bir şey deniyor mu? :** `./mnemosyne --kirmizi "go test ./..." --dosya duzelttigin.go` komutu projeyi geçici bir klasöre kopyalar. Testi önce düzeltmeyle, sonra verdiğin dosyaları son git kaydındaki haline döndürerek koşar. `KANITLANDI` yalnız ilkinde geçip ikincisinde kalırsa yazılır. `BOŞ TEST` testin düzeltme olmadan da geçtiğini gösterir. Asıl klasördeki dosyalar değiştirilmez. Komut yazdığın test komutunu aynen çalıştırır. Kalma derleme hatasından da olabilir; yazdırılan son satırlara bak. Git klasörünü okuyan testler kopyada çalışmaz.
+
+**Sıkı kilit (isteğe bağlı):** `bekci.json` içine `"kirmizi": true` yazılırsa bekçi, kod değişip “düzelttim” dendiğinde bu kanıtı arar. Test 2 dakikada bitmezse işi kilitlemez, “sınanmadı” der. Kurulum ve sınırlar `hafiza_sistemi/bekci/OKU.md` içinde.
 
 **Paket çıkarmak için:** `hafiza_sistemi/main.go` içindeki sürümü artır. Linux ve Windows x64 ile macOS (Apple Silicon) için `CGO_ENABLED=0 go build -trimpath` ile `mnemosyne`, `mnemosyne.exe`, `mnemosyne-macos` derle. Yanlarına önceki ZIP'teki dosyaları ve Go lisansını (`GO-LICENSE.txt`) koy; `sinav/` ve `devir/` girmez. ZIP'i `paketler` dalına ekle, etiket ve sürüm aç, SHA-256'yı yaz, `Paket denemesi` iş akışını çalıştır.
 

@@ -11,6 +11,10 @@ import (
 
 func TestKirmiziKanit(t *testing.T) {
 	d := t.TempDir()
+	onbellek := t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", onbellek)
+	t.Setenv("HOME", onbellek)
+	t.Setenv("LocalAppData", onbellek)
 	yol := filepath.Join(d, "h.txt")
 	yaz := func(s string) {
 		if err := os.WriteFile(yol, []byte(s), 0o644); err != nil {
@@ -42,6 +46,15 @@ func TestKirmiziKanit(t *testing.T) {
 	}
 	if b, _ := os.ReadFile(yol); string(b) != "dogru iki deger\n" {
 		t.Error("asıl dosya değişti")
+	}
+	if s, _, _ := kirmiziKanit(d, ara+"iki h.txt", "h.txt"); !strings.Contains(s, "Önceki kanıt") {
+		t.Errorf("önbellek kullanılmadı: %q", s)
+	}
+	eski := kirmiziSuresi
+	defer func() { kirmiziSuresi = eski }()
+	kirmiziSuresi = 0
+	if s, tamam, err := kirmiziKanit(d, ara+"dogru h.txt", "h.txt"); err != nil || !tamam || !strings.HasPrefix(s, "SINANMADI") {
+		t.Errorf("süre aşımı: %q %v %v", s, tamam, err)
 	}
 	for _, kotu := range []string{"", "../x", "yok.txt"} {
 		if _, _, err := kirmiziKanit(d, ara+"iki h.txt", kotu); err == nil {

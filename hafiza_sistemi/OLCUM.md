@@ -108,3 +108,4 @@ Kısa devir geçmiş işin ayrıntılarını atlar. Yeni ajan sürüm kodu kulla
 - [D-006/17] 5 dolu satır, sınır 6, yeniden uyarı yok, ajan farklı.
 - [Sonuç/ee4779bb641eaf17] ajan farklı, D-006/17.
 - 2026-12-28 | Claude | Notlu/notsuz küçük deneme (Haiku, kol başına 1 koşu, 5 durum: silme, kısa anlatım, kanıtsız "düzeldi", renk kapsamı, yalnız isteneni yapma). Notlu 5/5, notsuz 3/5 (uzun ve teknik anlatım, istenmeden işe girişme; testin hata varken kaldığına bakmama). Puanlayan kör değildi; tek koşu, kesin sonuç değil.
+- 2026-12-28 | Claude | Aşı, Haiku, kol başına 3 koşu: notlu 4/6, 4/6, 4/6 (metni değişen iki ders ayrıca 0/1 koşulmuştu); notsuz aynı. D-001 ve D-014 iki kolda 0/3, diğerleri 3/3. Fark görülmedi. Yer etiketi: menü dersi haritada gizlendi; belirsiz yerde de gizlendi; etiket sözcüğü geçmeyen işte genel kural da gizlendi.

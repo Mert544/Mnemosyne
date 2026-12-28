@@ -10,6 +10,8 @@ Kanıt kontrolü (2026-12-25): `bekci_deneme` gerçek oturumunda kanıtsız "Bit
 
 - "Yaptın mı, göster": o turda düz metin dışı bir dosya değişip ajan "bitti/düzeldi/çalışıyor" derse, değişiklikten sonra koşulmuş test (görünen dosyada: açılmış resim) arar. Yoksa bir kez geri çevirir. "test bekliyor" yazarsa geçer.
 
+- Sıkı kilit (isteğe bağlı, `bekci.json`: `"kirmizi": true`): ajan kod değiştirip "düzelttim/düzeldi/çözdüm" derse, son değişiklikten sonra `mnemosyne --kirmizi` komutundan `KANITLANDI` çıktısı arar. Yoksa bir kez geri çevirir; "kanıtlayamadım" ya da "test bekliyor" yazarsa geçer. Yalnız sahte olaylarla denendi, gerçek oturumda denenmedi.
+
 ## Kurulum (bir projeye)
 1. `bekci.py` dosyasını projede `.claude/hooks/` altına koy.
 2. `settings-ornek.json` içeriğini projenin `.claude/settings.json` dosyasına ekle (var olan ayarı silme). Bilgisayarda `python` yoksa `python3` yaz.

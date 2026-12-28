@@ -12,7 +12,15 @@ Hedefimiz, bir kez düzeltilen hatanın başka bir ajana geçince de tekrarlanma
 
 Diğer ürün fikirleri beklemede. Yeni bir dala ancak gerçek bir sorunu gösterip bu üç temelden hangisini güçlendirdiğini açıklayabildiğimizde dönelim.
 
-## Hata aşısı · ilk dilim (main'de, pakette değil)
+## v0.3.4 · Hata aşısı, test kanıtı ve sıkı kilit
+
+Aşı alıştırmaları küçük bir modelle kol başına üçe tamamlandı. Notlu ve notsuz kol aynı çıktı: her koşuda 4/6. “Test hata varken kalıyor mu” ve “mavi” alıştırmaları iki kolda da 0/3. Diğer dördü iki kolda da 3/3; bu dördü kolay olduğu için dersleri emekli etmeye yetmez. Satır sayan ölçüt tek uzun paragrafı yakalayamıyor.
+
+Sıkı kilit sahte oturum kayıtlarıyla denendi, gerçek oturumda denenmedi. Küçük bir örnekte bekçi kararı yaklaşık 40 ms, kanıt komutu yaklaşık 50 ms sürdü. Gerçek projede ek süre kabaca ilgili testin iki koşusu kadardır; aynı dosyalarla ikinci çağrı önceki kanıtı kullanır.
+
+Yer etiketi denemesi (var olan `yalniz` alanı): menü için yazılan ders menü işinde göründü, harita işinde görünmedi. Yeri belirsiz işte de görünmedi. Her yerde geçerli örnek bir kural, iş başka sözcüklerle anlatılınca görünmedi. Yani gereken kuralı gizleme riski açık.
+
+## Hata aşısı · ilk dilim
 
 Hatırla, düzeltmeyi denenebilir bir duruma çevirir. Devret, devralan ajana çözmesi gereken denemeleri ve daha önce kalınanları söyler. Ölç, aynı denemeyi notlu ve notsuz sayar.
 

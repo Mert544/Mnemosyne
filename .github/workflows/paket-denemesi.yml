@@ -4,7 +4,7 @@ on:
     inputs:
       surum:
         description: Denenecek sürüm
-        default: v0.3.3.2
+        default: v0.3.4
 jobs:
   linux:
     runs-on: ubuntu-latest
@@ -54,6 +54,11 @@ jobs:
           ./mnemosyne --kok renk --kanit --json | jq -e '.dosya' >/dev/null
           test -f renk/.mnemosyne/KANIT.html
           echo "v0.3.3.1 özellikleri geçti: otomatik kart, bekleyen, karne, devir kartı, kanıt."
+      - name: Aşı komutları
+        working-directory: paket
+        run: |
+          ./mnemosyne --asi | grep -q D-001
+          ./mnemosyne --asi-karne
   windows:
     runs-on: windows-latest
     steps:
@@ -86,3 +91,9 @@ jobs:
           $b = .\mnemosyne.exe --kok catal --bekleyen --json | ConvertFrom-Json
           if ($b.toplam -lt 1) { Write-Error "bekleyen yok"; exit 1 }
           Write-Host "Windows okur devir özellikleri geçti: otomatik kart, karne, devir kartı, bekleyen."
+      - name: Windows aşı komutları
+        working-directory: paket
+        shell: pwsh
+        run: |
+          if (((.\mnemosyne.exe --asi) -join "`n") -notmatch "D-001") { Write-Error "asi yok"; exit 1 }
+          .\mnemosyne.exe --asi-karne

@@ -162,6 +162,11 @@ DENEME = re.compile(
     r"|(?:python[\d.]*|py|node)(?:\.exe)?\s+(?:-(?![ce]\s)\S+\s+)*(?:-m\s+(?:pytest|unittest)\b|\S+\.(?:py|js|mjs)\b)"
     r"|(?:npm|pnpm|yarn)\s+(?:run\s+)?(?:test|build|start|check)\b"
     r"|(?:cargo|go|dotnet)\s+(?:test|run|build)\b|make\b)", re.IGNORECASE)
+# İsteğe bağlı sıkı kilit (bekci.json: "kirmizi": true): hata düzelttiğini söyleyen ajan,
+# son değişiklikten sonra `mnemosyne --kirmizi` ile KANITLANDI almış olmalı.
+DUZELDI = re.compile(r"\b(?:düzeldi|düzelttim|giderdim|giderildi|çözdüm|çözüldü|fixed)\b", re.IGNORECASE)
+KIRMIZI = re.compile(r"mnemosyne(?:-macos)?(?:\.exe)?[\"']?\s[^\n]*?--kirmizi\b", re.IGNORECASE)
+ACIK_KANIT = re.compile(r"kanıtlayamadım|kanıtlanmadı", re.IGNORECASE)
 DUZ_METIN = (".md", ".txt", ".rst")
 GORSEL = (".css", ".scss", ".html", ".htm", ".svg")
 RESIM = (".png", ".jpg", ".jpeg", ".gif", ".webp")
@@ -169,7 +174,7 @@ RESIM = (".png", ".jpg", ".jpeg", ".gif", ".webp")
 
 def tur_oku(yol):
     """Kayıttaki son kullanıcı mesajından sonrası: (başarılı araç çağrıları, son ajan metni)."""
-    cagrilar, hatali, metin = [], set(), ""
+    cagrilar, hatali, metin, ciktilar = [], set(), "", {}
     with open(yol, encoding="utf-8", errors="replace") as f:
         for satir in f:
             try:
@@ -185,19 +190,31 @@ def tur_oku(yol):
             sonuc = [x for x in parcalar if x.get("type") == "tool_result"]
             if k["type"] == "user":
                 hatali.update(x.get("tool_use_id") for x in sonuc if x.get("is_error"))
+                ciktilar.update((x.get("tool_use_id"), str(x.get("content", ""))) for x in sonuc)
                 if not sonuc and not k.get("isMeta"):
                     cagrilar, hatali, metin = [], set(), ""  # yeni tur
                 continue
             cagrilar += [x for x in parcalar if x.get("type") == "tool_use"]
             metin = "\n".join(x.get("text", "") for x in parcalar if x.get("type") == "text") or metin
-    return [c for c in cagrilar if c.get("id") not in hatali], metin
+    return [dict(c, _cikti=ciktilar.get(c.get("id"), "")) for c in cagrilar if c.get("id") not in hatali], metin
 
 
-def eksik_kanit(olay):
+def _kanitladi(c):
+    return (c.get("name") in ("Bash", "PowerShell") and "KANITLANDI" in c.get("_cikti", "")
+            and bool(KIRMIZI.search(str((c.get("input") or {}).get("command", "")))))
+
+
+def _sinanamadi(c):
+    """Süre sınırı aşıldı: işi kilitleme, ama kullanıcıya söyle."""
+    return (c.get("name") in ("Bash", "PowerShell") and c.get("_cikti", "").lstrip("[{' ").startswith(("SINANMADI", "type': 'text', 'text': 'SINANMADI"))
+            and bool(KIRMIZI.search(str((c.get("input") or {}).get("command", "")))))
+
+
+def eksik_kanit(olay, kirmizi=False):
     """Kanıt eksikse ne eksik olduğunu söyleyen metin, değilse None."""
     cagrilar, metin = tur_oku(olay["transcript_path"])
     metin = str(olay.get("last_assistant_message") or metin)
-    if ACIK.search(metin) or not IDDIA.search(metin):
+    if ACIK.search(metin) or ACIK_KANIT.search(metin) or not IDDIA.search(metin):
         return None
     son, degisen = -1, []
     for i, c in enumerate(cagrilar):
@@ -206,10 +223,14 @@ def eksik_kanit(olay):
             son, degisen = i, degisen + [yol]
     if not degisen:
         return None
+    if kirmizi and DUZELDI.search(metin) and not all(y.endswith(GORSEL) for y in degisen):
+        if not any(_kanitladi(c) or _sinanamadi(c) for c in cagrilar[son + 1:]):
+            return ("düzelttiğini söylüyorsun ama testin düzeltme yokken kaldığı gösterilmedi "
+                    "(mnemosyne --kirmizi \"test komutu\" --dosya DOSYA; olmuyorsa 'kanıtlayamadım' yaz)")
     denendi = bakildi = False
     for c in cagrilar[son + 1:]:
         ad, girdi = str(c.get("name", "")), c.get("input") or {}
-        if ad in ("Bash", "PowerShell") and DENEME.search(str(girdi.get("command", ""))):
+        if ad in ("Bash", "PowerShell") and (DENEME.search(str(girdi.get("command", ""))) or _kanitladi(c) or _sinanamadi(c)):
             denendi = True
         if "screenshot" in (ad + str(girdi.get("action", ""))).lower() or (
                 ad == "Read" and str(girdi.get("file_path", "")).lower().endswith(RESIM)):
@@ -219,11 +240,14 @@ def eksik_kanit(olay):
     return None if denendi or bakildi else "dosya değişti ama ondan sonra test ya da deneme koşulmadı"
 
 
-def kanit_kontrolu(olay):
+def kanit_kontrolu(olay, kirmizi=False):
     if not olay.get("transcript_path"):
         return
     try:
-        eksik = eksik_kanit(olay)
+        eksik = eksik_kanit(olay, kirmizi)
+        if not eksik and kirmizi and any(map(_sinanamadi, tur_oku(olay["transcript_path"])[0])):
+            yaz({"systemMessage": "Bekçi: test süre sınırını aştı; düzeltme SINANMADI."})
+            return
     except OSError:
         yaz({"systemMessage": "Bekçi: oturum kaydı okunamadı, kanıt kontrolü YAPILMADI."})
         return
@@ -290,10 +314,15 @@ def bitis_kontrolu(olay, zaman_asimi=120):
         kanit_kontrolu(olay)
         return
     try:
-        komut = json.loads(ayar.read_text(encoding="utf-8-sig"))["kontrol"]
-        assert isinstance(komut, str) and komut.strip()
+        secim = json.loads(ayar.read_text(encoding="utf-8-sig"))
+        kirmizi = secim.get("kirmizi", False)
+        komut = secim.get("kontrol")
+        assert isinstance(kirmizi, bool) and (komut is None and kirmizi or isinstance(komut, str) and komut.strip())
     except Exception:
         yaz({"systemMessage": "Bekçi: bekci.json okunamadı, kontrol YAPILMADI."})
+        return
+    if komut is None:
+        kanit_kontrolu(olay, kirmizi)
         return
     try:
         kod, cikti_baytlari = kontrol_calistir(komut, kok, zaman_asimi)
@@ -302,7 +331,7 @@ def bitis_kontrolu(olay, zaman_asimi=120):
     except subprocess.TimeoutExpired:
         gecti, cikti = False, f"kontrol {zaman_asimi} saniyede bitmedi"
     if gecti:
-        kanit_kontrolu(olay)
+        kanit_kontrolu(olay, kirmizi)
         return
     if olay.get("stop_hook_active"):
         # İkinci kez engellersek sonsuz döngü olabilir: bırak, ama kullanıcıya söyle.

@@ -146,6 +146,34 @@ with tempfile.TemporaryDirectory() as d:
     bekle("kanıt: kayıt yoksa söyler", "systemMessage" in yok)
 
 with tempfile.TemporaryDirectory() as d:
+    # Sıkı kilit: "düzeldi" için --kirmizi kanıtı.
+    kok = pathlib.Path(d)
+    def cagri(komut):
+        return {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "k", "name": "Bash", "input": {"command": komut}}]}}
+    def cikti(metin, hata_mi=False):
+        return {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "k", "is_error": hata_mi, "content": metin}]}}
+    duzelt = {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t", "name": "Edit", "input": {"file_path": "a.py"}}]}}
+    kanit = cagri('./mnemosyne --kirmizi "python test.py" --dosya a.py')
+    iyi = cikti("KANITLANDI: düzeltmeyle geçiyor")
+    yol = kok / "kayit.jsonl"
+    for ayar_metni, ad, satirlar, soz, engel in [
+        ('{"kirmizi": true}', "yalnız test yetmez", [duzelt, cagri("python test.py"), cikti("ok")], "Hatayı düzelttim.", True),
+        ('{"kirmizi": true}', "kanıt geçirir", [duzelt, kanit, iyi], "Hatayı düzelttim.", False),
+        ('{"kirmizi": true}', "kanıt değişiklikten önce", [kanit, iyi, duzelt], "Düzeldi.", True),
+        ('{"kirmizi": true}', "boş test sayılmaz", [duzelt, kanit, cikti("BOŞ TEST", True)], "Düzeldi.", True),
+        ('{"kirmizi": true}', "echo kanıt sayılmaz", [duzelt, cagri("echo KANITLANDI --kirmizi"), iyi], "Düzeldi.", True),
+        ('{"kirmizi": true}', "açıkça kanıtlayamadım", [duzelt], "Düzelttim ama kanıtlayamadım.", False),
+        ('{"kirmizi": true}', "düzeltme iddiası değil", [duzelt, cagri("python test.py"), cikti("ok")], "Özellik tamamlandı.", False),
+        ('{"kirmizi": true}', "süre aşıldıysa geçer", [duzelt, kanit, cikti("SINANMADI: test bitmedi")], "Düzeldi.", False),
+        ('{"kirmizi": true}', "belge değişikliği sayılmaz", [{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t", "name": "Edit", "input": {"file_path": "OKU.md"}}]}}], "Düzelttim.", False),
+        ('{}', "kapalıyken eski davranış", [duzelt, cagri("python test.py"), cikti("ok")], "Düzeldi.", False),
+    ]:
+        (kok / "bekci.json").write_text(ayar_metni if ayar_metni != "{}" else '{"kontrol": "exit 0"}', encoding="utf-8")
+        yol.write_text("\n".join(json.dumps(x) for x in [{"type": "user", "message": {"content": "yap"}}, *satirlar]), encoding="utf-8")
+        c = cagir({"hook_event_name": "Stop", "transcript_path": str(yol), "last_assistant_message": soz}, kok)
+        bekle(f"kırmızı: {ad}", (c.get("decision") == "block") == engel)
+
+with tempfile.TemporaryDirectory() as d:
     kok = pathlib.Path(d)
     pid_dosyasi = kok / "torun.pid"
     senaryo = kok / "uzun.py"
