@@ -14,6 +14,8 @@ Program yoksa depo kökünde: `go build -trimpath -o mnemosyne ./hafiza_sistemi`
 2. `./mnemosyne --devral --otomatik --ajan ADIN` çalıştır. ADIN kendi ajan adın olsun (Codex, Claude, OpenCode gibi). İlk satırdaki iş kodunu sakla. Yanıt sıradaki işi, dersleri, ölçümleri, bekleyen teslimleri ve ders karnesini birlikte verir. Adın son günlük yazarının adından farklıysa farklı ajan devir kartı da kendiliğinden eklenir. Başka bir araç okuyacaksa `--json` ekle. Bu ekler yalnız okur; hiçbir sonucu, sayacı veya kabulü kendiliğinden kaydetmez.
 3. “Geliştir” veya “devam” denirse son işi ve geçerli talebi birlikte değerlendir. Yeni görevde `./mnemosyne --gorev "görev"` ile dersleri seç. Güncel notu tekrar isteme. Bu beceri kendi başına iş başlatmaz.
 
+Devir notunda `Aşı:` satırı varsa teslimden önce `./mnemosyne --asi` ile denemeleri çöz; `ASI.jsonl` dosyasını açma.
+
 ## Söz kural olmadan önce
 Nerede geçerli, ne zamana dek, emir mi fikir mi, neden söylendi, eski sözle çakışıyor mu? Emin değilsen dar yaz. İki söz çakışırsa yenisi geçer; yalnız gerçekten bağdaşmıyorlarsa sor. Aynı konuda ders varsa yeni ders açma, sayacını artır. Hata türleri `hafiza_sistemi/DERSLER.md` başında.
 

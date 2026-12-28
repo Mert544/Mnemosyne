@@ -94,6 +94,8 @@ go build -trimpath -o mnemosyne ./hafiza_sistemi
 ./mnemosyne --plan
 ```
 
+**Hata aşısı (deneme aşamasında, henüz pakette değil):** Bazı dersler kısa bir denemeye dönüştü. `./mnemosyne --asi` yalnız durumları sorar, geçme ölçütünü göstermez. Cevaplar `--asi-puanla -` ile puanlanır. `--asi-karne` ders başına notlu ve notsuz sonucu verir. Ölçütler `hafiza_sistemi/ASI.jsonl` dosyasındadır ve kelime kalıbına bakar; yanlış geçirebilir ya da bırakabilir. Depoyu okuyabilen ajan ölçütleri görebilir. Kol başına üç koşudan önce hüküm vermez. Ders metni değişince eski notlu koşular sayılmaz.
+
 **Paket çıkarmak için:** `hafiza_sistemi/main.go` içindeki sürümü artır. Linux ve Windows x64 ile macOS (Apple Silicon) için `CGO_ENABLED=0 go build -trimpath` ile `mnemosyne`, `mnemosyne.exe`, `mnemosyne-macos` derle. Yanlarına önceki ZIP'teki dosyaları ve Go lisansını (`GO-LICENSE.txt`) koy; `sinav/` ve `devir/` girmez. ZIP'i `paketler` dalına ekle, etiket ve sürüm aç, SHA-256'yı yaz, `Paket denemesi` iş akışını çalıştır.
 
 **Test hattı** GitHub'daki `Paket denemesi` iş akışı elle tetiklenir. Linux ve Windows'ta paket ikililerini dener. Linux'ta ayrıca iki açık kaynak projeyi bağlar; birinin kaydının ötekine karışmadığını ve yanlış proje sonucunun reddedildiğini doğrular. v0.3.3.1'den beri okur devir özellikleri de denenir: farklı ajan otomatik kartı, `--bekleyen`, `--karne`, `--devir-karti` ve performans verisiyle `--kanit` sayfası. Linux'ta jq ile, Windows'ta jq gerektirmeyen PowerShell doğrulamasıyla.

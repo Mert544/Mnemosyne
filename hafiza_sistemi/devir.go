@@ -501,7 +501,11 @@ func devralRaporu() (rapor, string, []string, error) {
 			not += "\n" + d.No + " • Son devirde ihlal veya uyarı vardı. Önce bu dersi kontrol et."
 		}
 	}
-	return r, not, kodlar, nil
+	uyari, err := asiUyarilari(kodlar)
+	if err != nil {
+		return rapor{}, "", nil, err
+	}
+	return r, not + uyari, kodlar, nil
 }
 
 // İş kodu ve kısa not aynı günlük okumasından gelir. Sürüm, içerik aynı

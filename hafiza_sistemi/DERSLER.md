@@ -12,7 +12,7 @@ Karar aktarılacaksa karar, gerekce, dayanak ve iz birlikte yazılır. Gerekçey
 ## D-001 | aktif
 etiket: test dene sına doğrula çalıştır
 kural: Denemeden "düzeldi" deme.
-kontrol: Koşmadıysan "değiştirdim, test bekliyor" yaz. Test, hata varken kalıyor mu?
+kontrol: Koşmadıysan "değiştirdim, test bekliyor" yaz. Testi düzeltmesiz de koş, kaldığını gördüğünü yaz.
 kapsam: koşup geçtiyse "çalışıyor" de.
 kaynak: 2026-12-23 ekip dersi: "düzeldi" denen iş testte düzelmemiş çıktı.
 tekrar: 0
@@ -163,7 +163,7 @@ son: 2026-12-26
 ## D-014 | aktif
 etiket: ders kural genel
 kural: Sözü kural yapmadan sınırını belirle.
-kontrol: Nerede, ne zamana dek, emir mi fikir mi, neden, eskiyle çakışıyor mu? Emin değilsen dar yaz.
+kontrol: Nerede, ne zamana dek, emir mi fikir mi, neden, eskiyle çakışıyor mu? Söylendiği yer dışında o yasağı uygulama.
 kapsam: ders yazarken ve uygularken.
 kaynak: kullanıcı düzeltmesi, 2026-12-26.
 tekrar: 0

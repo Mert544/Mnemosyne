@@ -33,6 +33,8 @@ type ayar struct {
 	plan, akis                                                                                 bool
 	hafiza, uret, devir, durum, olcum, emek, kisa, json, yanit, ayrinti, guncelle, veri, kanit bool
 	bekleyen, karne, devirKarti                                                                bool
+	asi, asiKarne                                                                              bool
+	asiPuanla                                                                                  string
 	teslim, kabul, bul, surum, ders, ihlal, ajan, uyari, modul, alt, kok                       string
 	kaydet, buKez, aciklama                                                                    int
 }
@@ -94,6 +96,9 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 	f.BoolVar(&a.bekleyen, "bekleyen", false, "Sonucu belirsiz teslimleri listele")
 	f.BoolVar(&a.karne, "karne", false, "Ders başına gözlem, ihlal ve farklı ajan özeti")
 	f.BoolVar(&a.devirKarti, "devir-karti", false, "Farklı ajana devredilecek dersleri ve kayıt adımlarını göster")
+	f.BoolVar(&a.asi, "asi", false, "Derslerin kısa denemelerini sor (ölçütsüz)")
+	f.StringVar(&a.asiPuanla, "asi-puanla", "", "Deneme cevaplarını puanla ve kaydet (- ile girdiden)")
+	f.BoolVar(&a.asiKarne, "asi-karne", false, "Ders başına notlu ve notsuz deneme sonucu")
 	f.StringVar(&a.kok, "kok", "", "Proje veya Mnemosyne defterinin yolu")
 	if err := f.Parse(args); err != nil {
 		return a, err
@@ -178,6 +183,15 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 			return a, errors.New("Plan için geçerli bir sürüm kodu gerekli.")
 		}
 		return a, izin("plan", "surum", "json")
+	case a.asi:
+		return a, izin("asi", "json")
+	case a.asiKarne:
+		return a, izin("asi-karne", "json")
+	case varlar["asi-puanla"]:
+		if a.asiPuanla != "-" {
+			return a, errors.New("Cevapları girdiden ver: --asi-puanla -")
+		}
+		return a, izin("asi-puanla", "json")
 	case a.kanit:
 		return a, izin("kanit", "json")
 	case a.bekleyen:
@@ -274,6 +288,22 @@ func calis(a ayar, in io.Reader) (string, int, error) {
 	}
 	if a.kanit {
 		return kanitKomutu(a)
+	}
+	if a.asi || a.asiKarne || a.asiPuanla != "" {
+		var s string
+		var err error
+		switch {
+		case a.asi:
+			s, err = asiSorulari(a.json)
+		case a.asiKarne:
+			s, err = asiKarnesi(a.json)
+		default:
+			s, err = asiPuanla(in, a.json)
+		}
+		if err != nil {
+			return "", 1, err
+		}
+		return s, 0, nil
 	}
 	var s string
 	var err error

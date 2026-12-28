@@ -12,6 +12,14 @@ Hedefimiz, bir kez düzeltilen hatanın başka bir ajana geçince de tekrarlanma
 
 Diğer ürün fikirleri beklemede. Yeni bir dala ancak gerçek bir sorunu gösterip bu üç temelden hangisini güçlendirdiğini açıklayabildiğimizde dönelim.
 
+## Hata aşısı · ilk dilim (main'de, pakette değil)
+
+Hatırla, düzeltmeyi denenebilir bir duruma çevirir. Devret, devralan ajana çözmesi gereken denemeleri ve daha önce kalınanları söyler. Ölç, aynı denemeyi notlu ve notsuz sayar.
+
+İlk koşu (küçük bir model, kol başına bir): notlu ve notsuz altı denemenin dörder tanesini geçti. İkisinde ikisi de kaldı: test geçince "hata varken de kalıyor muydu" diye bakmadı; bir ekran için söylenen "mavi kullanma" sözünü haritadaki nehre de uyguladı. İki dersin metni güçlendirilip notlu kol bir kez daha koşuldu, yine kaldı. Yalnız not bu iki davranışı değiştirmedi. Bu küçük bir iç denemedir.
+
+İlk puanlama "mavi" denemesini yanlışlıkla geçirmişti; cevaplar elle okununca ölçüt düzeltildi ve o iki cevap teste eklendi.
+
 ## v0.3.3.2 · Tamirler pakete girdi
 
 `main`'de olup v0.3.3.1 paketinde olmayan 28 Aralık tamirleri (sekiz kod bulgusu, Windows kayıt ve harita yazımı, üçüncü tarama) ve ders kapsamı, hata türleri, devir becerisi güncellemeleri pakete girdi. Yeni özellik eklenmedi. Güncel dosyalardaki özel proje adı ve kullanıcı alıntıları çıkarıldı; eski paketlerde ve git geçmişinde durmaya devam eder.

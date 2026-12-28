@@ -4,7 +4,7 @@
 - [D-003] Karara bağlanan ve izin verdiğim işi yeniden sorma. Kontrol: Önce bu iş için verilen izne bak. İzin işi kapsıyorsa devam et. Silme ve geri alınamaz adım yine sorulur. | tekrar: 3 | denk: 20
 - [D-007] Yalnız isteneni yap; hedeften sapma, gereksiz dosya açma. Kontrol: değişenlere ve yeni dosyalara bak, istenmeyeni geri al. | tekrar: 2
 - [D-002] Görsel işte resme bakmadan "bitti" deme. Kontrol: Yakından ve uzaktan bak. Bağlı ve benzer parçaları kontrol et. Düğmeleri dar ekranda da dene. | tekrar: 1
-- [D-001] Denemeden "düzeldi" deme. Kontrol: denemediysen "test bekliyor" yaz. Testin hata varken kaldığını da gör.
+- [D-001] Denemeden "düzeldi" deme. Kontrol: denemediysen "test bekliyor" yaz. Testi düzeltmesiz de koş, kaldığını gördüğünü yaz.
 - [D-004] Test ettiğin dosya, değiştirdiğin dosya olsun. Kontrol: testin hangi dosyayı yüklediğini yaz.
 - [D-005] Sahnedeki nesneler birbirine ve yere gerçekten otursun. Kontrol: yükseklikleri sayıyla karşılaştır.
 - [D-006] Türkçe, kısa yaz; sonuç ilk satırda. Kontrol: en çok 6 satır. Ayrıntı istersem sınır yok.
@@ -14,7 +14,7 @@
 - [D-011] Bana gereksiz taşıma işi verme, gereksiz yeni oturum açma, limit harcatma. Kontrol: oturum, ajan ya da sınav açmadan önce şart mı diye bak. | tekrar: 2
 - [D-012] Ajanlara SaaS araştırmasına süre koyma. Kontrol: Her durakta soruyu, kanıtı ve bağlı durakları göster.
 - [D-013] Ar-Ge’de önce kayıtlı bulguya bak. Kontrol: Yeni kanıt yoksa aynı deneyi tekrarlama.
-- [D-014] Sözümü kural yapmadan sınırını belirle. Kontrol: nerede, ne zamana dek, emir mi fikir mi, neden, eskiyle çakışıyor mu? Emin değilsen dar yaz; yanlış anlamak da hata (turler).
+- [D-014] Sözümü kural yapmadan sınırını belirle. Kontrol: nerede, ne zamana dek, emir mi fikir mi, neden, eskiyle çakışıyor mu? Emin değilsen dar yaz; yanlış anlamak da hata (turler). Söylendiği yer dışında o yasağı uygulama.
 - [D-015] Mnemosyne ana ekranında Hatırla, Devret ve Ölç’ü ağda göster. “Geliştir” son işten otomatik devam notu hazırlasın.
 
 ## Plan
@@ -105,3 +105,4 @@
 - 2026-12-28 | OpenCode | Üçüncü tarama düzeltildi: .mnemosyne önceliği, metro.py kilidi ve atomik yazım, bekçi zaman aşımında süreç ağacı, onay denetimi daraltıldı. Go testleri, sina 122/122, metro_test 15/15 geçti. [D-001, D-010] | Push sonrası üç işletim sistemli CI sonucunu doğrula; canlı bekçi kurulumu onay, X2 gerçek devri ve belirsiz teslimler beklemede.
 - 2026-12-28 | OpenCode | Üçüncü tarama düzeltmeleri ve CI Python testleri main e gönderildi: 3cb7e5d, 05946e5, a789f27. Ubuntu setup-python 3.x ve Windows kilit beklemesi 0,6 sn düzeltildi; CI Linux, Windows, macOS ta Go ve Python testleriyle yeşil. [D-001, D-010] | Claude devralacak; canlı bekçi kurulumu onayı, 7 belirsiz teslim ve X2 atlandı; yeni iş için kullanıcı girdisi beklenir.
 - 2026-12-28 | Claude | v0.3.3.2 hazırlandı: tamirler pakete giriyor, özel proje adı ve alıntılar güncel dosyalardan çıktı, paket tarifi README’ye yazıldı. [D-001, D-004, D-011] | Paketi yükle ve Paket denemesi ile Linux/Windows’ta doğrula.
+- 2026-12-28 | Claude | Hata aşısı ilk dilimi: --asi, --asi-puanla, --asi-karne. Gerçek koşuda D-001 ve D-014 notla da kaldı; ölçüt hatası bulunup düzeltildi. | D-001 ve D-014 için nottan güçlü bir yol bul; v0.3.3.2 sürüm sayfasını aç ve Paket denemesini tetikle.
