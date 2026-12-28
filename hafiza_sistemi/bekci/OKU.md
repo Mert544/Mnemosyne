@@ -40,7 +40,11 @@ Büyük projede her bitişte bütün testler koşmasın; yalnız ilgili olanı y
 Düzeltmeyi kanıtlamak da tek testle olur: `mnemosyne --kirmizi "node --test sepet.test.js" --dosya sepet.js` (küçük bir JavaScript örneğinde denendi).
 
 ## Sınırlar
-- Kanıt kontrolü kaçırır: komutla (`sed -i`, `python - <<EOF`) ya da alt ajanla yapılan değişiklik; dosyaları hep komutla değiştiren bir ajanı hiç görmez. Ayrıca listedeki sözler dışındaki iddialar, ilgisiz bir betiği koşmak, ekranı görünen `.js`/`.py` değişikliği (test yeter sayılır). Koşunun sonucunu okumaz; yalnız hata vermediğine bakar.
+- Değişikliği iki yoldan görür: düzenleme aracı ve tur başındaki dosya görüntüsü (komutla, betikle, alt ajanla yapılan değişiklik de). Görüntü `--kur` ile takılan tur başı kancasını ister; eski kurulumda `--kur` komutunu yeniden çalıştır.
+- Görüntü yalnız kod uzantılarına bakar (`.json`, `.yaml` gibi ayar dosyalarına bakmaz), git'in yok saydığı dosyaları ve `node_modules`, `dist`, `build` gibi klasörleri atlar.
+- Tur sürerken sizin yaptığınız kod değişikliği de ajana yazılır. Tur başı kancası çalışmadan açılan turda eski görüntü kalır.
+- Görüntü 5 saniyeyi aşarsa (`BEKCI_SURE`) kilitlemez, "KONTROL EDİLMEDİ" diye uyarır. Ölçüm (her biri 6 KB, disk önbelleği sıcak): 40.000 dosyada tur başı 0,7 sn, bitiş 0,3 sn.
+- Kanıt kontrolü kaçırır: listedeki sözler dışındaki iddialar, ilgisiz bir betiği koşmak, ekranı görünen `.js`/`.py` değişikliği (test yeter sayılır). Alt ajanın koştuğu testi saymaz. Koşunun sonucunu okumaz; yalnız hata vermediğine bakar.
 - Onay taklidi denetimi tam onay dosyası yoluna, `onay_al(` çağrısına/importuna, sahte `UserPromptSubmit` olayına ve onay dosyasına yazan komutlara bakar; `grep`, `git log` gibi salt okunur kullanımlar ve adı benzeyen başka dosyalar serbesttir. Metni parçalayarak ya da bir betik dosyası yazıp koşarak yine aşılabilir.
 - Zaman aşımında süreç ağacı kapatılır; ama POSIX'te yeni oturuma/grupa kaçan (`setsid`), Windows'ta ağaçtan kopan süreçler kalabilir.
 - Onay kapısı kazaya karşıdır, kötü niyete karşı değil: ajan `bekci.py` ya da `settings.json` dosyasını değiştirirse kapı kalkar.

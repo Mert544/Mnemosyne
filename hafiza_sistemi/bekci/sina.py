@@ -238,7 +238,7 @@ with tempfile.TemporaryDirectory() as d:
         return subprocess.run([sys.executable, "-B", str(BEKCI), *a], capture_output=True, text=True)
     oku = lambda: json.loads(ayar.read_text(encoding="utf-8"))
     komut("--kur", d)
-    bekle("takma: yalnız bitti kilidi", set(oku()["hooks"]) == {"Stop"} and len(oku()["hooks"]["Stop"]) == 2)
+    bekle("takma: yalnız bitti kilidi", set(oku()["hooks"]) == {"Stop", "UserPromptSubmit"} and len(oku()["hooks"]["Stop"]) == 2)
     bekle("takma: kopya yerinde", (kok / ".claude" / "hooks" / "bekci.py").read_bytes() == BEKCI.read_bytes())
     kayit = kok / "kayit.jsonl"
     kayit.write_text("\n".join(json.dumps(x) for x in [{"type": "user", "message": {"content": "yap"}},
@@ -250,7 +250,7 @@ with tempfile.TemporaryDirectory() as d:
     bekle("takma: silme eklenir, tekrar takma çoğaltmaz",
           set(oku()["hooks"]) == {"Stop", "PreToolUse", "UserPromptSubmit"} and len(oku()["hooks"]["Stop"]) == 2)
     komut("--kur", d)
-    bekle("takma: silme kilidi tek komutla kapanır", set(oku()["hooks"]) == {"Stop"})
+    bekle("takma: silme kilidi tek komutla kapanır", set(oku()["hooks"]) == {"Stop", "UserPromptSubmit"})
     komut("--sok", d)
     bekle("sökme: eski ayar aynen kalır", oku() == eski and not (kok / ".claude" / "hooks" / "bekci.py").exists())
     ayar.write_text("{bozuk", encoding="utf-8")
@@ -259,6 +259,70 @@ with tempfile.TemporaryDirectory() as d:
 for ad, k in [("npx jest", "npx jest sepet"), ("npx vitest", "npx --yes vitest run a.test.ts"), ("node --test", "node --test sepet.test.js")]:
     bekle(f"deneme sayılır: {ad}", bool(bekci.DENEME.search(k)))
 bekle("npx başka araç deneme sayılmaz", not bekci.DENEME.search("npx prettier -w a.js"))
+
+def anlik_senaryo(git):
+    """Tur başı görüntüsü: dosyayı hangi araç değiştirirse değiştirsin görülmeli."""
+    import datetime, shutil
+    ad_eki = "git" if git else "gitsiz"
+    d = tempfile.mkdtemp()
+    kok = pathlib.Path(d)
+    a_js, b_js = kok / "a.js", kok / "b.js"
+    a_js.write_text("1\n"); b_js.write_text("1\n")
+    if git:
+        for k in (["init", "-q"], ["add", "-A"], ["-c", "user.email=a@b", "-c", "user.name=a", "commit", "-qm", "x"]):
+            subprocess.run(["git", *k], cwd=d, check=True)
+    def simdi():
+        return datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
+    def cagri(i, komut):
+        return {"type": "assistant", "timestamp": simdi(), "message": {"content": [{"type": "tool_use", "id": i, "name": "Bash", "input": {"command": komut}}]}}
+    def cikti(i, metin="ok"):
+        return {"type": "user", "timestamp": simdi(), "message": {"content": [{"type": "tool_result", "tool_use_id": i, "content": metin}]}}
+    kayit = kok / "kayit.jsonl"
+    def dur(satirlar, soz="Bitti."):
+        kayit.write_text("\n".join(json.dumps(x) for x in [{"type": "user", "message": {"content": "yap"}}, *satirlar]), encoding="utf-8")
+        return cagir({"hook_event_name": "Stop", "session_id": d, "transcript_path": str(kayit), "last_assistant_message": soz}, kok)
+    def basla():
+        return cagir({"hook_event_name": "UserPromptSubmit", "session_id": d, "prompt": "yap"}, kok)
+
+    b_js.write_text("kullanıcı turdan önce değiştirdi\n")
+    bekle(f"{ad_eki}: tur başı ses çıkarmaz", basla() == {})
+    bekle(f"{ad_eki}: kullanıcının önceki değişikliği ajana yazılmaz", dur([]) == {})
+    sed = [cagri("s", "sed -i s/1/2/ a.js"), cikti("s")]
+    a_js.write_text("2\n")
+    bekle(f"{ad_eki}: komutla değişen dosyada kilit konuşur", dur(sed).get("decision") == "block")
+    time.sleep(0.05)
+    test = [cagri("t", "node --test"), cikti("t")]
+    bekle(f"{ad_eki}: sonradan koşulan test geçirir", dur(sed + test) == {})
+    time.sleep(0.05)
+    a_js.write_text("3\n")
+    bekle(f"{ad_eki}: testten sonra komutla değişiklik yakalanır", dur(sed + test).get("decision") == "block")
+    a_js.write_text("1\n")
+    bekle(f"{ad_eki}: eski haline dönen dosya değişmiş sayılmaz", dur(sed) == {})
+    (kok / "yeni.py").write_text("x\n")
+    bekle(f"{ad_eki}: komutla açılan yeni kod dosyası görülür", dur(sed).get("decision") == "block")
+    (kok / "yeni.py").unlink()
+    (kok / "not.md").write_text("x\n"); (kok / "cikti.log").write_text("x\n")
+    (kok / "node_modules").mkdir(); (kok / "node_modules" / "p.js").write_text("x\n")
+    if git:
+        (kok / ".gitignore").write_text("node_modules/\n")
+    bekle(f"{ad_eki}: belge, günlük ve paket klasörü sayılmaz", dur(sed) == {})
+    b_js.unlink()
+    bekle(f"{ad_eki}: komutla silinen kod dosyası görülür", dur(sed).get("decision") == "block")
+    # Süre sınırı: kilitlemez, söyler.
+    eski = os.environ.get("BEKCI_SURE")
+    os.environ["BEKCI_SURE"] = "0"
+    try:
+        uyari = basla()
+        c = dur(sed)
+    finally:
+        os.environ.pop("BEKCI_SURE")
+        if eski is not None:
+            os.environ["BEKCI_SURE"] = eski
+    bekle(f"{ad_eki}: süre aşılırsa kilitlemeden uyarır", "decision" not in c and "KONTROL EDİLMEDİ" in c.get("systemMessage", "") and "systemMessage" in uyari)
+    shutil.rmtree(d, ignore_errors=True)
+
+anlik_senaryo(False)
+anlik_senaryo(True)
 
 print(f"{sayi - len(hata)}/{sayi} geçti" + ("".join(f"\n- {h}" for h in hata)))
 sys.exit(1 if hata else 0)

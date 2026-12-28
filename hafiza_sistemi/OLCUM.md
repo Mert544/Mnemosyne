@@ -222,3 +222,12 @@ Gerçek kullanım: karşı örneği atılacak bir testle ölçtüm; paket dizini
 - JavaScript örneği: `--kirmizi` ile `node --test` denendi, KANITLANDI. Sahte olay 143/143.
 
 Gerçek kullanım: depomuzda bitiş kontrolü (`go test`) 1,2 sn sürdü ve geçti. Kilit kendi oturumuma takılamadı (kanca oturum başında yüklenir). Ayak bağı: bu katta ve öncekilerde kodu çoğunlukla komutla değiştirdim; "yaptın mı, göster" kontrolü bunu görmez.
+
+## Kat 9 · komutla yapılan değişikliği görmek (2026-12-28, model koşusu yok)
+
+- Açık önce testle gösterildi (163'te 10 kaldı), sonra kapatıldı: tur başında kod dosyalarının özeti alınıyor, "bitti" anında karşılaştırılıyor; git'li ve git'siz klasörde 163/163.
+- Kullanıcının turdan önceki değişikliği, eski haline dönen dosya, belge/günlük/paket klasörü sayılmıyor. 5 sn aşılırsa kilitlemiyor, uyarıyor.
+- Süre (6 KB'lık dosyalar, önbellek sıcak): 2.000 dosyada 0,07 sn, 40.000 dosyada 0,7 sn; depomuzda 0,05 sn.
+- `node --test` (dosya adsız) test sayılmıyordu; test yazarken yakalandı.
+
+Gerçek kullanım: bu katın kendi değişikliğini bir kopyaya komutla uygulayıp iki kilidi denedim. Eski kilit testsiz "Bitti"yi geçirdi, yenisi geri çevirdi, testten sonra geçirdi. Olaylar elle verildi; gerçek Claude Code oturumunda denenmedi.

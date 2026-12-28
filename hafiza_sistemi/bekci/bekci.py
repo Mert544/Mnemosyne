@@ -4,10 +4,12 @@
                ajanı bir kez geri çevirir.
   PreToolUse : silme, boşaltma ve geri alma komutlarını DURDURUR (D-008).
                "ask" değil "deny": auto izin kipinde "ask" sorulmadan geçebiliyor.
-  UserPromptSubmit : kullanıcı "onay <kod>" yazarsa o komuta bir kerelik izin açar.
+  UserPromptSubmit : kod dosyalarının o anki halini not eder (değişikliği hangi araç yaparsa
+               yapsın görülsün) ve kullanıcı "onay <kod>" yazarsa o komuta bir kerelik izin açar.
 Kurulum: python3 bekci.py --kur KLASOR [--silme]   Kaldırma: python3 bekci.py --sok KLASOR
 --kur yalnız "bitti" kilidini takar; --silme silme kilidini de ekler. Sınırlar: OKU.md
 """
+import datetime
 import hashlib
 import json
 import os
@@ -16,6 +18,8 @@ import re
 import signal
 import subprocess
 import sys
+import tempfile
+import time
 
 # Komutun başladığı yer: satır başı, ; & | ( { sonrası ya da sudo/xargs sonrası.
 _AYRAC = r"(?:^|[;&|({\n]\s*|\b(?:sudo|xargs)\s+(?:-\S+\s+)*)"
@@ -161,6 +165,7 @@ ACIK = re.compile(r"test bekliyor|denemedim|denenmedi|koşmadım|koşulmadı|tes
 DENEME = re.compile(
     _AYRAC + _SARMA + r"(?:npx\s+(?:--?\S+\s+)*)?" + YOL + r"(?:pytest|jest|vitest"
     r"|(?:python[\d.]*|py|node)(?:\.exe)?\s+(?:-(?![ce]\s)\S+\s+)*(?:-m\s+(?:pytest|unittest)\b|\S+\.(?:py|js|mjs)\b)"
+    r"|node(?:\.exe)?\s+(?:-\S+\s+)*--test\b"
     r"|(?:npm|pnpm|yarn)\s+(?:run\s+)?(?:test|build|start|check)\b"
     r"|(?:cargo|go|dotnet)\s+(?:test|run|build)\b|make\b)", re.IGNORECASE)
 # İsteğe bağlı sıkı kilit (bekci.json: "kirmizi": true): hata düzelttiğini söyleyen ajan,
@@ -173,9 +178,105 @@ GORSEL = (".css", ".scss", ".html", ".htm", ".svg")
 RESIM = (".png", ".jpg", ".jpeg", ".gif", ".webp")
 
 
+KOD = (".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".vue", ".svelte", ".go", ".rs", ".java", ".kt",
+       ".c", ".h", ".cc", ".cpp", ".hpp", ".cs", ".rb", ".php", ".swift", ".sh", ".ps1", ".sql", ".gd", ".lua",
+       ".dart") + GORSEL
+ATLA = {".git", ".claude", "node_modules", "dist", "build", "target", "vendor", "coverage", ".next",
+        "__pycache__", ".venv", "venv"}
+SURE = 5.0  # tur başı ve sonu görüntüsü için saniye sınırı; BEKCI_SURE ile değişir
+
+
+def _bitis_ani():
+    try:
+        return time.monotonic() + float(os.environ.get("BEKCI_SURE", SURE))
+    except ValueError:
+        return time.monotonic() + SURE
+
+
+def _kod_dosyalari(kok, son):
+    """Kod dosyalarının göreli yolları. Git varsa listeyi o verir; yoksa klasör gezilir."""
+    try:
+        s = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=kok,
+                           capture_output=True, timeout=max(1.0, son - time.monotonic()))
+        adlar = s.stdout.decode("utf-8", "surrogateescape").split("\0") if s.returncode == 0 else None
+    except (OSError, subprocess.SubprocessError):
+        adlar = None
+    if adlar is None:
+        def gez():
+            for dizin, altlar, dosyalar in os.walk(kok):
+                if time.monotonic() > son:
+                    raise TimeoutError
+                altlar[:] = [a for a in altlar if a not in ATLA]
+                yield from (os.path.relpath(os.path.join(dizin, d), kok) for d in dosyalar)
+        adlar = gez()
+    for ad in adlar:
+        if ad.lower().endswith(KOD) and not ATLA.intersection(pathlib.PurePath(ad).parts[:-1]):
+            yield ad
+
+
+def _ozet(yol):
+    with open(yol, "rb") as f:
+        return hashlib.sha1(f.read()).hexdigest()
+
+
+def goruntu(kok, eski=None):
+    """{yol: [boy, zaman, özet]}. Boyu ve zamanı aynı kalan dosya yeniden okunmaz.
+    Süre aşılırsa None."""
+    son, sonuc = _bitis_ani(), {}
+    try:
+        for ad in _kod_dosyalari(kok, son):
+            if time.monotonic() > son:
+                return None
+            try:
+                st = os.stat(os.path.join(kok, ad))
+                onceki = (eski or {}).get(ad)
+                ayni = onceki and onceki[:2] == [st.st_size, st.st_mtime_ns]
+                sonuc[ad] = onceki if ayni else [st.st_size, st.st_mtime_ns, _ozet(os.path.join(kok, ad))]
+            except OSError:
+                continue  # silinmiş ya da okunamıyor
+    except TimeoutError:
+        return None
+    return sonuc
+
+
+def _goruntu_dosyasi(olay):
+    ad = hashlib.sha1(f"{proje(olay).resolve()}\n{olay.get('session_id', '')}".encode("utf-8", "replace")).hexdigest()
+    return pathlib.Path(tempfile.gettempdir()) / f"bekci-{ad[:16]}.json"
+
+
+def tur_basi(olay):
+    g = goruntu(proje(olay))
+    _goruntu_dosyasi(olay).write_text(json.dumps(g), encoding="utf-8")
+    if g is None:
+        yaz({"systemMessage": "Bekçi: proje büyük, süre aşıldı; komutla yapılan değişiklikler KONTROL EDİLMEDİ."})
+
+
+def komutla_degisen(olay):
+    """Tur başından beri değişen kod dosyaları: (yollar, son değişiklik anı, uyarı)."""
+    try:
+        eski = json.loads(_goruntu_dosyasi(olay).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return [], 0.0, None  # görüntü yok: yalnız düzenleme aracı izlenir
+    kok = proje(olay)
+    yeni = None if eski is None else goruntu(kok, eski)
+    if yeni is None:
+        return [], 0.0, "Bekçi: süre aşıldı; komutla yapılan değişiklikler KONTROL EDİLMEDİ."
+    degisen = [a for a in yeni.keys() | eski.keys() if (yeni.get(a) or [0, 0, ""])[2] != (eski.get(a) or [0, 0, ""])[2]]
+    an = max((yeni[a][1] / 1e9 for a in degisen if a in yeni), default=0.0)
+    return sorted(a.lower() for a in degisen), an, None
+
+
+def _bitti_mi(c, an):
+    """Komut, son değişiklikten sonra mı bitti? Kayıtta zaman yoksa bilinemez, sayılır."""
+    try:
+        return datetime.datetime.fromisoformat(c["_zaman"].replace("Z", "+00:00")).timestamp() + 0.002 >= an
+    except (KeyError, AttributeError, ValueError):
+        return True
+
+
 def tur_oku(yol):
     """Kayıttaki son kullanıcı mesajından sonrası: (başarılı araç çağrıları, son ajan metni)."""
-    cagrilar, hatali, metin, ciktilar = [], set(), "", {}
+    cagrilar, hatali, metin, ciktilar, zamanlar = [], set(), "", {}, {}
     with open(yol, encoding="utf-8", errors="replace") as f:
         for satir in f:
             try:
@@ -192,12 +293,13 @@ def tur_oku(yol):
             if k["type"] == "user":
                 hatali.update(x.get("tool_use_id") for x in sonuc if x.get("is_error"))
                 ciktilar.update((x.get("tool_use_id"), str(x.get("content", ""))) for x in sonuc)
+                zamanlar.update((x.get("tool_use_id"), k.get("timestamp")) for x in sonuc)
                 if not sonuc and not k.get("isMeta"):
                     cagrilar, hatali, metin = [], set(), ""  # yeni tur
                 continue
             cagrilar += [x for x in parcalar if x.get("type") == "tool_use"]
             metin = "\n".join(x.get("text", "") for x in parcalar if x.get("type") == "text") or metin
-    return [dict(c, _cikti=ciktilar.get(c.get("id"), "")) for c in cagrilar if c.get("id") not in hatali], metin
+    return [dict(c, _cikti=ciktilar.get(c.get("id"), ""), _zaman=zamanlar.get(c.get("id"))) for c in cagrilar if c.get("id") not in hatali], metin
 
 
 def _kanitladi(c):
@@ -211,7 +313,7 @@ def _sinanamadi(c):
             and bool(KIRMIZI.search(str((c.get("input") or {}).get("command", "")))))
 
 
-def eksik_kanit(olay, kirmizi=False):
+def eksik_kanit(olay, kirmizi=False, disaridan=((), 0.0)):
     """Kanıt eksikse ne eksik olduğunu söyleyen metin, değilse None."""
     cagrilar, metin = tur_oku(olay["transcript_path"])
     metin = str(olay.get("last_assistant_message") or metin)
@@ -222,16 +324,19 @@ def eksik_kanit(olay, kirmizi=False):
         yol = str((c.get("input") or {}).get("file_path") or (c.get("input") or {}).get("notebook_path") or "").lower()
         if c.get("name") in ("Write", "Edit", "MultiEdit", "NotebookEdit") and not yol.endswith(DUZ_METIN):
             son, degisen = i, degisen + [yol]
+    # Komutla yapılan değişiklikte sıra, dosyanın zamanı ile komutun bitiş zamanından anlaşılır.
+    an = disaridan[1]
+    degisen += disaridan[0]
     if not degisen:
         return None
     if kirmizi and DUZELDI.search(metin) and not all(y.endswith(GORSEL) for y in degisen):
-        if not any(_kanitladi(c) or _sinanamadi(c) for c in cagrilar[son + 1:]):
+        if not any((_kanitladi(c) or _sinanamadi(c)) and _bitti_mi(c, an) for c in cagrilar[son + 1:]):
             return ("düzelttiğini söylüyorsun ama testin düzeltme yokken kaldığı gösterilmedi "
                     "(mnemosyne --kirmizi \"test komutu\" --dosya DOSYA; olmuyorsa 'kanıtlayamadım' yaz)")
     denendi = bakildi = False
     for c in cagrilar[son + 1:]:
         ad, girdi = str(c.get("name", "")), c.get("input") or {}
-        if ad in ("Bash", "PowerShell") and (DENEME.search(str(girdi.get("command", ""))) or _kanitladi(c) or _sinanamadi(c)):
+        if ad in ("Bash", "PowerShell") and _bitti_mi(c, an) and (DENEME.search(str(girdi.get("command", ""))) or _kanitladi(c) or _sinanamadi(c)):
             denendi = True
         if "screenshot" in (ad + str(girdi.get("action", ""))).lower() or (
                 ad == "Read" and str(girdi.get("file_path", "")).lower().endswith(RESIM)):
@@ -245,7 +350,11 @@ def kanit_kontrolu(olay, kirmizi=False):
     if not olay.get("transcript_path"):
         return
     try:
-        eksik = eksik_kanit(olay, kirmizi)
+        *disaridan, uyari = komutla_degisen(olay)
+        eksik = eksik_kanit(olay, kirmizi, disaridan)
+        if not eksik and uyari:
+            yaz({"systemMessage": uyari})
+            return
         if not eksik and kirmizi and any(map(_sinanamadi, tur_oku(olay["transcript_path"])[0])):
             yaz({"systemMessage": "Bekçi: test süre sınırını aştı; düzeltme SINANMADI."})
             return
@@ -369,10 +478,10 @@ def kur(klasor, silme=False, sok=False):
         kanca = {"type": "command", "command": "python" if os.name == "nt" else "python3",
                  "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/bekci.py"]}
         kancalar.setdefault("Stop", []).append({"hooks": [{**kanca, "timeout": 150}]})
+        kancalar.setdefault("UserPromptSubmit", []).append({"hooks": [kanca]})
         if silme:
             kancalar.setdefault("PreToolUse", []).append(
                 {"matcher": "Bash|PowerShell|Write|Edit|NotebookEdit", "hooks": [kanca]})
-            kancalar.setdefault("UserPromptSubmit", []).append({"hooks": [kanca]})
         hedef.parent.mkdir(parents=True, exist_ok=True)
         hedef.write_bytes(pathlib.Path(__file__).read_bytes())
     ayar.parent.mkdir(parents=True, exist_ok=True)
@@ -398,6 +507,7 @@ def main():
         bitis_kontrolu(olay)
     elif ad == "UserPromptSubmit":
         onay_al(olay)
+        tur_basi(olay)
 
 
 if __name__ == "__main__":
