@@ -1,0 +1,14 @@
+name: Tani
+on:
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+      - name: Windows dosya davranışı
+        shell: pwsh
+        run: go run ./tani
