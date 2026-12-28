@@ -363,6 +363,10 @@ func (f defter) cekirdek() (string, error) {
 	var y strings.Builder
 	y.WriteString("# Çekirdek (üretilen dosya, elle düzenleme)\nTeslimden önce her maddeyi uygula. Kullanıcı bir şeyi düzeltirse DERSLER.md'ye işle.\n\n")
 	for _, d := range liste {
+		// Dar ders ("yalniz") her oturuma yüklenmez; yeri geçen görevde nota girer.
+		if !d.yerinde(nil, nil) {
+			continue
+		}
 		fmt.Fprintf(&y, "- [%s] %s\n", d.No, d.kuralMetni())
 	}
 	if utf8.RuneCountInString(y.String()) > 2500 {

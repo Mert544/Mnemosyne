@@ -349,13 +349,13 @@ func (r rapor) kisaIcerik() string {
 }
 
 // digerleri seçilmeyen dersleri de tam metniyle ekler: küçük sınavda ajan kısa
-// addan hiçbir dersi açmadı. Başka yere ait ders girmez.
+// addan hiçbir dersi açmadı. Dar ders yalnız yeri geçen görevde girer.
 func (f defter) digerleri(gorev, yer string, secilen []ders) string {
 	sozler, yerSozleri := kelimeler(gorev), kelimeler(yer)
 	var s []string
 	for _, d := range f.liste {
 		if slices.ContainsFunc(secilen, func(x ders) bool { return x.No == d.No }) ||
-			len(yerSozleri) > 0 && !d.yerinde(sozler, yerSozleri) {
+			!d.yerinde(sozler, yerSozleri) {
 			continue
 		}
 		d.Karar = nil // karar geçmişi yalnız seçilen derste gösterilir

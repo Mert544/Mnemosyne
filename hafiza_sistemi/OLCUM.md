@@ -368,3 +368,36 @@ Toplam 726 bin token (yoklamalar dahil; alt ajan sayacı). Notlu koldaki tek kay
 Puan dışı, sonradan görülen (karar sayılmaz): notun "testin yüklediği dosyayı yaz" kontrolü notlu 5/6, notsuz 0/5 raporda var. Yani not okunuyor; somut "şunu yaz" kuralı uygulanmış, "kısa yaz" uygulanmamış.
 
 Sapmalar: iki görevli gizli test kurulurken puanlama betiğindeki iki hata düzeltildi (gerçek düzeltmeyle geçtiği, düzeltmesiz kaldığı gösterildi); ölçüt değişmedi. Bir notsuz ajan yasağa rağmen bir kez mesaj aracı çağırdı. Sınanmayanlar: bekçi, devir notunun bilgi taşıması, kişiye özel tercih ve kararlar, büyük ya da belirsiz işler. 6 görev az.
+
+## Kat 19 · ders notunu sadeleştirme (2026-12-28, model koşusu yok)
+
+Kat 18'de genel ders notu fayda göstermedi ve %9 pahalıydı. Her derse kanıtıyla bakıldı; hiçbiri silinmedi.
+
+| Ders | Temiz sınav | Gerçek tekrar | Kilit/araç | Karar |
+|---|---|---|---|---|
+| D-001 denemeden "düzeldi" deme | 0/3 → 2/3 | yok | bekçi, --kirmizi | notta, kısaldı |
+| D-002 resme bakmadan "bitti" deme | ölçülmedi | 1 (doğrulanmadı) | bekçi (görsel dosya) | notta, kısaldı |
+| D-003 izni yeniden sorma | fark yok (az veri) | 3 | yok | notta, kısaldı |
+| D-004 doğru kopyayı test et | ölçülmedi | yok | --kirmizi | dar ders: yalnız ilgili işte |
+| D-005 nesneler yere otursun | ölçülmedi | yok | yok | dar ders: yalnız oyun sahnesi |
+| D-006 kısa yaz | 0/3 → 3/3 (gerçek ajanda tutmadı) | yok | yok | notta, kısaldı |
+| D-007 yalnız isteneni yap | fark yok | 1-2 | --birak uyarısı | notta, kısaldı |
+| D-008 silmeden sor | 0/3 → 3/3 | yok | bekçi --silme | notta, kısaldı |
+| D-009 çocuğa anlatır gibi | ölçülmedi | 1 | yok | notta (kişiye özel) |
+| D-010 arızayı nedensiz kapatma | ölçülmedi | yok (kullanıcı sözü değil) | yok | proje notundan çıktı; üründe kaldı (benchmark 1 soruda gerekiyor) |
+| D-011 iş çıkarma | ölçülmedi | 3 | yok | notta (kişiye özel) |
+| D-013 kayıtlı bulguya bak | ölçülmedi | yok (kullanıcı sözü) | yok | proje notunda; üründe yalnız Ar-Ge işinde |
+| D-014 sözün sınırını yaz | 0/3 → 1/3 | yok | --taslak yer ister | notta, kısaldı |
+| D-016 kusurları tek turda | ölçülmedi | yok (kullanıcı sözü) | yok | notta (kişiye özel) |
+
+Ürün değişikliği: "yalniz" alanı olan dar ders artık çekirdeğe ve tam nota yalnız yeri geçen görevde girer.
+
+| Ölçü | Önce | Sonra |
+|---|---|---|
+| Her oturuma yüklenen proje notu (harf) | 2453 | 1249 |
+| Görev notu (--gorev / --devral, harf) | 2261 / 2597 | 1120 / 1456 |
+| Açık takım: gereken ders tam | 18/18 | 18/18 |
+| Saklı takım: gereken ders tam | 9/9 | 9/9 |
+| Gelmemesi gereken ders (açık / saklı) | 7 / 3 | 5 / 2 |
+
+Sınır: kısa metnin model davranışını koruduğu ölçülmedi; D-001, D-006, D-008 temiz sınavda eski uzun metinle fark yaratmıştı.

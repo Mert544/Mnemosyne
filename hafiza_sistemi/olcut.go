@@ -49,7 +49,7 @@ func (p *olcutPuani) yollariOlc(f defter, q olcutSorusu, secilen []ders) {
 	yer, sozler := kelimeler(q.Yer), kelimeler(q.Gorev)
 	var yerde []ders
 	for _, d := range f.liste {
-		if len(yer) == 0 || d.yerinde(sozler, yer) {
+		if d.yerinde(sozler, yer) {
 			yerde = append(yerde, d)
 		}
 	}

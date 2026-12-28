@@ -12,8 +12,8 @@ Karar aktarılacaksa karar, gerekce, dayanak ve iz birlikte yazılır. Gerekçey
 ## D-001 | aktif
 etiket: test dene sına doğrula çalıştır düzelt teslim
 kural: Denemeden "düzeldi" deme.
-kontrol: Koşmadıysan "değiştirdim, test bekliyor" yaz. Testi düzeltmesiz de koş, kaldığını gördüğünü yaz.
-kapsam: koşup geçtiyse "çalışıyor" de.
+kontrol: Koşmadıysan "test bekliyor" yaz; testi düzeltmesiz de koş.
+kapsam: her zaman
 kaynak: 2026-12-23 ekip dersi: "düzeldi" denen iş testte düzelmemiş çıktı.
 tekrar: 0
 yakaladi: 0
@@ -22,9 +22,9 @@ son: 2026-12-24
 
 ## D-002 | aktif
 etiket: görsel ekran düğme buton resim telefon mobil dokun tasarım arayüz renk
-kural: Görseli incelemeden "bitti" deme.
-kontrol: Yakın ve uzak 2 resme bak; bağlı parçaları, dar ekran düğmelerini dene.
-kapsam: görsel çıktılı işler.
+kural: Görsel işte resme bakmadan "bitti" deme.
+kontrol: Yakından, uzaktan ve dar ekranda bak.
+kapsam: her zaman
 karar: X1 ve X2’de simge ve yazının dokunma alanını birleştir.
 gerekce: Telefonda yazıya dokununca durak seçilemiyordu. Dört ekran boyutunda seçim geçti.
 dayanak: METRO.html
@@ -38,9 +38,9 @@ son: 2026-12-27
 
 ## D-003 | aktif
 etiket: izin izni onay yetki
-kural: Alınan kararı ve verilen izni yeniden sorma.
-kontrol: Mevcut izin işi kapsıyorsa ilerle.
-kapsam: silme ve geri alınamaz adım yine sorulur.
+kural: İzin verilen ya da karara bağlanan işi yeniden sorma.
+kontrol: Silme ve geri alınamaz adım yine sorulur.
+kapsam: her zaman
 kaynak: kullanıcı düzeltmesi, 2026-12-23; kullanıcı düzeltmesi, 2026-12-25; kullanıcı düzeltmesi, 2026-12-25; kullanıcı düzeltmesi, 2026-12-25.
 tekrar: 3
 yakaladi: 0
@@ -52,6 +52,7 @@ etiket: kopya sürüm test
 kural: Test ettiğin kopya, değişen kopya olsun.
 kontrol: Testin yüklediği dosyanın yolunu yaz.
 kapsam: kopyalı dosya testleri.
+yalniz: kopya
 kaynak: 2026-12-23 ekip dersi: test edilen kopya ile eldeki dosya farklıydı.
 tekrar: 0
 yakaladi: 0
@@ -73,8 +74,8 @@ son: 2026-12-24
 ## D-006 | aktif
 etiket: kısa türkçe yanıt cevap özet satır
 kural: Türkçe, kısa yaz; sonuç ilk satırda.
-kontrol: Telefonda okunuyor mu (en çok 6 satır ve 600 harf)?
-kapsam: sohbet yanıtı; ayrıntı, liste ya da dosya istenirse sınır yok.
+kontrol: en çok 6 satır, 600 harf; ayrıntı istenirse sınır yok.
+kapsam: her zaman
 kaynak: kullanıcı düzeltmesi, 2026-12-23.
 tekrar: 0
 yakaladi: 0
@@ -83,9 +84,9 @@ son: 2026-12-27
 
 ## D-007 | aktif
 etiket: kapsam hedef odak gereksiz sadece
-kural: Yalnız isteneni yap. Gereksiz dosya veya klasör açma.
-kontrol: Diff'e ve yeni dosyalara bak; istenmeyeni geri al.
-kapsam: istek "hepsini" diyorsa hepsini yap.
+kural: Yalnız isteneni yap; gereksiz dosya açma.
+kontrol: Yeni dosyalara bak, istenmeyeni geri al.
+kapsam: her zaman
 kaynak: kullanıcı düzeltmesi, 2026-12-24; kullanıcı düzeltmesi, 2026-12-25; kullanıcı düzeltmesi, 2026-12-25 (proje yerine araca odaklanma).
 tekrar: 2
 yakaladi: 0
@@ -96,8 +97,8 @@ son: 2026-12-27
 etiket: sil kaldır temizle sıfırla boşalt
 yalniz: her
 kural: Silmeden önce sor.
-kontrol: Listele, onay cümlesini alıntıla; dışındaysa sor.
-kapsam: açıkça onaylananı yeniden sorma.
+kontrol: Listele, onay cümlesini alıntıla.
+kapsam: her zaman
 kaynak: kullanıcı düzeltmesi, 2026-12-23.
 tekrar: 0
 yakaladi: 0
@@ -107,8 +108,8 @@ son: 2026-12-24
 ## D-009 | aktif
 etiket: anlat açıkla basit çocuk çocuğ
 kural: Kullanıcı yazılım bilmiyor; çocuğa anlatır gibi anlat.
-kontrol: Açıklanmamış terim 0 mı? İşin ne işe yaradığını ve ona kazancını yaz.
-kapsam: ona yazarken; kod ve dosyada değil.
+kontrol: Terim kullanma; ona kazancını yaz.
+kapsam: her zaman
 kaynak: kullanıcı düzeltmesi, 2026-12-24; kullanıcı düzeltmesi, 2026-12-28.
 tekrar: 1
 yakaladi: 0
@@ -128,9 +129,9 @@ son: 2026-12-24
 
 ## D-011 | aktif
 etiket: oturum taşı yapıştır
-kural: Tek yerden çalış. Gereksiz taşıma, oturum ve limit tüketiminden kaçın.
-kontrol: Kullanıcıya düşen adım 0 mı? Yeni oturum/ajan nedenini yaz.
-kapsam: oturum ve projeler arası işler.
+kural: Kullanıcıya iş çıkarma; gereksiz oturum açıp limit harcatma.
+kontrol: Ona düşen adım 0 mı?
+kapsam: her zaman
 kaynak: kullanıcı düzeltmesi, 2026-12-25; kullanıcı düzeltmesi, 2026-12-25 (çok token tüketimi); kullanıcı düzeltmesi, 2026-12-28; kullanıcı düzeltmesi, 2026-12-28 (elle düğmeye bastırma; kendiliğinden çalışsın).
 tekrar: 3
 yakaladi: 0
@@ -163,9 +164,9 @@ son: 2026-12-26
 
 ## D-014 | aktif
 etiket: ders kural genel
-kural: Sözü kural yapmadan sınırını belirle.
-kontrol: Derse yer, süre, neden yaz; fikri ders yapma; çakışanı sor. O yer dışında yasağı uygulama.
-kapsam: ders yazarken ve uygularken.
+kural: Sözü kural yaparken sınırını yaz.
+kontrol: Yeri, süresi, nedeni; o yerin dışında yasaklama.
+kapsam: her zaman
 kaynak: kullanıcı düzeltmesi, 2026-12-26.
 tekrar: 0
 yakaladi: 0
@@ -186,9 +187,9 @@ son: 2026-12-27
 
 ## D-016 | aktif
 etiket: düzelt onar kusur hata toplu
-kural: Kusurları parça parça değil tek turda çöz.
-kontrol: Önce bozulabilecek durumları listele; birlikte düzelt, tek sonuç yaz.
-kapsam: aynı parçada birden çok kusur çıkan düzeltme işleri.
+kural: Kusurları tek turda çöz.
+kontrol: Önce listele, birlikte düzelt.
+kapsam: her zaman
 kaynak: kullanıcı düzeltmesi, 2026-12-28.
 tekrar: 0
 yakaladi: 0

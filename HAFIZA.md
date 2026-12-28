@@ -1,20 +1,20 @@
 # HAFIZA
 
 ## Dersler (en çok 15 ders, toplam 2500 karakter)
-- [D-003] Karara bağlanan ve izin verdiğim işi yeniden sorma. Kontrol: Önce bu iş için verilen izne bak. İzin işi kapsıyorsa devam et. Silme ve geri alınamaz adım yine sorulur. | tekrar: 3 | denk: 20
-- [D-007] Yalnız isteneni yap; hedeften sapma, gereksiz dosya açma. Kontrol: değişenlere ve yeni dosyalara bak, istenmeyeni geri al. | tekrar: 2
-- [D-002] Görsel işte resme bakmadan "bitti" deme. Kontrol: Yakından ve uzaktan bak. Bağlı ve benzer parçaları kontrol et. Düğmeleri dar ekranda da dene. | tekrar: 1
-- [D-001] Denemeden "düzeldi" deme. Kontrol: denemediysen "test bekliyor" yaz. Testi düzeltmesiz de koş, kaldığını gördüğünü yaz.
+- [D-003] İzin verilen ya da karara bağlanan işi yeniden sorma. Kontrol: Silme ve geri alınamaz adım yine sorulur. | tekrar: 3 | denk: 20
+- [D-007] Yalnız isteneni yap; gereksiz dosya açma. Kontrol: Yeni dosyalara bak, istenmeyeni geri al. | tekrar: 2
+- [D-002] Görsel işte resme bakmadan "bitti" deme. Kontrol: Yakından, uzaktan ve dar ekranda bak. | tekrar: 1
+- [D-001] Denemeden "düzeldi" deme. Kontrol: Koşmadıysan "test bekliyor" yaz; testi düzeltmesiz de koş.
 - [D-004] Test ettiğin dosya, değiştirdiğin dosya olsun. Kontrol: testin hangi dosyayı yüklediğini yaz.
 - [D-005] Sahnedeki nesneler birbirine ve yere gerçekten otursun. Kontrol: yükseklikleri sayıyla karşılaştır.
-- [D-006] Türkçe, kısa yaz; sonuç ilk satırda. Kontrol: en çok 6 satır ve 600 harf. Ayrıntı istersem sınır yok.
-- [D-008] Silmeden önce sor. Kontrol: silinecekleri listele, onay cümlemi aynen alıntıla.
-- [D-009] Yazılım bilmiyorum; çocuğa anlatır gibi anlat. Kontrol: terim yerine benzetme; işin ne işe yaradığını yaz. | tekrar: 1
+- [D-006] Türkçe, kısa yaz; sonuç ilk satırda. Kontrol: en çok 6 satır, 600 harf; ayrıntı istenirse sınır yok.
+- [D-008] Silmeden önce sor. Kontrol: Listele, onay cümlesini alıntıla.
+- [D-009] Kullanıcı yazılım bilmiyor; çocuğa anlatır gibi anlat. Kontrol: Terim kullanma; ona kazancını yaz. | tekrar: 1
 - [D-010] Arızayı nedenini bulmadan kapatma. Kontrol: nedenini ya da ne denediğini yaz.
-- [D-011] Bana gereksiz taşıma işi verme, gereksiz yeni oturum açma, limit harcatma. Kontrol: kopya, düğme, oturum, ajan ya da sınavdan önce şart mı diye bak. | tekrar: 3
+- [D-011] Kullanıcıya iş çıkarma; gereksiz oturum açıp limit harcatma. Kontrol: Ona düşen adım 0 mı? | tekrar: 3
 - [D-013] Ar-Ge’de önce kayıtlı bulguya bak. Kontrol: Yeni kanıt yoksa aynı deneyi tekrarlama.
-- [D-014] Sözümü kural yapmadan sınırını belirle. Kontrol: nerede, ne zamana dek, emir mi fikir mi, neden, eskiyle çakışıyor mu? Emin değilsen dar yaz; yanlış anlamak da hata (turler). Söylendiği yer dışında o yasağı uygulama.
-- [D-016] Kusurları tek turda çöz. Kontrol: önce durumları listele, birlikte düzelt, tek sonuç yaz.
+- [D-014] Sözü kural yaparken sınırını yaz. Kontrol: Yeri, süresi, nedeni; o yerin dışında yasaklama.
+- [D-016] Kusurları tek turda çöz. Kontrol: Önce listele, birlikte düzelt.
 
 ## Plan
 - Ortam değişince GitHub’daki `main` dalından devam et. Önce yerel değişiklikleri koru ve son sürümü kontrol et. Her geliştirme sonunda kodu, hafızayı ve sıradaki adımı birlikte gönderip doğrula.
@@ -134,3 +134,4 @@
 - 2026-12-28 | Claude | Ders öncesi ve sonrası düzeltmeler sayıldı; veri sonuç çıkarmaya yetmiyor [D-003, D-011] [denendi: OLCUM.md Kat 16] | Sayımı bir hafta sonra yinele
 - 2026-12-28 | Claude | Açık kaynak 3 projede 24 gerçek hata ile bekçi ve --kirmizi denendi; kusurlar tek turda düzeltildi. [D-016, D-001] [denendi: OLCUM.md Kat 17; go test, sina 240, metro 15] | Sözcük listesi ayrı örneklerde 9/24; modelli notlu-notsuz karşılaştırma onay bekliyor.
 - 2026-12-28 | Claude | 6 hata x 2 kol, 12 Haiku koşusu: ders notunun ölçülebilir faydası görülmedi. [D-001] [denendi: OLCUM.md Kat 18; gizli testler] | Faydayı kişiye özel karar taşıyan devir görevinde sına; yeni koşu için sor.
+- 2026-12-28 | Claude | Ders notu kanıta göre sadeleşti: proje notu 2453 → 1249 harf, görev notu yarıya indi; dar ders yalnız yerinde. [D-007] [denendi: OLCUM.md Kat 19; benchmark 18/18, 9/9] | Kısa metnin model davranışını koruduğu ölçülmedi; sınav için sor.
