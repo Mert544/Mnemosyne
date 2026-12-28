@@ -67,3 +67,22 @@ jobs:
           .\mnemosyne.exe --versiyon
           .\mnemosyne.exe --devral
           .\mnemosyne.exe --hafiza
+      - name: Windows okur devir özellikleri
+        working-directory: paket
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/octocat/Spoon-Knife.git catal
+          .\mnemosyne.exe --bagla catal
+          $kod = (.\mnemosyne.exe --kok catal --emek --json | ConvertFrom-Json).son_is
+          '{"ajan":"TestHatti","yapilan":"Windows test kaydi.","kalan":"Bitti.","dersler":["D-001"]}' | .\mnemosyne.exe --kok catal --birak $kod --json
+          $kod2 = (.\mnemosyne.exe --kok catal --emek --json | ConvertFrom-Json).son_is
+          $d = .\mnemosyne.exe --kok catal --devral --otomatik --ajan FarkliAjan --json | ConvertFrom-Json
+          if (-not $d.devir_karti) { Write-Error "otomatik kart yok"; exit 1 }
+          $karne = (.\mnemosyne.exe --kok catal --karne) -join "`n"
+          if ($karne -notmatch "Ders karnesi") { Write-Error "karne bozuk"; exit 1 }
+          $kart = (.\mnemosyne.exe --kok catal --devir-karti) -join "`n"
+          if ($kart -notmatch "devir kart") { Write-Error "devir karti bozuk"; exit 1 }
+          ('{"is":"' + $kod2 + '","kabul":"bilinmiyor","aciklama":0,"ajan":"bilinmiyor"}') | .\mnemosyne.exe --kok catal --sonuc - --json
+          $b = .\mnemosyne.exe --kok catal --bekleyen --json | ConvertFrom-Json
+          if ($b.toplam -lt 1) { Write-Error "bekleyen yok"; exit 1 }
+          Write-Host "Windows okur devir özellikleri geçti: otomatik kart, karne, devir kartı, bekleyen."
