@@ -103,13 +103,13 @@ func TestBirakAlanSinirlari(t *testing.T) {
 		t.Fatalf("kanıtsız karar yapılmış göründü: %s", d)
 	}
 	_, err = birakSatiri(strings.NewReader(`{"ajan":"A","yapilan":"` + u + u + `","kalan":"b","karar":"` + u + `"}`))
-	if err == nil || !strings.Contains(err.Error(), "yapilan 460 harf") || !strings.Contains(err.Error(), "karar 230 harf") {
+	if err == nil || !strings.Contains(err.Error(), "yapilan 460 harf") || !strings.Contains(err.Error(), "karar 230 harf (sınır 160") {
 		t.Fatalf("taşan alanlar birlikte söylenmedi: %v", err)
 	}
 }
 
 func TestYapistirilanBlok(t *testing.T) {
-	yanit := "Bitti.\nÖrnek: ```json\n{}\n```\nKaydım:\n```json\n{\"ajan\":\"B\",\"yapilan\":\"x\",\"kalan\":\"y\",\"karar\":\"\"}\n```\n"
+	yanit := "Bitti.\nÖrnek: ```json\n{}\n```\nKaydım:\n```json\n{\"ajan\":\"B\",\"yapilan\":\"x\",\"kalan\":\"y\",\"karar\":\"\",\"kod\":\"0123456789abcdef\"}\n```\n"
 	s, err := birakSatiri(strings.NewReader(yanit))
 	if err != nil || !strings.HasSuffix(s, "| B | x | y") {
 		t.Fatalf("blok okunmadı: %q %v", s, err)

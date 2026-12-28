@@ -8,6 +8,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
+	"os"
+	"regexp"
 	"slices"
 	"strings"
 )
@@ -26,7 +29,7 @@ func tasimaMetni() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	var kararlar, tutmayan []string
+	var kararlar, tutmayan, bitti []string
 	// En yeni önde, son 12 kayıttan.
 	for i := len(satirlar) - 1; i >= 0 && i >= len(satirlar)-12; i-- {
 		p, err := isiAyir(satirlar[i])
@@ -39,6 +42,10 @@ func tasimaMetni() (string, error) {
 		}
 		if m := uygulaIzi.FindStringSubmatch(p.Yapilan); m != nil && len(kararlar) < 8 {
 			kararlar = append(kararlar, "- "+m[1]+" ("+uygulandi(p.Yapilan)+"; "+kim+")")
+		}
+		// Yalnız denendiği yazılan iş "bitti" sayılır; yazılı olsa da yinelenmesin diye ayrı durur.
+		if denendiIzi.MatchString(p.Yapilan) && len(bitti) < 6 {
+			bitti = append(bitti, "- "+ekIzi.ReplaceAllString(p.Yapilan, "")+" ("+kim+")")
 		}
 		if m := tutmadiIzi.FindStringSubmatch(p.Yapilan); m != nil && len(tutmayan) < 6 {
 			tutmayan = append(tutmayan, "- "+m[1]+" ("+kim+")")
@@ -68,6 +75,10 @@ Bu sayfa tek başına yeter; bir program kurman ya da komut bilmen gerekmez. Sen
 			b.WriteString("\n## " + baslik + "\n" + strings.Join(s, "\n") + "\n")
 		}
 	}
+	if m := serbestIzi.FindStringSubmatch(son.Yapilan); m != nil {
+		b.WriteString("Önceki yazanın notu: " + m[1] + "\n")
+	}
+	bolumYaz("Bitti, yeniden yapma", bitti)
 	bolumYaz("Kararlar (yeni önce)", kararlar)
 	bolumYaz("Tutmayan yollar", tutmayan)
 	if plan, err := bolum(h, "## Plan"); err == nil {
@@ -95,9 +106,10 @@ Bu sayfa tek başına yeter; bir program kurman ya da komut bilmen gerekmez. Sen
 		bolumYaz("Kullanıcının kuralları", s[:min(len(s), 12)])
 	}
 	b.WriteString("\n## İşi bırakırken\nYanıtının en sonuna şu bloğu doldurup ekle. Bilmediğin alanı boş bırak; kişisel bilgi yazma.\n```json\n" +
-		`{"ajan":"", "yapilan":"", "kalan":"", "karar":"", "uygulanan":"", "kanit":"", "tutmayan":""}` +
-		"\n```\nSınırlar (harf): yapilan ve kalan 240; karar, uygulanan, kanit, tutmayan 80; ajan 40.\n")
-	fmt.Fprintf(&b, "Kullanıcıya not: yanıtı bir dosyaya kaydedip `mnemosyne --birak %s --json < cevap.txt` çalıştır (Windows'ta Komut İstemi'nde).\n", isKodu(satirlar[len(satirlar)-1]))
+		`{"kod":"` + isKodu(satirlar[len(satirlar)-1]) + `", "ajan":"", "yapilan":"", "kalan":"", "karar":"", "uygulanan":"", "kanit":"", "tutmayan":"", "not":""}` +
+		"\n```\n\"karar\" ve \"uygulanan\" alanına nedenini de yaz. \"not\": başka alana sığmayan ama sonrakinin bilmesi gereken şey. \"kod\"u değiştirme.\n" +
+		"Sınırlar (harf): yapilan ve kalan 240; karar ve uygulanan 160; kanit ve tutmayan 80; not 400; ajan 40. Köşeli ayraç ve dikey çizgi kullanma.\n")
+	b.WriteString("Kullanıcıya not: yanıtı cevap.txt olarak kaydedip `mnemosyne --al cevap.txt` çalıştır.\n")
 	return b.String(), nil
 }
 
@@ -125,6 +137,7 @@ func yapistirilanBlok(b []byte) ([]byte, error) {
 	if !kapali || json.Unmarshal(blok, &alanlar) != nil {
 		return nil, errors.New("Kayıt bloğu geçerli JSON değil ya da kapanmamış.")
 	}
+	delete(alanlar, "kod") // --al kodu ayrıca okur
 	for k, v := range alanlar {
 		if s, ok := v.(string); ok && strings.TrimSpace(s) == "" {
 			delete(alanlar, k)
@@ -147,4 +160,28 @@ func anahtarlar(m map[string]any) []string {
 		s = append(s, k)
 	}
 	return s
+}
+
+var blokKodu = regexp.MustCompile(`"kod"\s*:\s*"([0-9a-f]{16})"`)
+
+// yanitiAl kaydedilen yanıt dosyasını tek komutla Günlük'e işler; kod bloktan okunur.
+func yanitiAl(yol string, makine bool) (string, error) {
+	f, err := os.Open(yol)
+	if err != nil {
+		return "", errors.New("Yanıt dosyası açılamadı.")
+	}
+	defer f.Close()
+	b, err := io.ReadAll(io.LimitReader(f, 1<<17+1))
+	if err != nil || len(b) > 1<<17 {
+		return "", errors.New("Yanıt dosyası okunamadı ya da çok büyük.")
+	}
+	i := bytes.LastIndex(b, []byte("```json"))
+	if i < 0 {
+		i = 0
+	}
+	m := blokKodu.FindSubmatch(b[i:])
+	if m == nil {
+		return "", errors.New("Yanıttaki blokta \"kod\" yok; sayfayı yeniden verip bloğu eksiksiz iste.")
+	}
+	return birak(string(m[1]), bytes.NewReader(b), makine)
 }

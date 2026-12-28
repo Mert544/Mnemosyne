@@ -1,18 +1,19 @@
 {
- "islem": "49ac5ce24dc9e7513eedfdd36b2301aae302aa73",
+ "islem": "7b6e6d6e692ea475a73feae1825b0e56e58e1eb0",
  "kirli": {
-  "README.md": "f1daa2e4b7e94bc4",
-  "hafiza_sistemi/devam_test.go": "7fcd9f72af25cb6c",
-  "hafiza_sistemi/devir.go": "e0dda3c16747be9d",
-  "hafiza_sistemi/main.go": "a8b0a876f6e82bc4",
-  "hafiza_sistemi/tasi.go": "a0aaae42d18f6b27"
+  "README.md": "d51ade9ad0290870",
+  "hafiza_sistemi/devam_test.go": "58dfdfa57eb845db",
+  "hafiza_sistemi/devir.go": "fa6c458d6b20489e",
+  "hafiza_sistemi/main.go": "4170973d23a4a21a",
+  "hafiza_sistemi/proje.go": "5bf276b072fab404",
+  "hafiza_sistemi/tasi.go": "ce403bc7b84971a1"
  },
  "dosyalar": [
   {
    "yol": "hafiza_sistemi/tasi.go",
-   "ozet": "taşınabilir devir sayfası ve yanıttaki bloğu ayıklama",
-   "iz": "a0aaae42d18f6b27",
-   "satir": 150
+   "ozet": "taşınabilir devir sayfası, yanıt bloğu, --al",
+   "iz": "ce403bc7b84971a1",
+   "satir": 187
   },
   {
    "yol": "hafiza_sistemi/devir.go",

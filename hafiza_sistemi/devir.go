@@ -102,12 +102,12 @@ func birakSatiri(in io.Reader, ozetler ...*[]string) (string, error) {
 	if len(b) > sinir {
 		return "", errors.New("Devir girdisi en çok 8192 baytlık UTF-8 metni olmalı.")
 	}
-	bozuk := errors.New("Tek JSON nesnesinde ajan, yapilan ve kalan gerekli. Yalnız dersler, yer, karar, uygulanan, kanit, belirti, tutmayan ve dosyalar isteğe bağlı.")
+	bozuk := errors.New("Tek JSON nesnesinde ajan, yapilan ve kalan gerekli. Yalnız dersler, yer, karar, uygulanan, kanit, belirti, tutmayan, not ve dosyalar isteğe bağlı.")
 	d := json.NewDecoder(bytes.NewReader(b))
 	if t, err := d.Token(); err != nil || t != json.Delim('{') {
 		return "", bozuk
 	}
-	sinirlar := map[string]int{"ajan": 40, "yapilan": 240, "kalan": 240, "yer": 40, "karar": 80, "uygulanan": 80, "kanit": 80, "belirti": 160, "tutmayan": 80}
+	sinirlar := map[string]int{"ajan": 40, "yapilan": 240, "kalan": 240, "yer": 40, "karar": 160, "uygulanan": 160, "kanit": 80, "belirti": 160, "tutmayan": 80, "not": 400}
 	alan := map[string]string{}
 	var dersler, tasan []string
 	for d.More() {
@@ -177,13 +177,14 @@ func birakSatiri(in io.Reader, ozetler ...*[]string) (string, error) {
 		{"kanit", "denendi: ", ""},
 		{"tutmayan", "tutmadı: ", ""},
 		{"belirti", "belirti: ", ""},
+		{"not", "not: ", ""},
 	} {
 		v := alan[ek.ad]
 		if v == "" {
 			continue
 		}
 		if ek.ad != "yer" && strings.ContainsAny(v, "[]") {
-			return "", errors.New("Karar, uygulanan, kanıt, belirti ve tutmayan alanında köşeli ayraç kullanma.")
+			return "", errors.New("Karar, uygulanan, kanıt, belirti, tutmayan ve not alanında köşeli ayraç kullanma.")
 		}
 		alan["yapilan"] += " [" + ek.once + v + ek.sonra + "]"
 	}
@@ -317,8 +318,9 @@ var (
 	yerSiniri  = regexp.MustCompile(`\[yalnız ([^;\]]+); dışında`)
 	kararIzi   = regexp.MustCompile(`\[karar, yapılmadı: ([^\]]+)\]`)
 	uygulaIzi  = regexp.MustCompile(`\[karar, uygulandı: ([^\]]+)\]`)
+	serbestIzi = regexp.MustCompile(`\[not: ([^\]]+)\]`)
 	tutmadiIzi = regexp.MustCompile(`\[tutmadı: ([^\]]+)\]`)
-	ekIzi      = regexp.MustCompile(` *\[(?:yalnız |karar, yapılmadı: |karar, uygulandı: |denendi: |tutmadı: |belirti: |D-[0-9]{3})[^\]]*\]`)
+	ekIzi      = regexp.MustCompile(` *\[(?:yalnız |karar, yapılmadı: |karar, uygulandı: |denendi: |tutmadı: |belirti: |not: |D-[0-9]{3})[^\]]*\]`)
 	denendiIzi = regexp.MustCompile(`\[denendi: ([^\]]+)\]`)
 )
 
@@ -330,6 +332,9 @@ func durumSatirlari(yapilan string) []string {
 	}
 	// Ne yapıldığı bilinmeden "sıradaki" iş yeniden araştırılıyordu.
 	s := []string{"Son iş → " + ekIzi.ReplaceAllString(yapilan, "")}
+	if m := serbestIzi.FindStringSubmatch(yapilan); m != nil {
+		s = append(s, "Önceki yazanın notu → "+m[1])
+	}
 	if m := tutmadiIzi.FindStringSubmatch(yapilan); m != nil {
 		s = append(s, "Tutmadı, yeniden deneme → "+m[1])
 	}

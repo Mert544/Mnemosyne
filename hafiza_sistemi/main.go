@@ -26,6 +26,7 @@ const programSurumu = "v0.4"
 type ayar struct {
 	bagla, isAra                                                                               string
 	tasi                                                                                       bool
+	al                                                                                         string
 	sayfa                                                                                      int
 	pano, devral, otomatik                                                                     bool
 	sonuc                                                                                      string
@@ -64,6 +65,7 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 	f.StringVar(&a.bagla, "bagla", "", "Mevcut proje klasörüne ayrı bir hafıza ve devir becerisi kur")
 	f.StringVar(&a.isAra, "is-ara", "", "Geçmişte ara (neden yaptık, denedik mi); --sayfa ile iş listesi")
 	tamSayi(&a.sayfa, "sayfa", "İş aramasında sayfa numarası")
+	f.StringVar(&a.al, "al", "", "Başka yapay zekâdan dönen yanıt dosyasını Günlük'e işle")
 	f.BoolVar(&a.tasi, "tasi", false, "--devral ile: programı bilmeyen bir yapay zekâya verilecek tek sayfa")
 	f.BoolVar(&a.devral, "devral", false, "Son işi, kısa dersleri ve ölçümü tek çağrıda al")
 	f.BoolVar(&a.otomatik, "otomatik", false, "Devral notuna bekleyen teslimleri, ders karnesini ve farklı ajansa devir kartını ekle")
@@ -183,6 +185,11 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 		return a, izin("sonuc", "json")
 	case a.versiyon:
 		return a, izin("versiyon")
+	case varlar["al"]:
+		if strings.TrimSpace(a.al) == "" {
+			return a, errors.New("Yanıt dosyasının adını yaz.")
+		}
+		return a, izin("al", "json")
 	case varlar["birak"]:
 		if !surumKodu.MatchString(a.birak) {
 			return a, errors.New("--birak için --emek ile alınan son iş kodu gerekli.")
@@ -372,6 +379,8 @@ func calis(a ayar, in io.Reader) (string, int, error) {
 		} else {
 			s, err = devral(a)
 		}
+	} else if a.al != "" {
+		s, err = yanitiAl(a.al, a.json)
 	} else if a.birak != "" {
 		s, err = birak(a.birak, in, a.json)
 	} else if a.gorev != "" {
