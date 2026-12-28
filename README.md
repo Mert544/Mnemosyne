@@ -14,9 +14,9 @@ Yeni ajana şu cümle yeterli.
 
 Mevcut kopyada önce `git status` ile yerel çalışmayı kontrol et. Temiz bir `main` dalında `git pull --ff-only origin main` ile güncelle. İki yerde ayrı değişiklikler varsa ikisini de koru. Bitirirken yapılan işi ve sıradaki adımı Günlük’e yaz. Kodla birlikte gönder ve GitHub’da son kaydı doğrula.
 
-## Proje hafızası ve ajan ağı · v0.4
+## Proje hafızası ve ajan ağı · v0.3.6
 
-[**Hazır paketi indir · Linux, Windows x64 ve macOS (Apple Silicon)**](https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-v0.4.zip) · [Sürüm notları](https://github.com/Mert544/Mnemosyne/releases)
+[**Hazır paketi indir · Linux, Windows x64 ve macOS (Apple Silicon)**](https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-v0.3.6.zip) · [Sürüm notları](https://github.com/Mert544/Mnemosyne/releases)
 
 Paket, yayımlandığı günün kayıtlarını içerir. En son işleri görmek için aşağıdaki güncel takip ekranını kullan.
 

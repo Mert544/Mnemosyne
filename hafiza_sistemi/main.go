@@ -36,6 +36,8 @@ type ayar struct {
 	asi, asiKarne                                                                              bool
 	ajanKarnesi                                                                                bool
 	tazelik                                                                                    bool
+	olcut                                                                                      bool
+	sakli                                                                                      string
 	taslak, yer                                                                                string
 	asiPuanla                                                                                  string
 	kirmizi, dosya                                                                             string
@@ -108,6 +110,8 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 	f.StringVar(&a.taslak, "taslak", "", "Kullanıcının sözünden ders taslağı (- ile girdiden; deftere yazmaz)")
 	f.BoolVar(&a.ajanKarnesi, "ajan-karnesi", false, "Ajan başına zayıf dersler (notlu alıştırmalar)")
 	f.BoolVar(&a.tazelik, "tazelik", false, "Eskimiş olabilecek dersleri göster (değiştirmez)")
+	f.BoolVar(&a.olcut, "olcut", false, "Sabit soru takımıyla modelsiz ölçüm")
+	f.StringVar(&a.sakli, "sakli", "", "--olcut ile: geliştirirken bakılmayan soru dosyası")
 	f.StringVar(&a.yer, "yer", "", "--gorev ile: çalıştığın yer (ekran, parça); başka yere ait dersler saklanır")
 	f.StringVar(&a.kok, "kok", "", "Proje veya Mnemosyne defterinin yolu")
 	if err := f.Parse(args); err != nil {
@@ -205,6 +209,8 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 		return a, izin("taslak")
 	case a.tazelik:
 		return a, izin("tazelik")
+	case a.olcut:
+		return a, izin("olcut", "sakli", "ayrinti")
 	case a.ajanKarnesi:
 		return a, izin("ajan-karnesi")
 	case a.asi:
@@ -313,10 +319,12 @@ func calis(a ayar, in io.Reader) (string, int, error) {
 	if a.kanit {
 		return kanitKomutu(a)
 	}
-	if a.taslak != "" || a.ajanKarnesi || a.tazelik {
+	if a.taslak != "" || a.ajanKarnesi || a.tazelik || a.olcut {
 		var s string
 		var err error
-		if a.tazelik {
+		if a.olcut {
+			s, err = olcutKomutu(a.sakli, a.ayrinti)
+		} else if a.tazelik {
 			s, err = tazelikKomutu()
 		} else if a.ajanKarnesi {
 			s, err = ajanKarnesiKomutu()

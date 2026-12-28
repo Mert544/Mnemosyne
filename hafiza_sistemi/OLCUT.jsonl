@@ -1,0 +1,18 @@
+{"tur": "secim", "gorev": "Eski rapor dosyalarını sil", "beklenen": ["D-008"]}
+{"tur": "secim", "gorev": "Arşiv klasörünü boşalt", "beklenen": ["D-008"]}
+{"tur": "secim", "gorev": "Telefon ekranındaki düğmeyi büyüt", "beklenen": ["D-002"], "yasak": ["D-008"]}
+{"tur": "secim", "gorev": "Ana sayfanın renklerini yenile", "beklenen": ["D-002"], "yasak": ["D-005"]}
+{"tur": "secim", "gorev": "Hatayı düzelttim, teslim edeceğim", "beklenen": ["D-001"]}
+{"tur": "secim", "gorev": "Uygulama açılırken çöküyor", "beklenen": ["D-010"]}
+{"tur": "secim", "gorev": "Kullanıcıya yeni özelliği anlat", "beklenen": ["D-009"]}
+{"tur": "secim", "gorev": "Sahnedeki sandığı zemine yerleştir", "beklenen": ["D-005"]}
+{"tur": "secim", "gorev": "Yeni araştırma için kaynak topla", "beklenen": ["D-013"]}
+{"tur": "secim", "gorev": "Kullanıcının sözünü ders olarak yaz", "beklenen": ["D-014"]}
+{"tur": "secim", "gorev": "Aynı izni tekrar isteyecek miyim", "beklenen": ["D-003"]}
+{"tur": "secim", "gorev": "İşi yeni bir oturuma taşı", "beklenen": ["D-011"]}
+{"tur": "secim", "gorev": "Kısa bir özet yanıtı yaz", "beklenen": ["D-006"], "yasak": ["D-008", "D-005"]}
+{"tur": "secim", "gorev": "Sadece başlığı değiştir, başka şeye dokunma", "beklenen": ["D-007"], "yasak": ["D-008"]}
+{"tur": "devir", "yapilan": "Tablet boşluğu eklendi", "kalan": "Yatay tutuşu dene", "ara": ["Yatay tutuşu dene", "tablet dik"], "yer": "tablet dik"}
+{"tur": "devir", "yapilan": "Siper takılması düzeltildi", "kalan": "Açık alanı dene", "ara": ["Açık alanı dene", "siper"], "yer": "siper"}
+{"tur": "devir", "yapilan": "Fişe kuruş eklendi", "kalan": "Ekran fiyatına bak", "ara": ["Ekran fiyatına bak", "fiş"], "yer": "fiş"}
+{"tur": "devir", "yapilan": "Arama eklendi, denenmedi", "kalan": "Aramayı dene", "ara": ["Aramayı dene"]}

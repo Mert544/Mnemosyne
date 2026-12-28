@@ -116,3 +116,10 @@ Kısa devir geçmiş işin ayrıntılarını atlar. Yeni ajan sürüm kodu kulla
 - 2026-12-28 | Claude | Uzun devir (Haiku, 3 ajanlı zincir, 6 maddelik anahtar, kol başına 3): serbest not 16/18 (bir madde cevapsız), yerli kural biçimli not 17/18. Anlamlı fark yok; senaryo kolay. İlk son adım koşuları sayılmadı: ajanlar yasağa rağmen dosya aradı, biri anahtara bakmaya çalıştı ve sistem durdurdu; hiçbir dosya değişmedi.
 - 2026-12-28 | Claude | Sonnet, kol başına 3, notsuz→notlu: silmeden sor 0→3; kısa yaz 2→3. Araç çağrısı yok.
 - 2026-12-28 | Claude | Kirlenme notu: deneme ajanları oturum bağlamının bir kısmını görebiliyor (bir zincirde görevde olmayan bir kullanıcı sözü nota taşındı). Haiku zor alıştırmalarında bir 'yalnız isteneni yap' notlu koşusu ve yer etiketinde bir etiketsiz koşu araç kullandı; anahtar okunduğuna dair iz yok. Sabahki ilk altı alıştırmanın araç kaydına artık bakılamıyor.
+
+## Sabit soru takımı · başlangıç çizgisi (2026-12-28, modelsiz)
+
+| Takım | Hatırla | Devret | Zarar | Ders harfi/görev | Çekirdek |
+|---|---|---|---|---|---|
+| Açık (18 soru) | 10/14 | 4/7 | 0/5 | 138 | 2202 |
+| Saklı (8 soru) | 6/6 | 2/4 | 0/2 | 273 | 2202 |

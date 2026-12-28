@@ -12,7 +12,7 @@ Hedefimiz, bir kez düzeltilen hatanın başka bir ajana geçince de tekrarlanma
 
 Diğer ürün fikirleri beklemede. Yeni bir dala ancak gerçek bir sorunu gösterip bu üç temelden hangisini güçlendirdiğini açıklayabildiğimizde dönelim.
 
-## v0.4 · Ölçüme güvenebilelim
+## v0.4 (hazırlanıyor) · Ölçüme güvenebilelim
 
 Sınavda artık yalnız **temiz** koşu sayılıyor. Eski kayıtlarda cevaplar saklanmadığı için hiçbiri doğrulanamadı: bütün derslerin durumu “bilinmiyor”a döndü. Aşağıdaki v0.3.6 sayıları da bu yüzden kesin kanıt değil.
 
