@@ -114,16 +114,21 @@ func bekleyenMetni(bilgi bekleyenBilgi) string {
 		return b.String()
 	}
 	fmt.Fprintf(&b, "Son iş %s • %d bekleyen teslim", bilgi.SonIs, bilgi.Toplam)
+	yeniden := false
 	for _, k := range bilgi.Bekleyen {
 		fmt.Fprintf(&b, "\n%s • %s", k.Kod, k.Tarih)
 		if len(k.Dersler) > 0 {
 			fmt.Fprintf(&b, " • %s", strings.Join(k.Dersler, ", "))
 		}
 		if k.Aciklama > 0 {
+			yeniden = true
 			fmt.Fprintf(&b, " • %d yeniden açıklama", k.Aciklama)
 		}
 	}
-	b.WriteString("\nKaydetmek için: ./mnemosyne --teslim KOD --ilk-kabul evet --aciklama N (ret için evet yerine hayır; N en az kayıttaki sayı)")
+	b.WriteString("\nKaydetmek için: ./mnemosyne --teslim KOD --ilk-kabul evet|hayır --aciklama N (N en az kayıttaki sayı; evet yalnız N=0 ile)")
+	if yeniden {
+		b.WriteString("\nYeniden açıklaması olan iş ilk teslimde kabul edilmiş sayılamaz; onun için hayır yaz.")
+	}
 	return b.String()
 }
 

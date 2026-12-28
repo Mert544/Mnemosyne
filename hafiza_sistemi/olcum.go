@@ -528,7 +528,11 @@ func (s sonucGirdisi) hazirla(m string) (string, veri, error) {
 		satir = append(satir, teslim)
 	}
 	if bag := baglar[s.is]; bag != nil {
-		if teslim == "" || bag["ajan"] != s.ajan || s.satir > 0 && (bag["satir"] != s.satir || bag["sinir"] != s.sinir || bag["uyari"] != s.uyari) {
+		ayni := bag["ajan"] == s.ajan && (s.satir == 0 || bag["satir"] == s.satir && bag["sinir"] == s.sinir && bag["uyari"] == s.uyari)
+		if teslim == "" && ayni {
+			return "", nil, errors.New("Aynı sonuç zaten kayıtlı; değişiklik yok.")
+		}
+		if teslim == "" || !ayni {
 			return "", nil, errors.New("Bu işin sonucu zaten kayıtlı. Yalnız belirsiz kabul netleştirilebilir.")
 		}
 	} else {

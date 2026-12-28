@@ -27,6 +27,38 @@ func TestSecenekler(t *testing.T) {
 	}
 }
 
+func TestBirakDersKoduSiniri(t *testing.T) {
+	uzun := strings.Repeat("a", 240)
+	girdi := `{"ajan":"A","yapilan":"` + uzun + `","kalan":"k","dersler":["D-001"]}`
+	if _, err := birakSatiri(strings.NewReader(girdi)); err == nil || !strings.Contains(err.Error(), "240") {
+		t.Errorf("Ders kodlarıyla 240 aşımı reddedilmedi • %v", err)
+	}
+	kisa := strings.Repeat("b", 220)
+	girdi2 := `{"ajan":"A","yapilan":"` + kisa + `","kalan":"k","dersler":["D-001"]}`
+	s, err := birakSatiri(strings.NewReader(girdi2))
+	if err != nil || !strings.Contains(s, "[D-001]") {
+		t.Errorf("Sığan kod eklemesi reddedildi • %q %v", s, err)
+	}
+}
+
+func TestGorevBosluk(t *testing.T) {
+	if _, err := secenekler([]string{"--gorev", "   "}, io.Discard); err == nil {
+		t.Error("Boşluk-only --gorev kabul edildi.")
+	}
+	if _, err := gorevNotu(ayar{gorev: "   "}); err == nil || !strings.Contains(err.Error(), "Bir görev yaz") {
+		t.Errorf("Boşluk görev net mesaj vermedi • %v", err)
+	}
+}
+
+func TestAramaBirlesikIsaret(t *testing.T) {
+	if err := aramaKontrol("́", 1); err == nil {
+		t.Error("Yalnız birleşik işaret sorgusu reddedilmedi.")
+	}
+	if err := aramaKontrol("odeme", 1); err != nil {
+		t.Errorf("Geçerli sorgu reddedildi • %v", err)
+	}
+}
+
 func TestPlanVeAkis(t *testing.T) {
 	geciciDefter(t)
 	yaz := func(ad, s string) {

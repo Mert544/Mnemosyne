@@ -28,6 +28,25 @@ Diğer ürün fikirleri beklemede. Yeni bir dala ancak gerçek bir sorunu göste
 
 **Sınırlar:** Gerçek proje denemeleri sentetik notlardır; gerçek teslim/kabul sayacına yazılmadı ve farklı-ajan gözlemi sayılmadı. Bekçi kazaya karşıdır, kötü niyete karşı değil; ajan bekçi dosyalarını değiştirirse kapı kalkar ve komut metniyle silmeyi görür, betik içini görmez. Canlı projeye kurulum ayrı onay ister. Paket SHA-256 ve test hattı koşumu yayım notlarında.
 
+## Sağlamlaştırma · kod taraması bulguları (main, 28 Aralık 2026)
+
+**Geliştirme isteği:** Limit bitene kadar geliştirmeye devam; gerçek bug ve kenar durumları bulup düzelt.
+
+**Ürün kararı:** Yeni özellik eklenmedi; kod taramasının doğruladığı sekiz gerçek sorun düzeltildi. Her biri testle kilitlendi ve değişen ikiliyle denendi. Değişiklikler `main` dalındadır; v0.3.3.1 paketinde yoktur.
+
+| Bulgu | Düzeltme | Kanıt |
+|---|---|---|
+| `--veri` kısa/geçersiz tarihte panic (`Tarih[:10]`) | `veriOku` RFC3339 doğrular | Kısa tarih → "Veri satırı bozuk", panic yok |
+| `--veri` eksik medyanda `%!f(<nil>)` | Varlık kontrollü biçim, yoksa `—` | Yalnız birim → "normal not —" |
+| `--bekleyen` ipucu, açıklaması olan işte hep reddedilen `evet` öneriyordu | `evet\|hayır` + "evet yalnız N=0"; açıklamalı işte `hayır` uyarısı | CLI ve test |
+| `--birak` ders kodlarıyla kendi 240 sınırını aşıyordu | Ekleme sonrası yeniden doğrula | 240+kod reddedilir, sığan kabul |
+| CEKIRDEK atomik olmayan tek yazımdı | temp+rename (harita/kanit ile aynı) | Eşzamanlı okuma yarım dosya görmez |
+| `--gorev` boşluk-only girdide alakasız hata | TrimSpace + "Bir görev yaz." (bayrak ve stdin) | CLI |
+| `--sonuc` aynı kayıt tekrarı "çelişki" ima ediyordu | "Aynı sonuç zaten kayıtlı; değişiklik yok." | Test |
+| Pano `/ara` birleşik-işaret sorgusunu 500 sanıyordu | `aramaKontrol` sadeleştirilmiş boşluğu denetler → 400 | CLI ve test |
+
+**Sınırlar:** Bunlar sağlamlaştırmadır; yeni davranış veya ölçüm değildir. `go vet` ve `go test` geçti; gerçek ikiliyle CLI düzeyinde doğrulandı. Bekçi ve X2 gerçek farklı-ajan devri ayrı beklemededir.
+
 ## v0.3.3 · Veri seti ve test hattı pakette
 
 v0.3.2'den sonra main'e eklenenler bu pakete girdi: `--veri` (kalıcı ölçüm veri seti ve özet), test hattı (iki açık kaynak projede ayrım denemesi) ve becerilerdeki teslim sonucu kaydı adımı. Uygulanabilir adımlar v0.3.2 bölümündeki tabloyla aynıdır; test hattı artık `surum=v0.3.3` ile çalışır. Yayım öncesi gerçek koşumlar VERI.jsonl'e iç deneme olarak eklendi.

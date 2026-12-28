@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"io"
+	"os"
 	"strings"
 	"testing"
 )
@@ -26,16 +27,16 @@ func TestVeriEkleVeOzet(t *testing.T) {
 		t.Error("Veri seti yokken özet hata vermedi.")
 	}
 	o1 := veri{
-		"birim": "token",
-		"boyut": veri{"normal": 900, "kisa": 400},
+		"birim":  "token",
+		"boyut":  veri{"normal": 900, "kisa": 400},
 		"devral": veri{"once": 500, "simdi": 430},
-		"hiz":   veri{"normal_ms": 7.0, "akista_ms": 0.2},
+		"hiz":    veri{"normal_ms": 7.0, "akista_ms": 0.2},
 	}
 	o2 := veri{
-		"birim": "token",
-		"boyut": veri{"normal": 1000, "kisa": 500},
+		"birim":  "token",
+		"boyut":  veri{"normal": 1000, "kisa": 500},
 		"devral": veri{"once": 540, "simdi": 450},
-		"hiz":   veri{"normal_ms": 6.0, "akista_ms": 0.1},
+		"hiz":    veri{"normal_ms": 6.0, "akista_ms": 0.1},
 	}
 	if err := veriEkle(o1); err != nil {
 		t.Fatal(err)
@@ -62,11 +63,11 @@ func TestVeriEkleVeOzet(t *testing.T) {
 		t.Fatal(err)
 	}
 	var ozet struct {
-		Kayit    int  `json:"kayit"`
+		Kayit    int `json:"kayit"`
 		Birimler map[string]struct {
-			Kayit  int                `json:"kayit"`
-			Medyan map[string]float64 `json:"medyan"`
-			KisaOran float64          `json:"kisaOran"`
+			Kayit    int                `json:"kayit"`
+			Medyan   map[string]float64 `json:"medyan"`
+			KisaOran float64            `json:"kisaOran"`
 		} `json:"birimler"`
 	}
 	if err := json.Unmarshal([]byte(j), &ozet); err != nil {
@@ -96,5 +97,32 @@ func TestVeriBozukSatir(t *testing.T) {
 	f.Close()
 	if _, _, err := veriOzet(false); err == nil {
 		t.Error("Bozuk satır reddedilmedi.")
+	}
+}
+
+func TestVeriGecersizTarih(t *testing.T) {
+	geciciDefter(t)
+	if err := os.WriteFile(veriYolu, []byte(`{"tarih":"x","surum":"v","platform":"p","kaynak":"ic-deneme","olcum":{"birim":"token"}}`+"\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := veriOzet(false); err == nil {
+		t.Error("Kısa/geçersiz tarih reddedilmedi (özet [:10] diliminde panic riski).")
+	}
+}
+
+func TestVeriEksikAlan(t *testing.T) {
+	geciciDefter(t)
+	if err := veriEkle(veri{"birim": "karakter"}); err != nil {
+		t.Fatal(err)
+	}
+	s, rc, err := veriOzet(false)
+	if err != nil || rc != 0 {
+		t.Fatalf("Yalnız birim içeren geçerli kayıt özetlenemedi • %v", err)
+	}
+	if strings.Contains(s, "%!") {
+		t.Errorf("Eksik median biçim hatası verdi • %s", s)
+	}
+	if !strings.Contains(s, "—") {
+		t.Errorf("Eksik median — ile gösterilmedi • %s", s)
 	}
 }

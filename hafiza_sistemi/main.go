@@ -164,7 +164,7 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 		}
 		return a, izin("birak", "json")
 	case varlar["gorev"]:
-		if a.gorev == "" {
+		if strings.TrimSpace(a.gorev) == "" {
 			return a, errors.New("Bir görev yaz.")
 		}
 		if varlar["surum"] && !surumKodu.MatchString(a.surum) {
@@ -454,6 +454,9 @@ func gorevNotu(a ayar) (string, error) {
 		return "", errors.New("Görev en çok 4096 baytlık geçerli bir metin olmalı.")
 	}
 	konu := strings.Join(strings.Fields(a.gorev), " ")
+	if konu == "" {
+		return "", errors.New("Bir görev yaz.")
+	}
 	switch strings.Join(kelimeler(konu), " ") {
 	case "gelistir", "devam", "devam et":
 		return devral(a)

@@ -175,8 +175,8 @@ func TestSonucTekIs(t *testing.T) {
 	if v, err := sonucKaydet(strings.NewReader(girdi)); err != nil || v["is"] != kod || v["kaydedildi"] != true {
 		t.Fatal(v, err)
 	}
-	if _, err := sonucKaydet(strings.NewReader(girdi)); err == nil {
-		t.Fatal("Aynı sonuç iki kez yazıldı.")
+	if _, err := sonucKaydet(strings.NewReader(girdi)); err == nil || !strings.Contains(err.Error(), "değişiklik yok") {
+		t.Fatal("Aynı sonuç tekrarı net mesajla reddedilmedi.", err)
 	}
 	if _, err := sonucKaydet(strings.NewReader(fmt.Sprintf(`{"is":"%s","kabul":"hayır","aciklama":1,"ajan":"farklı"}`, kod))); err != nil {
 		t.Fatal(err)

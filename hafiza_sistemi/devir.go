@@ -147,6 +147,9 @@ func birakSatiri(in io.Reader) (string, error) {
 	}
 	if len(eksik) > 0 {
 		alan["yapilan"] += " [" + strings.Join(eksik, ", ") + "]"
+		if utf8.RuneCountInString(alan["yapilan"]) > sinirlar["yapilan"] {
+			return "", errors.New("Ders kodları eklenince yapılan iş 240 karakteri aşıyor; özeti kısalt.")
+		}
 	}
 	return fmt.Sprintf("- %s | %s | %s | %s", time.Now().Format(time.DateOnly), alan["ajan"], alan["yapilan"], alan["kalan"]), nil
 }
@@ -383,11 +386,36 @@ func raporOku(a ayar) (string, error) {
 		return jsonMetni(j)
 	}
 	if a.uret {
-		if err = os.WriteFile(cekirdekYolu, []byte(r.sayfa), 0644); err != nil {
+		if err = cekirdekYaz(r.sayfa); err != nil {
 			return "", err
 		}
 	}
 	return r.normalNot(a), nil
+}
+
+// CEKIRDEK atomik yazılır: yazım yarıda kalırsa eski çekirdek okunabilir kalır,
+// eşzamanlı --kisa/--devral yarım dosya görüp "güncel değil" ile düşmez.
+func cekirdekYaz(icerik string) error {
+	tmp, err := os.CreateTemp(".", ".cekirdek-*.tmp")
+	if err != nil {
+		return err
+	}
+	ad := tmp.Name()
+	defer os.Remove(ad)
+	if err = tmp.Chmod(0644); err == nil {
+		_, err = tmp.WriteString(icerik)
+	}
+	if err == nil {
+		err = tmp.Sync()
+	}
+	kapat := tmp.Close()
+	if err != nil {
+		return err
+	}
+	if kapat != nil {
+		return kapat
+	}
+	return os.Rename(ad, cekirdekYolu)
 }
 
 func (r rapor) normalNot(a ayar) string {
@@ -521,6 +549,10 @@ type isArsivi struct {
 func aramaKontrol(q string, sayfa int) error {
 	if !utf8.ValidString(q) || len(q) > 256 || len(strings.Fields(q)) == 0 || len(strings.Fields(q)) > 12 || sayfa < 1 || sayfa > 1000000 {
 		return errors.New("1–12 kelime, en çok 256 bayt ve geçerli sayfa numarası gerekli.")
+	}
+	// Birleşik işaretler sadeleşince kaybolabilir; pano bunu okuma hatası sanmasın.
+	if len(strings.Fields(sadelestir(q))) == 0 {
+		return errors.New("Arama için bir kelime gerekli.")
 	}
 	return nil
 }

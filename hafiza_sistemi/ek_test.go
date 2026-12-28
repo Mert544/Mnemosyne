@@ -168,7 +168,8 @@ func TestBekleyenKomutu(t *testing.T) {
 	if !strings.HasPrefix(metin, ilk) || !strings.Contains(metin, k4) || !strings.Contains(metin, k2) ||
 		strings.Index(metin, k4) > strings.Index(metin, k2) ||
 		strings.Contains(metin, isKodu(p1)) || strings.Contains(metin, isKodu(p3)) ||
-		strings.Contains(metin, "Gizli") || !strings.Contains(metin, "--teslim KOD --ilk-kabul evet --aciklama N") {
+		strings.Contains(metin, "Gizli") || !strings.Contains(metin, "--teslim KOD --ilk-kabul evet|hayır --aciklama N") ||
+		!strings.Contains(metin, "onun için hayır yaz") {
 		t.Errorf("Bekleyen metni hatalı •\n%s", metin)
 	}
 	js, err := bekleyenKomutu(ayar{json: true})
@@ -195,6 +196,20 @@ func TestBekleyenKomutu(t *testing.T) {
 	js, err = bekleyenKomutu(ayar{json: true})
 	if err != nil || !strings.Contains(js, `"toplam":0`) || !strings.Contains(js, `"bekleyen":[]`) || strings.Contains(js, "Gizli") {
 		t.Errorf("Boş liste JSON hatalı • %s %v", js, err)
+	}
+}
+
+func TestBekleyenIpucuKosullu(t *testing.T) {
+	sifir := bekleyenMetni(bekleyenBilgi{SonIs: "aaa", Toplam: 1, Bekleyen: []bekleyenKaydi{{Kod: "aaa", Tarih: "2026-01-01", Aciklama: 0}}})
+	if strings.Contains(sifir, "onun için hayır yaz") {
+		t.Errorf("Açıklamasız işte hayır uyarısı gereksiz • %s", sifir)
+	}
+	if !strings.Contains(sifir, "evet yalnız N=0 ile") {
+		t.Errorf("evet kuralı belirtilmedi • %s", sifir)
+	}
+	iki := bekleyenMetni(bekleyenBilgi{SonIs: "bbb", Toplam: 1, Bekleyen: []bekleyenKaydi{{Kod: "bbb", Tarih: "2026-01-01", Aciklama: 2}}})
+	if !strings.Contains(iki, "onun için hayır yaz") {
+		t.Errorf("Açıklamalı işte hayır uyarısı yok • %s", iki)
 	}
 }
 

@@ -66,7 +66,11 @@ func veriOku() ([]veriKaydi, error) {
 			continue
 		}
 		var k veriKaydi
-		if err := json.Unmarshal([]byte(s), &k); err != nil || k.Tarih == "" || k.Kaynak != "ic-deneme" || k.Olcum == nil {
+		if err := json.Unmarshal([]byte(s), &k); err != nil || k.Kaynak != "ic-deneme" || k.Olcum == nil {
+			return nil, fmt.Errorf("Veri satırı %d bozuk.", i+1)
+		}
+		// Tarih RFC3339 olmalı: özet ilk/son gün için [:10] dilimler, kısa tarih panic verir.
+		if _, err := time.Parse(time.RFC3339, k.Tarih); err != nil {
 			return nil, fmt.Errorf("Veri satırı %d bozuk.", i+1)
 		}
 		kayitlar = append(kayitlar, k)
@@ -109,6 +113,14 @@ func sayiAl(v veri, yol ...string) (float64, bool) {
 var veriAlanlari = []string{
 	"boyut.normal", "boyut.kisa", "devral.once", "devral.simdi",
 	"tekrar.ayni", "hiz.normal_ms", "hiz.kisa_ms", "hiz.hazir_ms", "hiz.akista_ms",
+}
+
+// Medyan değeri yoksa "—" bas; eksik alan %!f(<nil>) üretmesin.
+func veriDeger(m veri, alan, bicim string) string {
+	if f, ok := m[alan].(float64); ok {
+		return fmt.Sprintf(bicim, f)
+	}
+	return "—"
 }
 
 func veriOzet(jsonIste bool) (string, int, error) {
@@ -157,9 +169,11 @@ func veriOzet(jsonIste bool) (string, int, error) {
 			b["tekCagriOran"] = math.Round(simdi/once*1000) / 1000
 		}
 		ozet["birimler"].(veri)[birim] = b
-		fmt.Fprintf(&metin, "%s • %d kayıt medyan: normal not %.0f, kısa not %.0f; tek çağrı %.0f, iki çağrı %.0f; hız %.2f ms, açık program %.2f ms.\n",
-			birim, len(g), medyanlar["boyut.normal"], medyanlar["boyut.kisa"],
-			medyanlar["devral.simdi"], medyanlar["devral.once"], medyanlar["hiz.normal_ms"], medyanlar["hiz.akista_ms"])
+		fmt.Fprintf(&metin, "%s • %d kayıt medyan: normal not %s, kısa not %s; tek çağrı %s, iki çağrı %s; hız %s ms, açık program %s ms.\n",
+			birim, len(g),
+			veriDeger(medyanlar, "boyut.normal", "%.0f"), veriDeger(medyanlar, "boyut.kisa", "%.0f"),
+			veriDeger(medyanlar, "devral.simdi", "%.0f"), veriDeger(medyanlar, "devral.once", "%.0f"),
+			veriDeger(medyanlar, "hiz.normal_ms", "%.2f"), veriDeger(medyanlar, "hiz.akista_ms", "%.2f"))
 	}
 	if jsonIste {
 		j, err := jsonMetni(ozet)
