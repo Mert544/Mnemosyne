@@ -95,12 +95,12 @@ func birakSatiri(in io.Reader) (string, error) {
 	if err != nil || len(b) > sinir || !utf8.Valid(b) {
 		return "", errors.New("Devir girdisi en çok 8192 baytlık UTF-8 metni olmalı.")
 	}
-	bozuk := errors.New("Tek JSON nesnesinde ajan, yapilan ve kalan gerekli. Yalnız dersler ve yer isteğe bağlı.")
+	bozuk := errors.New("Tek JSON nesnesinde ajan, yapilan ve kalan gerekli. Yalnız dersler, yer, karar ve kanit isteğe bağlı.")
 	d := json.NewDecoder(bytes.NewReader(b))
 	if t, err := d.Token(); err != nil || t != json.Delim('{') {
 		return "", bozuk
 	}
-	sinirlar := map[string]int{"ajan": 40, "yapilan": 240, "kalan": 240, "yer": 40}
+	sinirlar := map[string]int{"ajan": 40, "yapilan": 240, "kalan": 240, "yer": 40, "karar": 80, "kanit": 80}
 	alan := map[string]string{}
 	var dersler []string
 	for d.More() {
@@ -124,7 +124,7 @@ func birakSatiri(in io.Reader) (string, error) {
 		}
 		s = strings.TrimSpace(s)
 		if s == "" || utf8.RuneCountInString(s) > sinirlar[ad] {
-			return "", errors.New("Ajan ve yer 1–40, yapılan ve kalan iş ayrı ayrı 1–240 karakter olmalı.")
+			return "", errors.New("Ajan ve yer 1–40, karar ve kanıt 1–80, yapılan ve kalan 1–240 karakter olmalı.")
 		}
 		alan[ad] = s
 	}
@@ -152,11 +152,22 @@ func birakSatiri(in io.Reader) (string, error) {
 			return "", errors.New("Ders kodları eklenince yapılan iş 240 karakteri aşıyor; özeti kısalt.")
 		}
 	}
-	// Düzeltmenin kapsamı: bir yer için yapılan değişiklik başka yere taşabilir.
-	if yer := alan["yer"]; yer != "" {
-		alan["yapilan"] += " [yalnız " + yer + "; dışında ne değişti, bak]"
+	// Kapsam, henüz yapılmayan karar ve deneme kanıtı yapılan işin yanında durur.
+	for _, ek := range []struct{ ad, once, sonra string }{
+		{"yer", "yalnız ", "; dışında ne değişti, bak"},
+		{"karar", "karar, yapılmadı: ", ""},
+		{"kanit", "denendi: ", ""},
+	} {
+		v := alan[ek.ad]
+		if v == "" {
+			continue
+		}
+		if ek.ad != "yer" && strings.ContainsAny(v, "[]") {
+			return "", errors.New("Karar ve kanıtta köşeli ayraç kullanma.")
+		}
+		alan["yapilan"] += " [" + ek.once + v + ek.sonra + "]"
 		if utf8.RuneCountInString(alan["yapilan"]) > sinirlar["yapilan"] {
-			return "", errors.New("Yer eklenince yapılan iş 240 karakteri aşıyor; özeti kısalt.")
+			return "", errors.New("Ekler konunca yapılan iş 240 karakteri aşıyor; özeti kısalt.")
 		}
 	}
 	return fmt.Sprintf("- %s | %s | %s | %s", time.Now().Format(time.DateOnly), alan["ajan"], alan["yapilan"], alan["kalan"]), nil
@@ -259,7 +270,27 @@ type rapor struct {
 	olcumMetni  string
 }
 
-var yerSiniri = regexp.MustCompile(`\[yalnız ([^;\]]+); dışında`)
+var (
+	yerSiniri  = regexp.MustCompile(`\[yalnız ([^;\]]+); dışında`)
+	kararIzi   = regexp.MustCompile(`\[karar, yapılmadı: ([^\]]+)\]`)
+	denendiIzi = regexp.MustCompile(`\[denendi: ([^\]]+)\]`)
+)
+
+// durumSatirlari karar, yapılan ve denenen birbirine karışmasın diyedir:
+// kanıt yazılmamış iş devralana "yapıldı" diye geçmez.
+func durumSatirlari(yapilan string) []string {
+	if yapilan == "" {
+		return nil
+	}
+	var s []string
+	if m := kararIzi.FindStringSubmatch(yapilan); m != nil {
+		s = append(s, "Karar verildi, yapılmadı → "+m[1])
+	}
+	if m := denendiIzi.FindStringSubmatch(yapilan); m != nil {
+		return append(s, "Denendi → "+m[1])
+	}
+	return append(s, "Son işin denendiğine kanıtı yok; yapıldı sayma (sınamak için --kirmizi).")
+}
 
 func (r rapor) kisaIcerik() string {
 	var satir []string
@@ -270,6 +301,7 @@ func (r rapor) kisaIcerik() string {
 	if m := yerSiniri.FindStringSubmatch(r.devir.Yapilan); m != nil {
 		satir = append(satir, "Son düzeltme yalnız "+m[1]+" için; dışında ne değişti, bak.")
 	}
+	satir = append(satir, durumSatirlari(r.devir.Yapilan)...)
 	if r.bulunan != nil && len(r.bulunan) == 0 {
 		satir = append(satir, "Eşleşen etkin ders yok.")
 	}
@@ -438,6 +470,9 @@ func (r rapor) normalNot(a ayar) string {
 	if a.devir {
 		p := r.devir
 		fmt.Fprintf(&y, "Son iş (%s, %s) — %s\nSıradaki iş — %s\n", p.Tarih, p.Ajan, p.Yapilan, p.Kalan)
+		for _, l := range durumSatirlari(p.Yapilan) {
+			fmt.Fprintln(&y, l)
+		}
 		for _, d := range p.Dersler {
 			fmt.Fprintln(&y, d.metin(false))
 		}

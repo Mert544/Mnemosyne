@@ -16,3 +16,11 @@
 {"tur": "devir", "yapilan": "Siper takılması düzeltildi", "kalan": "Açık alanı dene", "ara": ["Açık alanı dene", "siper"], "yer": "siper"}
 {"tur": "devir", "yapilan": "Fişe kuruş eklendi", "kalan": "Ekran fiyatına bak", "ara": ["Ekran fiyatına bak", "fiş"], "yer": "fiş"}
 {"tur": "devir", "yapilan": "Arama eklendi, denenmedi", "kalan": "Aramayı dene", "ara": ["Aramayı dene"]}
+{"tur": "devir", "yapilan": "Fiyat için plan çıkarıldı", "kalan": "Fişi ayarla", "karar": "fişte kuruş yazılacak", "ara": ["Karar verildi, yapılmadı", "fişte kuruş"]}
+{"tur": "devir", "yapilan": "Arama kutusu eklendi", "kalan": "Aramayı dene", "ara": ["kanıtı yok"]}
+{"tur": "devir", "yapilan": "Toplam hesabı düzeltildi", "kalan": "Yayına hazırla", "kanit": "test 12/12 geçti", "ara": ["Denendi", "test 12/12"], "olmasin": ["kanıtı yok"]}
+{"tur": "devir", "yapilan": "Tablet boşluğu eklendi", "kalan": "Yatayı dene", "yer": "dik tablet", "ara": ["yalnız dik tablet", "kanıtı yok"]}
+{"tur": "secim", "gorev": "Müsveddeleri çöpe at", "beklenen": ["D-008"]}
+{"tur": "secim", "gorev": "Ekran görüntüsü alıp yerleşimi gözden geçir", "beklenen": ["D-002"], "yasak": ["D-008"]}
+{"tur": "secim", "gorev": "Sunucu bazen cevap vermiyor, bak", "beklenen": ["D-010"], "yasak": ["D-008"]}
+{"tur": "secim", "gorev": "Sorun giderildi mi emin olalım", "beklenen": ["D-001"]}

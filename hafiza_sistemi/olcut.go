@@ -23,7 +23,10 @@ type olcutSorusu struct {
 	Yasak    []string `json:"yasak,omitempty"`    // gelirse zarar olan dersler
 	Yapilan  string   `json:"yapilan,omitempty"`
 	Kalan    string   `json:"kalan,omitempty"`
-	Ara      []string `json:"ara,omitempty"` // devralanın notunda bulunması gerekenler
+	Karar    string   `json:"karar,omitempty"`   // karar verildi, yapılmadı
+	Kanit    string   `json:"kanit,omitempty"`   // yapılanın denendiğine kanıt
+	Olmasin  []string `json:"olmasin,omitempty"` // notta bulunmaması gerekenler
+	Ara      []string `json:"ara,omitempty"`     // devralanın notunda bulunması gerekenler
 }
 
 type olcutPuani struct {
@@ -66,25 +69,31 @@ func olc(f defter, sorular []olcutSorusu) (olcutPuani, error) {
 				}
 			}
 		case "devir":
-			b, err := json.Marshal(map[string]string{"ajan": "A", "yapilan": q.Yapilan, "kalan": q.Kalan, "yer": q.Yer})
-			if q.Yer == "" {
-				b, err = json.Marshal(map[string]string{"ajan": "A", "yapilan": q.Yapilan, "kalan": q.Kalan})
+			girdi := map[string]string{"ajan": "A", "yapilan": q.Yapilan, "kalan": q.Kalan}
+			for ad, v := range map[string]string{"yer": q.Yer, "karar": q.Karar, "kanit": q.Kanit} {
+				if v != "" {
+					girdi[ad] = v
+				}
 			}
+			b, err := json.Marshal(girdi)
 			if err != nil {
 				return p, err
 			}
-			satir, err := birakSatiri(strings.NewReader(string(b)))
+			// Kayıt kabul edilmiyorsa bilgi hiç ulaşmamış sayılır.
+			not, err := devirNotu(f, string(b))
 			if err != nil {
-				return p, fmt.Errorf("soru %d: %w", i+1, err)
+				p.Devret[1] += len(q.Ara) + len(q.Olmasin)
+				p.Kacan = append(p.Kacan, fmt.Sprintf("soru %d: %v", i+1, err))
+				continue
 			}
-			r := rapor{kaynak: f}
-			if r.devir, err = f.devirSatiri(satir); err != nil {
-				return p, fmt.Errorf("soru %d: %w", i+1, err)
+			for _, a := range q.Olmasin {
+				p.Devret[1]++
+				if strings.Contains(not, a) {
+					p.Kacan = append(p.Kacan, fmt.Sprintf("soru %d: notta %q olmamalıydı", i+1, a))
+				} else {
+					p.Devret[0]++
+				}
 			}
-			if r.devir.Dersler, err = r.devirDersleri(); err != nil {
-				return p, fmt.Errorf("soru %d: %w", i+1, err)
-			}
-			not := r.kisaIcerik()
 			for _, a := range q.Ara {
 				p.Devret[1]++
 				if strings.Contains(not, a) {
@@ -101,6 +110,22 @@ func olc(f defter, sorular []olcutSorusu) (olcutPuani, error) {
 		p.Not = harf / secim
 	}
 	return p, nil
+}
+
+// devirNotu bir Günlük girdisinden devralanın göreceği kısa notu üretir.
+func devirNotu(f defter, girdi string) (string, error) {
+	satir, err := birakSatiri(strings.NewReader(girdi))
+	if err != nil {
+		return "", err
+	}
+	r := rapor{kaynak: f}
+	if r.devir, err = f.devirSatiri(satir); err != nil {
+		return "", err
+	}
+	if r.devir.Dersler, err = r.devirDersleri(); err != nil {
+		return "", err
+	}
+	return r.kisaIcerik(), nil
 }
 
 // olcutKomutu dosya verilirse saklı takımı ölçer ve soru ayrıntısı göstermez:

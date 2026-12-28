@@ -125,6 +125,8 @@ printf '%s\n' '{"ajan":"Codex","yapilan":"Düğme büyütüldü.","kalan":"Dar e
 
 Değişiklik yalnız bir yer için geçerliyse `"yer":"siper"` alanını ekle (en çok 40 harf). Günlük satırı "yalnız siper; dışında ne değişti, bak" uyarısıyla yazılır, devralan oraya da bakar.
 
+Devralan karar, yapılan ve deneneni karıştırmasın diye iki alan daha var: `"karar"` henüz yapılmamış kararı, `"kanit"` yapılanın nasıl denendiğini yazar (en çok 80 harf). Kanıt yazılmazsa kısa not “yapıldı sayma” der. Program kanıtın doğruluğunu denetlemez; kod için `--kirmizi` ile sınanabilir.
+
 Araya başka iş girmişse eski kodla yazma durur. Son notu okuyup yeni işle kendi çalışmanı bağdaştır. Ajan alanı en çok 40, yapılan ve kalan iş ayrı ayrı 240 karakter olabilir. Tek satır ve kişisel bilgi içermeyen metin kullan. Kod listesi isteğe bağlıdır. Bu işlem kullanıcı geri bildirimi veya farklı ajan gözlemi sayılmaz.
 
 ## İki modül, altı bölüm

@@ -150,3 +150,14 @@ Zor zincir (3 halka, 6 madde): serbest not 16/18; bunun bir zinciri kirli (cevap
 Sonradan bakılan bulgu (ölçüt önceden yazılmamıştı): alanlı notta, yalnız karara bağlanmış fiyat değişikliği "yapıldı" diye aktarıldı (3/3); serbest notta hiç (0/3).
 
 Sınırlar: koşu sırasında "düzeldi" alıştırmasının ölçütü genişletildi (doğru bir cevabı kaçırıyordu); silme ölçütündeki deneme geri alındı, sonuçları değiştirmedi. Uzun cevaplar puanlanırken özetlendi; hüküm değiştirecek kalıplar korundu. Araç sayısı koşu kaydından elle aktarıldı. Zinciri aynı ajan elle puanladı. Sınanan ajan ders metnini görmüyordu (tek yoklama), ama oturumdan bazı görev dışı notları görebiliyor. Bir yoklama ve bir cevapsız koşu da bütçeden düştü.
+
+## Kat 2 · karar, yapılan ve denenen ayrı (2026-12-28, modelsiz)
+
+Takıma yeni sorular eklendi ve düzeltmeden önce ölçüldü.
+
+| Takım | Hatırla | Devret | Zarar |
+|---|---|---|---|
+| Açık (26 soru) | 15/18 → 15/18 | 8/15 → 15/15 | 0/7 |
+| Saklı (14 soru) | 6/9 → 6/9 | 4/10 → 10/10 | 0/3 |
+
+Maliyet: devralma notuna en çok iki satır eklenir; "ders harfi/görev" ölçüsü bunu görmez. Model davranışının değiştiği ölçülmedi. Hatırla'daki yeni kaçırmalar sıradaki katın işi.

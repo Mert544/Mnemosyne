@@ -411,3 +411,20 @@ func TestBirakYerKapsami(t *testing.T) {
 		t.Fatal("kalan olmadan kabul edildi")
 	}
 }
+
+func TestDevirDurumuAyriYazilir(t *testing.T) {
+	satir, err := birakSatiri(strings.NewReader(`{"ajan":"A","yapilan":"plan","kalan":"k","karar":"fişe kuruş"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	notu := strings.Join(durumSatirlari(satir), "\n")
+	if !strings.Contains(notu, "Karar verildi, yapılmadı → fişe kuruş") || !strings.Contains(notu, "kanıtı yok") {
+		t.Fatal(notu)
+	}
+	if notu = strings.Join(durumSatirlari("iş [denendi: test 3/3]"), "\n"); notu != "Denendi → test 3/3" {
+		t.Fatal(notu)
+	}
+	if _, err := birakSatiri(strings.NewReader(`{"ajan":"A","yapilan":"p","kalan":"k","kanit":"a]b"}`)); err == nil {
+		t.Fatal("ayraçlı kanıt kabul edildi")
+	}
+}
