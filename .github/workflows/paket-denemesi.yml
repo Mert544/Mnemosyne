@@ -1,0 +1,136 @@
+name: Paket denemesi
+# Bu dosyanın aynısı `paketler` dalında da durur: paket gönderilince deneme kendiliğinden başlar.
+on:
+  push:
+    branches: [paketler]
+    paths: ['Mnemosyne-v*.zip', '.github/workflows/paket-denemesi.yml']
+  workflow_dispatch:
+    inputs:
+      surum:
+        description: Denenecek sürüm (boşsa en yenisi)
+        required: false
+        default: ''
+jobs:
+  bul:
+    runs-on: ubuntu-latest
+    outputs:
+      surum: ${{ steps.sec.outputs.surum }}
+      sha: ${{ steps.sec.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || 'paketler' }}
+          fetch-depth: 0
+      - name: Denenecek paketi seç
+        id: sec
+        env:
+          ISTENEN: ${{ inputs.surum }}
+          ONCE: ${{ github.event.before }}
+        run: |
+          sirala() { sed -n 's/^Mnemosyne-\(v[0-9.]*\)\.zip$/\1/p' | sort -V | tail -1; }
+          surum="$ISTENEN"
+          if [ -z "$surum" ] && [ -n "$ONCE" ]; then
+            surum=$(git diff --name-only --diff-filter=AM "$ONCE" HEAD 2>/dev/null | sirala)
+          fi
+          if [ -z "$surum" ]; then surum=$(ls | sirala); fi
+          test -f "Mnemosyne-$surum.zip"
+          echo "Denenen paket: $surum"
+          echo "surum=$surum" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  linux:
+    needs: bul
+    runs-on: ubuntu-latest
+    steps:
+      - name: Paketi indir
+        run: |
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 -o paket.zip "https://raw.githubusercontent.com/Mert544/Mnemosyne/${{ needs.bul.outputs.sha }}/Mnemosyne-${{ needs.bul.outputs.surum }}.zip"
+          unzip -q paket.zip -d paket
+      - name: Linux ikilisini dene
+        working-directory: paket
+        run: |
+          chmod +x mnemosyne
+          test "$(./mnemosyne --versiyon)" = "Mnemosyne ${{ needs.bul.outputs.surum }}"
+          ./mnemosyne --devral
+          ./mnemosyne --hafiza
+          ./mnemosyne --pano > pano.log 2>&1 &
+          sleep 2
+          curl -fsS "$(grep -o 'http://[^ ]*' pano.log | head -1)" -o /dev/null
+          kill %1
+      - name: Test hattı (iki açık kaynak proje)
+        working-directory: paket
+        run: |
+          git clone --depth 1 https://github.com/fatih/color.git renk
+          git clone --depth 1 https://github.com/octocat/Spoon-Knife.git catal
+          ./mnemosyne --bagla renk
+          ./mnemosyne --bagla catal
+          KOD=$(./mnemosyne --kok renk --emek --json | jq -r .son_is)
+          printf '%s\n' '{"ajan":"TestHatti","yapilan":"test-hatti-izlenesi kelimesiyle deneme kaydı.","kalan":"Deneme bitti.","dersler":["D-001"]}' | ./mnemosyne --kok renk --birak "$KOD" --json
+          test "$(./mnemosyne --kok renk --is-ara test-hatti-izlenesi --json | jq .toplam)" -ge 1
+          test "$(./mnemosyne --kok catal --is-ara test-hatti-izlenesi --json | jq .toplam)" = "0"
+          if printf '%s\n' "{\"is\":\"$KOD\",\"kabul\":\"evet\",\"aciklama\":0,\"ajan\":\"aynı\"}" | ./mnemosyne --kok catal --sonuc - --json; then
+            echo "Yanlış proje sonucu reddedilmedi"; exit 1
+          fi
+          ./mnemosyne --kok renk --hafiza
+          ./mnemosyne --kok catal --hafiza
+          echo "Test hattı geçti: hafızalar ayrı, yanlış proje reddedildi."
+      - name: v0.3.3.1 okur devir özellikleri
+        working-directory: paket
+        run: |
+          ./mnemosyne --kok renk --devral --otomatik --ajan FarkliAjan --json | jq -e '.devir_karti' >/dev/null
+          KOD=$(./mnemosyne --kok renk --emek --json | jq -r .son_is)
+          printf '%s\n' "{\"is\":\"$KOD\",\"kabul\":\"bilinmiyor\",\"aciklama\":0,\"ajan\":\"aynı\"}" | ./mnemosyne --kok renk --sonuc - --json
+          test "$(./mnemosyne --kok renk --bekleyen --json | jq .toplam)" -ge 1
+          ./mnemosyne --kok renk --karne --json | jq -e '.toplam.ders' >/dev/null
+          ./mnemosyne --kok renk --devir-karti --json | jq -e '.is' >/dev/null
+          ./mnemosyne --kok renk --modul performans --guncelle --veri
+          ./mnemosyne --kok renk --kanit --json | jq -e '.dosya' >/dev/null
+          test -f renk/.mnemosyne/KANIT.html
+          echo "v0.3.3.1 özellikleri geçti: otomatik kart, bekleyen, karne, devir kartı, kanıt."
+      - name: Aşı komutları
+        working-directory: paket
+        run: |
+          ./mnemosyne --asi | grep -q D-001
+          ./mnemosyne --asi-karne
+          ./mnemosyne --ajan-karnesi
+          ./mnemosyne --gorev "harita boya" --yer harita
+  windows:
+    needs: bul
+    runs-on: windows-latest
+    steps:
+      - name: Paketi indir
+        run: |
+          Invoke-WebRequest -MaximumRetryCount 5 -Uri "https://raw.githubusercontent.com/Mert544/Mnemosyne/${{ needs.bul.outputs.sha }}/Mnemosyne-${{ needs.bul.outputs.surum }}.zip" -OutFile paket.zip
+          Expand-Archive paket.zip -DestinationPath paket
+      - name: Windows ikilisini dene
+        working-directory: paket
+        run: |
+          if ((.\mnemosyne.exe --versiyon) -ne "Mnemosyne ${{ needs.bul.outputs.surum }}") { Write-Error "yanlis surum"; exit 1 }
+          .\mnemosyne.exe --devral
+          .\mnemosyne.exe --hafiza
+      - name: Windows okur devir özellikleri
+        working-directory: paket
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/octocat/Spoon-Knife.git catal
+          .\mnemosyne.exe --bagla catal
+          $kod = (.\mnemosyne.exe --kok catal --emek --json | ConvertFrom-Json).son_is
+          '{"ajan":"TestHatti","yapilan":"Windows test kaydi.","kalan":"Bitti.","dersler":["D-001"]}' | .\mnemosyne.exe --kok catal --birak $kod --json
+          $kod2 = (.\mnemosyne.exe --kok catal --emek --json | ConvertFrom-Json).son_is
+          $d = .\mnemosyne.exe --kok catal --devral --otomatik --ajan FarkliAjan --json | ConvertFrom-Json
+          if (-not $d.devir_karti) { Write-Error "otomatik kart yok"; exit 1 }
+          $karne = (.\mnemosyne.exe --kok catal --karne) -join "`n"
+          if ($karne -notmatch "Ders karnesi") { Write-Error "karne bozuk"; exit 1 }
+          $kart = (.\mnemosyne.exe --kok catal --devir-karti) -join "`n"
+          if ($kart -notmatch "devir kart") { Write-Error "devir karti bozuk"; exit 1 }
+          ('{"is":"' + $kod2 + '","kabul":"bilinmiyor","aciklama":0,"ajan":"bilinmiyor"}') | .\mnemosyne.exe --kok catal --sonuc - --json
+          $b = .\mnemosyne.exe --kok catal --bekleyen --json | ConvertFrom-Json
+          if ($b.toplam -lt 1) { Write-Error "bekleyen yok"; exit 1 }
+          Write-Host "Windows okur devir özellikleri geçti: otomatik kart, karne, devir kartı, bekleyen."
+      - name: Windows aşı komutları
+        working-directory: paket
+        shell: pwsh
+        run: |
+          if (((.\mnemosyne.exe --asi) -join "`n") -notmatch "D-001") { Write-Error "asi yok"; exit 1 }
+          .\mnemosyne.exe --asi-karne
+          .\mnemosyne.exe --ajan-karnesi
+          .\mnemosyne.exe --gorev "harita boya" --yer harita
