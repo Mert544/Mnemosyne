@@ -1,14 +1,22 @@
 {
- "islem": "7b6e6d6e692ea475a73feae1825b0e56e58e1eb0",
+ "islem": "3e93b2759b8f8fd57b24ca508ab543e4ff77f80d",
  "kirli": {
-  "README.md": "d51ade9ad0290870",
-  "hafiza_sistemi/devam_test.go": "58dfdfa57eb845db",
-  "hafiza_sistemi/devir.go": "fa6c458d6b20489e",
-  "hafiza_sistemi/main.go": "4170973d23a4a21a",
-  "hafiza_sistemi/proje.go": "5bf276b072fab404",
-  "hafiza_sistemi/tasi.go": "ce403bc7b84971a1"
+  "README.md": "a13fa0522749292c",
+  "hafiza_sistemi/devam_test.go": "7f154532884783f2",
+  "hafiza_sistemi/devir.go": "021a1b7b74ad886b",
+  "hafiza_sistemi/gecmis.go": "c75793ae8b22938d",
+  "hafiza_sistemi/gecmis_test.go": "40fe99162c68902c",
+  "hafiza_sistemi/gizli.go": "1ea57074c290f34b",
+  "hafiza_sistemi/proje.go": "1b1279e7b7f9c92a",
+  "hafiza_sistemi/tasi.go": "6596477d38bf7667"
  },
  "dosyalar": [
+  {
+   "yol": "hafiza_sistemi/gizli.go",
+   "ozet": "şifre, anahtar, e-posta kalıpları",
+   "iz": "1ea57074c290f34b",
+   "satir": 17
+  },
   {
    "yol": "hafiza_sistemi/tasi.go",
    "ozet": "taşınabilir devir sayfası, yanıt bloğu, --al",

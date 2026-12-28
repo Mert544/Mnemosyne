@@ -120,3 +120,14 @@ func TestYapistirilanBlok(t *testing.T) {
 		}
 	}
 }
+
+func TestGizliBilgi(t *testing.T) {
+	anahtar := "sk-" + strings.Repeat("a1", 12)
+	if _, err := birakSatiri(strings.NewReader(`{"ajan":"A","yapilan":"x ` + anahtar + `","kalan":"y"}`)); err == nil || strings.Contains(err.Error(), anahtar) {
+		t.Fatalf("anahtar kabul edildi ya da hatada gösterildi: %v", err)
+	}
+	s, n := gizle("yaz: ali" + "@" + "ornek.com, parola: Abc12345x ve normal token sayısı 300")
+	if n != 2 || strings.Contains(s, "Abc12345x") || !strings.Contains(s, "token sayısı 300") {
+		t.Fatalf("gizleme yanlış: %d %s", n, s)
+	}
+}

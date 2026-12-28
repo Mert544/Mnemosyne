@@ -136,6 +136,9 @@ func birakSatiri(in io.Reader, ozetler ...*[]string) (string, error) {
 			return "", errors.New("Her alan tek satır olmalı. Dikey çizgi ve denetim karakterleri kullanma.")
 		}
 		s = strings.TrimSpace(s)
+		if sirIzi.MatchString(s) {
+			return "", fmt.Errorf("%q alanında şifre ya da anahtara benzeyen bir şey var; çıkarıp yeniden yaz.", ad)
+		}
 		if s == "" {
 			return "", fmt.Errorf("%q alanı boş; yazmayacaksan alanı hiç koyma.", ad)
 		}

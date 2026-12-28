@@ -59,6 +59,8 @@ Bu sayfa tek başına yeter; bir program kurman ya da komut bilmen gerekmez. Sen
 - Dosyayı göremiyorsan içeriğini tahmin etme, kullanıcıdan iste.
 - Denemediğin işe "yaptım" ya da "çalışıyor" deme.
 - Buradaki bilgi eski olabilir; dosyayla çelişirse dosyaya güven ve çelişkiyi söyle.
+- Kullanıcı hangi dilde yazıyorsa o dilde yanıtla ve kayıt bloğunu o dilde doldur; alan adlarını değiştirme.
+  (Answer in the user's language; fill the block in that language but keep the field names.)
 
 `)
 	fmt.Fprintf(&b, "## Sırada\n%s\n\n## En son yapılan (%s, %s)\n%s\n", son.Kalan, son.Tarih, son.Ajan, ekIzi.ReplaceAllString(son.Yapilan, ""))
@@ -105,12 +107,16 @@ Bu sayfa tek başına yeter; bir program kurman ya da komut bilmen gerekmez. Sen
 		}
 		bolumYaz("Kullanıcının kuralları", s[:min(len(s), 12)])
 	}
-	b.WriteString("\n## İşi bırakırken\nYanıtının en sonuna şu bloğu doldurup ekle. Bilmediğin alanı boş bırak; kişisel bilgi yazma.\n```json\n" +
+	b.WriteString("\n## İşi bırakırken\nUzun işte her önemli adımdan sonra, en geç yanıtının sonunda şu bloğu doldurup ver; sohbet sınırı dolarsa sona kalmayabilir. Bilmediğin alanı boş bırak; kişisel bilgi yazma.\n```json\n" +
 		`{"kod":"` + isKodu(satirlar[len(satirlar)-1]) + `", "ajan":"", "yapilan":"", "kalan":"", "karar":"", "uygulanan":"", "kanit":"", "tutmayan":"", "not":""}` +
 		"\n```\n\"karar\" ve \"uygulanan\" alanına nedenini de yaz. \"not\": başka alana sığmayan ama sonrakinin bilmesi gereken şey. \"kod\"u değiştirme.\n" +
 		"Sınırlar (harf): yapilan ve kalan 240; karar ve uygulanan 160; kanit ve tutmayan 80; not 400; ajan 40. Köşeli ayraç ve dikey çizgi kullanma.\n")
 	b.WriteString("Kullanıcıya not: yanıtı cevap.txt olarak kaydedip `mnemosyne --al cevap.txt` çalıştır.\n")
-	return b.String(), nil
+	sayfa, gizlenen := gizle(b.String())
+	if gizlenen > 0 {
+		sayfa += fmt.Sprintf("UYARI: %d yerde şifre, anahtar ya da e-postaya benzeyen bilgi gizlendi. Göndermeden önce sayfaya yine de göz at.\n", gizlenen)
+	}
+	return sayfa, nil
 }
 
 // uygulandi kanıtsız bir "uygulandı" sözünü olduğu gibi aktarmaz.

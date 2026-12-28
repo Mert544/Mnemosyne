@@ -9,6 +9,7 @@ import (
 	"math"
 	"slices"
 	"strings"
+	"unicode"
 )
 
 type gecmisParcasi struct {
@@ -33,6 +34,13 @@ func kokler(m string) []string {
 		if bosSozler[k] {
 			continue
 		}
+		// Çince ve Japonca sözcükler boşlukla ayrılmaz: ikişer harf aranır.
+		if r := []rune(k); slices.ContainsFunc(r, bitisikYazi) {
+			for i := 0; i+1 < len(r); i++ {
+				s = append(s, string(r[i:i+2]))
+			}
+			continue
+		}
 		if r := []rune(k); len(r) > 5 {
 			k = string(r[:5])
 		}
@@ -41,6 +49,10 @@ func kokler(m string) []string {
 		}
 	}
 	return s
+}
+
+func bitisikYazi(r rune) bool {
+	return unicode.In(r, unicode.Han, unicode.Hiragana, unicode.Katakana, unicode.Thai)
 }
 
 // bolParcalar markdown'u başlığıyla birlikte paragraf ve madde parçalarına ayırır.

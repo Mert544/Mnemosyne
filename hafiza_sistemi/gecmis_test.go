@@ -17,6 +17,13 @@ func TestGecmisAra(t *testing.T) {
 	if y := yakinBasliklar(p, "Go sürümü"); len(y) != 1 || !strings.HasPrefix(y[0], "[OLCUM.md:7]") {
 		t.Fatalf("yakın başlık yanlış: %q", y)
 	}
+	j := bolParcalar("OLCUM.md", "価格表を追加した。テストは未実行。\n")
+	if r := gecmisAra(j, "価格表"); len(r) != 1 {
+		t.Fatalf("Japonca kayıt bulunmadı: %+v", r)
+	}
+	if r := gecmisAra(j, "支払い画面"); len(r) != 0 {
+		t.Fatalf("olmayan Japonca kayıt geldi: %+v", r)
+	}
 	if k := kisalt(strings.Repeat("dolgu ", 80)+"aranan söz", []string{"arana"}); !strings.Contains(k, "aranan") {
 		t.Fatalf("ilgili yer kesildi: %s", k)
 	}
