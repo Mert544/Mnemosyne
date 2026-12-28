@@ -4,6 +4,14 @@ Yapay zekâya bir şeyi bir kez düzeltince onu ikinci kez düzelttirmemek için
 
 **İşe başlamadan önce HAFIZA.md'yi oku, bitince Günlük'e tek satır yaz.**
 
+## Projene kur (tek cümle)
+
+Kod ajanına (Claude Code, Codex, Gemini CLI) şunu yaz:
+
+> https://github.com/Mert544/Mnemosyne deposundaki kurulum/KUR.md dosyasını oku ve Mnemosyne'yi bu projeye kur. Kurmadan önce neyin değişeceğini bana göster.
+
+Derleme ve Go gerekmez; yalnız düz dosyalar. Ayrıntı ve sınırlar: [kurulum/KUR.md](kurulum/KUR.md).
+
 ## Komutsuz taşıma: defter.html
 
 `defter.html` dosyasını indirip tarayıcıda aç. `HAFIZA.md` seç ya da yeni defter başlat. "Defteri kopyala" ile sayfayı al, ChatGPT, Gemini ya da Claude'a yapıştır. Gelen cevabı kutuya yapıştır, ne ekleneceğini gör, onayla. Defter yalnız senin tarayıcında durur; ara sıra indirip yedekle. Gerçek bir ChatGPT ya da Gemini sohbetiyle henüz denenmedi.

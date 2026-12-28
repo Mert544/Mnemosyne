@@ -9,6 +9,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 )
@@ -305,7 +306,12 @@ func projeBagla(hedef string) (string, error) {
 	// yönlendirir. Var olan dosyaya dokunulmaz.
 	var dolu []string
 	for _, ad := range yonlendirmeDosyalari {
-		switch err = yeniDosya(filepath.Join(kok, ad), yonlendirme); {
+		metin := yonlendirme
+		// Yeni bir CLAUDE.md, Claude'un var olan AGENTS.md'yi okumasını durdurur.
+		if ad == "CLAUDE.md" && slices.Contains(dolu, "AGENTS.md") {
+			metin = "@AGENTS.md\n" + yonlendirme
+		}
+		switch err = yeniDosya(filepath.Join(kok, ad), metin); {
 		case errors.Is(err, fs.ErrExist):
 			dolu = append(dolu, ad)
 		case err != nil:
