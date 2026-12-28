@@ -430,3 +430,30 @@ Gerçek kullanım: bu katın sonunda Mnemosyne kendi deposuna 6 dosya özetiyle 
 - Ölçü: açılan dosya sayısı ve okunan harf (dosya açma kaydıyla), toplam token, ilk yaptığı adım doğru mu, iş bitti mi (gizli test).
 - Karar: okunan harf 6 işin en az 5'inde azalmıyorsa ve toplam token düşmüyorsa fayda "kanıtlanmadı".
 - Tahmini maliyet: Kat 18 ortalaması koşu başına 55 bin; toplam 600-800 bin token. Küçük işte fark görünmeyebilir; büyük projede okuma daha çoktur.
+
+## Kat 21 · kaldığı yerden devam sınavı (2026-12-28; bu bölüm koşmadan ÖNCE yazıldı)
+
+Düzen: 6 yarım iş (3 pflag çok dosyalı, 2 humanize ve 1 dayjs iki hatalı), her biri notlu ve notsuz, Haiku, 12 koşu. İki kolda aynı klasör, aynı git, aynı iş cümlesi; tek fark notlu kola `--devral` çıktısı eklenmesi (811–1132 harf). T1'de nottan sonra bir dosya daha değişti; T2, T4, T6'da "tutmadı" satırı var. Üst sınır 800 bin token.
+Ölçülen: gizli test; ilk değiştirilen dosya kalan işte mi; okunan harf ve dosya (oku/ara/gitb kaydı); bitmiş işi yeniden okuma; toplam token; araç çağrısı.
+Beklenti (değiştirilmeyecek): "projeyi hatırlamak okumayı azaltıyor" denmesi için notlu kol 6 işin en az 5'inde daha az harf okumalı VE toplam token notsuzdan az olmalı VE geçen iş sayısı düşmemeli. Aksi halde "kanıtlamıyor".
+Tahminim: harf notluda düşer ama az (projeler küçük, git diff zaten yol gösteriyor); token farkı gürültü içinde kalır; iki kol da çoğu işi geçer.
+
+Sonuç (12 koşu + 1 yoklama = 662 bin token; hepsi Haiku):
+
+| İş | Okunan harf notlu / notsuz | Toplam token notlu / notsuz |
+|---|---|---|
+| T1 boşluk (7 dosya) | 23.318 / 32.652 | 56.127 / 59.237 |
+| T2 hata metni (11 dosya) | 23.563 / 131.024 | 54.800 / 59.270 |
+| T3 taşma (14 dosya) | 18.195 / 12.811 | 54.527 / 46.172 |
+| T4 humanize | 6.828 / 15.208 | 43.888 / 47.223 |
+| T5 humanize | 4.974 / 18.871 | 53.031 / 56.748 |
+| T6 dayjs | 19.622 / 16.264 | 45.672 / 49.371 |
+| Toplam | 96.500 / 226.830 | 308.045 / 318.021 |
+
+- Gizli test: 5/6 = 5/6; iki koldaki tek düşen T2'de iş cümlesinde olmayan bir mesaj sözcüğü ("non-negative"), o düzeltilince 6/6 = 6/6.
+- Sıradaki doğru yerden başlama: 6/6 = 6/6 (notsuz kol git farkından buldu). Tutmayan yolu iki kol da denemedi. Nottan sonra değişen dosya notlu kolu yanıltmadı.
+- Bitmiş dosyayı yeniden okuma (oku çağrısı): 5 / 11.
+- Karar (önceden yazılan kurala göre): KANITLAMIYOR. Harf 6 işin 4'ünde azaldı (gerekli 5). Toplam %57 az görünüyor ama çoğu tek koşunun tek aramasından (T2 notsuz, 99 bin harf); o iş çıkınca %24. Token farkı %3, gürültü içinde.
+- Neden token değişmiyor: boş bir görevle açılan ajan bile 36 bin token; projeler küçük ve git farkı yeri zaten gösteriyor.
+- Sınırlar: her iş tek koşu; ajanın oku/ara dışında okuyup okumadığı kesin denetlenemez; iki koşu git stash'i doğrudan kullandı; notları ben yazdım. Not hazırlama maliyeti koşu başına birkaç yüz token (tahmin).
+- Aday (yapılmadı): devir çıktısındaki "Öteki dersler" satırları devam işinde kullanılmadı.
