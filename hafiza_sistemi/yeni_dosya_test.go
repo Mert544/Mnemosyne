@@ -36,6 +36,7 @@ func TestYeniDosyaUyarisi(t *testing.T) {
 	if s := yeniDosyalar(d, time.Now()); s != "" {
 		t.Error("git olmayan klasör:", s)
 	}
+	yaz(".agents/skills/mnemosyne/SKILL.md", "1")
 	yaz("eski.txt", "1")
 	yaz("HAFIZA.md", "1")
 	yaz(".gitignore", "yoksay/\n")

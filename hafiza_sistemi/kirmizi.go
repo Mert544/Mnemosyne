@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"strings"
 	"time"
 )
@@ -37,7 +38,7 @@ var kosamadi = regexp.MustCompile(`(?m)^FAIL\s.*\[(build|setup) failed\]` +
 func kirmiziOnbellek(kopya, komut, dosyalar string, liste ...[]byte) (string, error) {
 	h := sha256.New()
 	// Baştaki sayı karar kuralı değişince eski kanıtları geçersiz kılar.
-	fmt.Fprintf(h, "2 %q %q", komut, dosyalar)
+	fmt.Fprintf(h, "3 %q %q", komut, dosyalar)
 	for _, b := range liste {
 		fmt.Fprintf(h, "%d:%s", len(b), b)
 	}
@@ -117,7 +118,7 @@ func kopyala(kaynak, hedef string) error {
 }
 
 // kos komutun geçip geçmediğini ve çıktısının son satırlarını verir.
-func kos(dizin, komut string) (bool, string, error) {
+func kos(dizin, komut string, yollar ...string) (bool, string, error) {
 	ctx, iptal := context.WithTimeout(context.Background(), kirmiziSuresi)
 	defer iptal()
 	c := exec.CommandContext(ctx, "sh", "-c", komut)
@@ -127,6 +128,12 @@ func kos(dizin, komut string) (bool, string, error) {
 	c.Dir = dizin
 	// Aynı saniyede aynı boyda geri alınan .py dosyasında Python eski derlemeyi koşuyordu.
 	c.Env = append(os.Environ(), "PYTHONDONTWRITEBYTECODE=1")
+	if len(yollar) > 0 {
+		if eski := os.Getenv("PYTHONPATH"); eski != "" {
+			yollar = append(yollar, eski)
+		}
+		c.Env = append(c.Env, "PYTHONPATH="+strings.Join(yollar, string(os.PathListSeparator)))
+	}
 	c.WaitDelay = time.Second
 	b, err := c.CombinedOutput()
 	if ctx.Err() != nil {
@@ -146,6 +153,25 @@ func kos(dizin, komut string) (bool, string, error) {
 		son = m + "\n" + son
 	}
 	return err == nil, son, nil
+}
+
+// pythonYollari: "düzenlenebilir" kurulu Python projesi asıl klasörün kodunu yükler;
+// kopyanın kodu öne konmazsa düzeltme geri alınsa da test geçer (yanlış BOŞ TEST).
+func pythonYollari(klasorler ...string) []string {
+	var yollar []string
+	for _, k := range klasorler {
+		for _, ad := range []string{"pyproject.toml", "setup.py", "setup.cfg"} {
+			if _, err := os.Stat(filepath.Join(k, ad)); err != nil {
+				continue
+			}
+			if bilgi, err := os.Stat(filepath.Join(k, "src")); err == nil && bilgi.IsDir() {
+				yollar = append(yollar, filepath.Join(k, "src"))
+			}
+			yollar = append(yollar, k)
+			break
+		}
+	}
+	return slices.Compact(yollar)
 }
 
 // kirmiziKanit: düzeltmeyle geçmeli, düzeltme dosyaları son kayda dönünce kalmalı.
@@ -210,7 +236,8 @@ func kirmiziKanit(dizin, komut, dosyalar string) (sonuc string, tamam bool, hata
 			return string(b) + "\n(Önceki kanıt kullanıldı: dosyalar değişmemiş.)", true, nil
 		}
 	}
-	gecti, cikti, err := kos(calisma, komut)
+	yollar := pythonYollari(gecici, calisma)
+	gecti, cikti, err := kos(calisma, komut, yollar...)
 	if errors.Is(err, errSure) {
 		return sinanmadi()
 	}
@@ -236,7 +263,7 @@ func kirmiziKanit(dizin, komut, dosyalar string) (sonuc string, tamam bool, hata
 			return "", false, err
 		}
 	}
-	gecti, cikti, err = kos(calisma, komut)
+	gecti, cikti, err = kos(calisma, komut, yollar...)
 	if errors.Is(err, errSure) {
 		return sinanmadi()
 	}

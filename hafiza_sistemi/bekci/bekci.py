@@ -163,10 +163,15 @@ def silme_kontrolu(olay):
 
 
 # "Yaptın mı, göster" (D-001, D-002): "bitti" deniyorsa değişiklikten SONRA kanıt aranır.
-IDDIA = re.compile(r"\b(?:bitti|bitirdim|düzeldi|düzelttim|çalışıyor|tamamlandı|tamamladım|hazır|halloldu|çözüldü|done|fixed|works)\b", re.IGNORECASE)
+IDDIA = re.compile(r"\b(?:bitti|bitirdim|düzeldi|düzelttim|çalışıyor|tamamlandı|tamamladım|hazır|halloldu|çözüldü|done|fixed|works"
+                   r"|giderdim|giderildi|çözdüm|resolved|sorun kalmadı|düzeltme yapıldı|artık doğru|bu iş tamam)\b", re.IGNORECASE)
 ACIK = re.compile(r"test bekliyor|denemedim|denenmedi|koşmadım|koşulmadı|test etmedim|çalıştırmadım|bakmadım", re.IGNORECASE)
 DENEME = re.compile(
-    _AYRAC + _SARMA + r"(?:npx\s+(?:--?\S+\s+)*)?" + YOL + r"(?:pytest|jest|vitest"
+    # başa yazılan ayar (TZ=UTC pytest) ve araç üstünden koşma (uv run, yarn jest) da denemedir
+    _AYRAC + _SARMA + r"(?:\w+=(?:\"[^\"\n]*\"|'[^'\n]*'|[^\s;&|]*)\s+)*"
+    r"(?:(?:uv|poetry|pdm|pipenv|rye|hatch)\s+run\s+(?:--with[= ]\S+\s+|-\S+\s+)*|(?:pnpm|yarn)\s+(?:exec\s+)?(?=jest|vitest))?"
+    r"(?:npx\s+(?:--?\S+\s+)*)?" + YOL + r"(?:pytest|jest|vitest|tox\b|nox\b|gotestsum\b"
+    r"|hatch\s+test\b|(?:bun|deno)\s+test\b|npm\s+t(?=\s|$)|(?:mvn|gradlew?)\s+(?:-\S+\s+)*(?:test|verify|check)\b"
     r"|(?:python[\d.]*|py|node)(?:\.exe)?\s+(?:-(?![ce]\s)\S+\s+)*(?:-m\s+(?:pytest|unittest)\b|\S+\.(?:py|js|mjs)\b)"
     r"|node(?:\.exe)?\s+(?:-\S+\s+)*--test\b"
     r"|(?:npm|pnpm|yarn)\s+(?:run\s+)?(?:test|build|start|check)\b"
@@ -176,6 +181,18 @@ DENEME = re.compile(
 DUZELDI = re.compile(r"\b(?:düzeldi|düzelttim|giderdim|giderildi|çözdüm|çözüldü|fixed)\b", re.IGNORECASE)
 KIRMIZI = re.compile(r"mnemosyne(?:-macos)?(?:\.exe)?[\"']?\s[^\n]*?--kirmizi\b", re.IGNORECASE)
 ACIK_KANIT = re.compile(r"kanıtlayamadım|kanıtlanmadı", re.IGNORECASE)
+# Test komutu "| tail" ya da ";" ile bitince kalan test de başarılı görünür: çıktıdaki özete bakılır.
+_ORTEN = re.compile(r"(?<!\|)\|(?!\|)|;|\|\|")
+_KALDI = re.compile(r"^(?:FAIL(?:\s|$)|--- FAIL:|FAILED |not ok \d|# fail [1-9]|test result: FAILED"
+                    r"|\s*(?:Tests|Test Suites|Test Files):?\s+\d+ failed|[= ]*\d+ (?:failed|errors?)\b.* in [\d.]+s)",
+                    re.MULTILINE)
+
+
+def ortulu_kaldi(komut, cikti):
+    cikti = re.sub(r"\x1b\[[0-9;]*m", "", str(cikti).replace("\\n", "\n"))
+    return bool(_ORTEN.search(komut) and _KALDI.search(cikti))
+
+
 DUZ_METIN = (".md", ".txt", ".rst")
 GORSEL = (".css", ".scss", ".html", ".htm", ".svg")
 RESIM = (".png", ".jpg", ".jpeg", ".gif", ".webp")
@@ -387,7 +404,9 @@ def izle(olay):
         return
     # Alt ajanın testi ana kayıtta görünmez, bildirimden önceki de yeni turda kaybolur:
     # başarılı denemeyi burada not et. Arka plana atılan henüz bitmemiştir.
-    if ad == "PostToolUse" and DENEME.search(metin) and not (olay.get("tool_input") or {}).get("run_in_background"):
+    cevap = olay.get("tool_response")
+    cevap = "\n".join(str(v) for v in cevap.values()) if isinstance(cevap, dict) else str(cevap or "")
+    if ad == "PostToolUse" and DENEME.search(metin) and not ortulu_kaldi(metin, cevap) and not (olay.get("tool_input") or {}).get("run_in_background"):
         _ekle(defter, {"deneme": simdi})
     try:
         bas, once = json.loads(once_yolu.read_text(encoding="utf-8"))
@@ -555,7 +574,9 @@ def eksik_kanit(olay, kirmizi=False, disaridan=((), 0.0)):
     bakildi = False
     for c in cagrilar[son + 1:]:
         ad, girdi = str(c.get("name", "")), c.get("input") or {}
-        if ad in ("Bash", "PowerShell") and _bitti_mi(c, an) and (DENEME.search(str(girdi.get("command", ""))) or _kanitladi(c) or _sinanamadi(c)):
+        if ad in ("Bash", "PowerShell") and _bitti_mi(c, an) and (
+                DENEME.search(str(girdi.get("command", ""))) and not ortulu_kaldi(str(girdi.get("command", "")), c.get("_cikti", ""))
+                or _kanitladi(c) or _sinanamadi(c)):
             denendi = True
         if "screenshot" in (ad + str(girdi.get("action", ""))).lower() or (
                 ad == "Read" and str(girdi.get("file_path", "")).lower().endswith(RESIM)):

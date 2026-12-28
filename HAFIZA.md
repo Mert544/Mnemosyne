@@ -132,3 +132,4 @@
 - 2026-12-28 | Claude | Bildirimle unutulan değişiklik ve gerçek oturumda çıkan öteki kusurlar düzeltildi [D-001] [denendi: sina.py 240/240] | Düzeltmeler gerçek oturumda denenmedi
 - 2026-12-28 | Claude | Kayıt anında yeni açılan dosyalar sayılıp soruluyor; iki düzeltme derse işlendi [D-007, D-016] [denendi: go test geçti] | Uyarının ajan davranışına etkisi ölçülmedi
 - 2026-12-28 | Claude | Ders öncesi ve sonrası düzeltmeler sayıldı; veri sonuç çıkarmaya yetmiyor [D-003, D-011] [denendi: OLCUM.md Kat 16] | Sayımı bir hafta sonra yinele
+- 2026-12-28 | Claude | Açık kaynak 3 projede 24 gerçek hata ile bekçi ve --kirmizi denendi; kusurlar tek turda düzeltildi. [D-016, D-001] [denendi: OLCUM.md Kat 17; go test, sina 240, metro 15] | Sözcük listesi ayrı örneklerde 9/24; modelli notlu-notsuz karşılaştırma onay bekliyor.

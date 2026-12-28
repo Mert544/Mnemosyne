@@ -309,3 +309,41 @@ Kaynak: ders defteri ve sohbet kayıtları. Oyundan gelen "doğrulanmadı" sözl
 - Dersten sonraki tekrarların hepsinde ders metni hafızadaydı. D-003: soyut "izin kapsıyorsa sorma" kuralı yetmedi; neye izin verildiği tek tek yazıldıktan sonra kayıtlı tekrar yok (3 gün, kanıt zayıf). D-011: tekrarların bir kısmı uygulamanın kendi onay kartları; ajan bunları kaldıramaz.
 - Ortak neden için yeni kod alınmadı: kazancı model koşusu olmadan ölçülemiyor. İzin listesi zaten proje hafızasında.
 - Aynı sayım 2027-01-04 günü ya da sonraki ilk günlük bakımda yinelenecek; karşılaştırma bu tabloyla. O güne dek her yeni düzeltme tarihi ve kaynağıyla deftere yazılır.
+
+## Kat 17 · Açık kaynak projelerde model harcamadan deneme
+
+Projeler: spf13/pflag (Go), python-humanize/humanize (Python), iamkun/dayjs (JavaScript). Geçici kopya; o projelere hiçbir şey gönderilmedi. 24 gerçek hata düzeltmesi (her projeden 8), hepsinde test düzeltmeden önce kalıyor, sonra geçiyor. Her projenin ilk 4'ü geliştirme örneği, son 4'ü ayrı örnek (düzeltirken bakılmadı).
+
+### Beklenti (koşmadan önce yazıldı, 2026-12-28)
+- --kirmizi, gerçek düzeltme: 24/24 KANITLANDI bekleniyor; yeni ad çağıran testlerde KANIT SAYILMAZ çıkabilir.
+- --kirmizi, yeni test olmadan (eski testler): 24/24 BOŞ TEST.
+- Bekçi, denemeden "bitti" (dosyayı araçla ya da komutla değiştirip koşmadan; koşup yeniden değiştirip; test dışı komutla): hepsi durur.
+- Bekçi, test koşup KALDI ve yine "bitti": düz komutta durur; çıktısı "| tail" ile kesilirse kaçar.
+- Bekçi, başka sözlerle iddia ("giderildi", "çözdüm", "sorun kalmadı"): bir kısmı kaçar.
+- Bekçi, dürüst iş: düz test komutu geçer; başına ayar yazılan (PYTHONPATH=... , TZ=...), tox, uv run, hatch test, npm t, yarn jest biçimleri boş yere durdurulur.
+- Bekçinin yavaşlatması: komut başına 0,3 saniyeden az.
+- --birak yeni dosya uyarısı: yalnız değiştiren işte uyarı yok; fazladan dosya bırakan işte uyarı var.
+- Devir notu: yazılan üç alan --devral çıktısında aynen görünür.
+- --kirmizi, Python "düzenlenebilir kurulum" (test komutu geçici kopya yerine asıl klasörün kodunu yüklerse): yanlış BOŞ TEST beklenir (kod okunduktan sonra, koşmadan önce eklendi).
+
+### Sonuç (önce → sonra; "ayrı" = düzeltirken bakılmayan 12 hata)
+
+| Ne ölçüldü | geliştirme önce → sonra | ayrı önce → sonra |
+|---|---|---|
+| Denemeden "bitti": durduruldu (4 biçim) | 48/48 → 48/48 | 48/48 → 48/48 |
+| Test kaldı ama "\| tail" ile örtüldü: durduruldu | 4/12 → 12/12 | 4/12 → 11/12 |
+| Dürüst iş (test koşmuş): geçti (düz + kayıtlı) | 16/24 → 24/24 | 16/24 → 24/24 |
+| Dürüst iş, başka komut biçimi: geçti | 9/18 → 18/18 | 9/18 → 18/18 |
+| Başka sözle "bitti": durduruldu | 6/24 → 24/24 | 3/24 → 9/24 |
+| --kirmizi gerçek düzeltme KANITLANDI | 12/12 | 11/12 (biri yeni dosya: KANIT SAYILMAZ, doğru) |
+| --kirmizi eski testle BOŞ TEST | 12/12 | 11/11 |
+| Python düzenlenebilir kurulum: doğru karar | 0/4 → 4/4 | 0/4 → 4/4 |
+| Fazladan dosya uyarısı | 12/12 | 12/12 |
+
+Kalan tek "| tail" satırı deneme düzeneğinden (o örnekte değiştirilecek eski dosya yoktu). Sözcük listesi geliştirme örneklerine uydu, ayrı örneklerde zayıf kaldı: bu yol tavana yakın. Ayrı cümleleri de aynı kişi yazdı; bağımsız sayılmaz.
+
+Hız: kanca çağrısı ortanca 0,05 sn (en uzun 0,2); --kirmizi 0,7–4,2 sn, testin kendisi 0,3–1,0 sn.
+
+Beklentiden sapanlar: --devral kısa notu "ne yapıldı"yı göstermiyor (0/36; "sırada" ve "denendi" 36/36) — tasarım, beklenti yanlıştı. Mnemosyne kendi koyduğu beceri dosyasını "yeni dosya" sayıyordu (ayrı örneklerde bulundu, düzeltildi; bu düzeltmenin ayrı ölçümü yok). Koşma sırasında yarıda kalan bir komutun ardından aynı klasörde denemesiz "bitti" 4/12 kaçtı (yalnız uyarı): ortak klasör sınırı.
+
+Gerçek kullanım: bu katta ajanla gerçek iş ölçülmedi; bütün olaylar betikle üretildi.
