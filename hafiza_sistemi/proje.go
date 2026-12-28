@@ -26,41 +26,80 @@ func isKodu(s string) string {
 	return iz(projeKimligi + "\n" + s)
 }
 
+func defterAdayi(d string) (string, bool, error) {
+	aday := filepath.Join(d, projeDizini)
+	if filepath.Base(d) == projeDizini {
+		aday = d
+	}
+	fi, e := os.Lstat(aday)
+	if e == nil {
+		if !fi.IsDir() {
+			return "", false, errors.New("Proje defteri gerçek bir klasör olmalı.")
+		}
+		return aday, true, nil
+	}
+	if !os.IsNotExist(e) {
+		return "", false, e
+	}
+	return "", false, nil
+}
+
+func projeSiniriVar(d string) bool {
+	for _, sinir := range []string{".git", beceriDizini} {
+		if _, e := os.Lstat(filepath.Join(d, sinir)); !os.IsNotExist(e) {
+			return true
+		}
+	}
+	return false
+}
+
 // Projeyi bulmak için yalnız üst dizinlere bak. Bir Git sınırından başka
-// projeye çıkma. Eksik bir bağlantıda paketin kendi defterine geri dönme.
+// projeye çıkma. Bağlı .mnemosyne defteri, alt klasördeki eski HAFIZA.md
+// dosyasından önce gelir. Eksik bir bağlantıda paketin kendi defterine dönme.
 func projeBul(kok string) (string, error) {
 	d, err := filepath.Abs(kok)
 	if err != nil {
 		return "", err
 	}
-	for {
-		aday := filepath.Join(d, projeDizini)
-		if filepath.Base(d) == projeDizini {
-			aday = d
-		}
-		if fi, e := os.Lstat(aday); e == nil {
-			if !fi.IsDir() {
-				return "", errors.New("Proje defteri gerçek bir klasör olmalı.")
-			}
-			return aday, nil
-		} else if !os.IsNotExist(e) {
+	if kok != "" {
+		aday, bulundu, e := defterAdayi(d)
+		if e != nil {
 			return "", e
 		}
-		if kok != "" {
-			return d, nil
+		if bulundu {
+			return aday, nil
 		}
-		if _, e := os.Stat(filepath.Join(d, hafizaYolu)); e == nil {
-			return d, nil
+		return d, nil
+	}
+	sinirAsildi := false
+	for bas := d; ; {
+		aday, bulundu, e := defterAdayi(bas)
+		if e != nil {
+			return "", e
 		}
-		for _, sinir := range []string{".git", beceriDizini} {
-			if _, e := os.Lstat(filepath.Join(d, sinir)); !os.IsNotExist(e) {
-				return "", errors.New("Bu projeye ait hafıza bulunamadı. --kok ile klasörü seç veya --bagla ile bağla.")
-			}
+		if bulundu {
+			return aday, nil
 		}
-		if filepath.Dir(d) == d {
+		if projeSiniriVar(bas) {
+			sinirAsildi = true
 			break
 		}
-		d = filepath.Dir(d)
+		if filepath.Dir(bas) == bas {
+			break
+		}
+		bas = filepath.Dir(bas)
+	}
+	for bas := d; ; {
+		if _, e := os.Stat(filepath.Join(bas, hafizaYolu)); e == nil {
+			return bas, nil
+		}
+		if projeSiniriVar(bas) || filepath.Dir(bas) == bas {
+			break
+		}
+		bas = filepath.Dir(bas)
+	}
+	if sinirAsildi {
+		return "", errors.New("Bu projeye ait hafıza bulunamadı. --kok ile klasörü seç veya --bagla ile bağla.")
 	}
 	exe, e := os.Executable()
 	return filepath.Dir(exe), e

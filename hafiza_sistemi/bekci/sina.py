@@ -1,7 +1,9 @@
 """Bekçiyi sahte olaylarla sınar: python3 sina.py"""
-import json, os, pathlib, subprocess, sys, tempfile
+import contextlib, io, json, os, pathlib, subprocess, sys, tempfile, time
 
 BEKCI = pathlib.Path(__file__).resolve().parent / "bekci.py"
+sys.path.insert(0, str(BEKCI.parent))
+import bekci
 
 def cagir(olay, kok):
     s = subprocess.run([sys.executable, "-B", str(BEKCI)], input=json.dumps(olay).encode(),
@@ -15,6 +17,18 @@ def bekle(ad, kosul):
     sayi += 1
     if not kosul:
         hata.append(ad)
+
+def surec_yasiyor(pid):
+    if os.name == "nt":
+        s = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True)
+        return str(pid) in s.stdout
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
 
 with tempfile.TemporaryDirectory() as d:
     kok = pathlib.Path(d)
@@ -44,6 +58,8 @@ with tempfile.TemporaryDirectory() as d:
         ("git checkout main", False), ("git checkout ./dal", False), ("git restore --staged a", False), ("git stash", False), ("git commit -m \"reset --hard notu\"", False),
         ("node -e \"console.log(1)\"", False), ("Set-Content a.txt \"merhaba\"", False), ("echo \"a -> b\"", False),
         ("python -I -B test_et.py", False),
+        ("grep -n onay_al bekci/bekci.py", False), ("git log -S userpromptsubmit --oneline", False),
+        ("cat docs/bekci_onay_notlari.md", False),
     ]:
         c = cagir({"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": komut}}, kok)
         karar = c.get("hookSpecificOutput", {}).get("permissionDecision")
@@ -70,6 +86,9 @@ with tempfile.TemporaryDirectory() as d:
     bekle("ajan onay_al çağıramaz", on('python -c "import bekci; bekci.onay_al({})"') != {})
     bekle("ajan onay dosyasına yazamaz (komut)", on(f"echo {kod} > .claude/bekci_onay.txt") != {})
     bekle("ajan onay dosyasına yazamaz (Write)", on("", "Write", file_path=str(kok / ".claude" / "bekci_onay.txt")) != {})
+    bekle("göreli onay dosyasına Write engellenir", on("", "Write", file_path=".claude/bekci_onay.txt", content="x") != {})
+    bekle("onay notu dosyasına Write serbest", on("", "Write", file_path=str(kok / "docs" / "bekci_onay_notlari.md"), content="x") == {})
+    bekle("onay notu dosyasını Read serbest", on("", "Read", file_path=str(kok / "docs" / "bekci_onay_notlari.md")) == {})
     bekle("başka dosyaya Write serbest", on("", "Write", file_path=str(kok / "a.txt"), content="x") == {})
     dur = {"hook_event_name": "Stop", "stop_hook_active": False}
     bekle("ayar yoksa karışmaz", cagir(dur, kok) == {})
@@ -125,6 +144,60 @@ with tempfile.TemporaryDirectory() as d:
     bekle("kanıt: ikincide bırakır, uyarır", "decision" not in ikinci and "systemMessage" in ikinci)
     yok = cagir({"hook_event_name": "Stop", "transcript_path": str(kok / "yok"), "last_assistant_message": "Bitti."}, kok)
     bekle("kanıt: kayıt yoksa söyler", "systemMessage" in yok)
+
+with tempfile.TemporaryDirectory() as d:
+    kok = pathlib.Path(d)
+    pid_dosyasi = kok / "torun.pid"
+    senaryo = kok / "uzun.py"
+    senaryo.write_text(
+        "import subprocess, sys, time\n"
+        "p = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'])\n"
+        "open(sys.argv[1], 'w').write(str(p.pid))\n"
+        "print('hazir', flush=True)\n"
+        "time.sleep(30)\n",
+        encoding="utf-8",
+    )
+    py = f'"{sys.executable}"'
+    komut = f'{py} "{senaryo}" "{pid_dosyasi}"'
+    pid = 0
+    try:
+        try:
+            bekci.kontrol_calistir(komut, str(kok), zaman_asimi=1.5)
+            zaman_asimi_oldu = False
+        except subprocess.TimeoutExpired:
+            zaman_asimi_oldu = True
+        bekle("kontrol zaman aşımında durur", zaman_asimi_oldu)
+        pid = int(pid_dosyasi.read_text(encoding="ascii")) if pid_dosyasi.is_file() else 0
+        bekle("zaman aşımında torun başlamıştı", pid > 0)
+        bitis = time.monotonic() + 5
+        while pid and time.monotonic() < bitis and surec_yasiyor(pid):
+            time.sleep(0.05)
+        bekle("zaman aşımında torun süreç kapatılır", not pid or not surec_yasiyor(pid))
+    finally:
+        if pid and surec_yasiyor(pid):
+            if os.name == "nt":
+                subprocess.run(["taskkill", "/F", "/PID", str(pid)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            else:
+                try:
+                    os.kill(pid, 9)
+                except OSError:
+                    pass
+    (kok / "bekci.json").write_text(
+        json.dumps({"kontrol": f'{py} -c "import time; time.sleep(30)"'}), encoding="utf-8")
+    eski_kok = os.environ.get("CLAUDE_PROJECT_DIR")
+    os.environ["CLAUDE_PROJECT_DIR"] = str(kok)
+    try:
+        tampon = io.StringIO()
+        with contextlib.redirect_stdout(tampon):
+            bekci.bitis_kontrolu({"hook_event_name": "Stop", "cwd": str(kok)}, zaman_asimi=0.4)
+        karar = json.loads(tampon.getvalue())
+    finally:
+        if eski_kok is None:
+            os.environ.pop("CLAUDE_PROJECT_DIR", None)
+        else:
+            os.environ["CLAUDE_PROJECT_DIR"] = eski_kok
+    bekle("bitiş kontrolü zaman aşımını bildirir",
+          karar.get("decision") == "block" and "0.4 saniyede bitmedi" in karar.get("reason", ""))
 
 print(f"{sayi - len(hata)}/{sayi} geçti" + ("".join(f"\n- {h}" for h in hata)))
 sys.exit(1 if hata else 0)

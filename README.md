@@ -84,7 +84,7 @@ Codex gibi skill okuyan ajanlar için aynı akışın kısa hali: [devir-al-bira
 | Ders başına gözlem, ihlal ve farklı ajan özeti | `./mnemosyne --karne` |
 | Farklı ajana devrederken dersler ve kayıt komutları | `./mnemosyne --devir-karti` |
 
-Windows PowerShell’de `./mnemosyne` yerine `.\mnemosyne.exe`, macOS’ta `./mnemosyne-macos` yaz. Program önce bulunduğun klasörde, orada HAFIZA.md yoksa çalıştırılabilir dosyanın yanında arar. Başka bir kopya için `--kok KLASÖR` ekle.
+Windows PowerShell’de `./mnemosyne` yerine `.\mnemosyne.exe`, macOS’ta `./mnemosyne-macos` yaz. Program bulunduğun klasörden yukarı doğru en yakın bağlı `.mnemosyne` klasörünü arar; bulamazsa eski `HAFIZA.md` düzenine bakar, o da yoksa çalıştırılabilir dosyanın yanına gider. Git sınırının dışına çıkmaz. Başka bir kopya için `--kok KLASÖR` ekle.
 
 **Kaynak koddan kurulum** için Go 1.23 veya daha yeni bir sürümle depo kökünde çalıştır. Go tarafında ek kütüphane gerekmiyor. Windows’ta çıktı adını `mnemosyne.exe`, macOS’ta `mnemosyne-macos` yap.
 
@@ -96,7 +96,7 @@ go build -trimpath -o mnemosyne ./hafiza_sistemi
 
 **Test hattı** GitHub'daki `Paket denemesi` iş akışı elle tetiklenir. Linux ve Windows'ta paket ikililerini dener. Linux'ta ayrıca iki açık kaynak projeyi bağlar; birinin kaydının ötekine karışmadığını ve yanlış proje sonucunun reddedildiğini doğrular. v0.3.3.1'den beri okur devir özellikleri de denenir: farklı ajan otomatik kartı, `--bekleyen`, `--karne`, `--devir-karti` ve performans verisiyle `--kanit` sayfası. Linux'ta jq ile, Windows'ta jq gerektirmeyen PowerShell doğrulamasıyla.
 
-Her `main` gönderiminde ve PR'da `Go testleri` iş akışı Linux, Windows ve macOS'ta `go test ./... -count=1` çalıştırır; Linux'ta ayrıca `gofmt` ve `go vet ./...` denetlenir. Windows'a özel dosya kilidi ve harita yazımı böylece gerçek Windows ortamında sınanır.
+Her `main` gönderiminde ve PR'da `Go testleri` iş akışı Linux, Windows ve macOS'ta `go test ./... -count=1` çalıştırır; Linux'ta ayrıca `gofmt` ve `go vet ./...` denetlenir. Aynı üç sistemde `python3 -B hafiza_sistemi/bekci/sina.py` ve `python3 -B hafiza_sistemi/metro_test.py` da koşar. Windows'a özel dosya kilidi, harita yazımı ve bekçi zaman aşımı böylece gerçek Windows ortamında sınanır.
 
 ## Ajanın bir işi devralması ve bırakması
 
@@ -273,7 +273,7 @@ Not tek başına yetmediğinde devreye giren kilit katmanıdır: "silmeden sor" 
 - **Silme/boşaltma/geri alma komutlarını durdurur** (`rm`, `git reset --hard`, `> dosya` ve sarmalayıcıları dahil). Komut ancak kullanıcı sohbete yalnız `onay <kod>` yazarsa bir kez geçer. Onayı ajan kendisi yazamaz.
 - **Kanıtsız "bitti"yi geri çevirir:** ajan bir dosyayı değiştirip test koşmadan "bitti/düzeldi/çalışıyor" derse bir kez durdurur; "test bekliyor" derse geçer.
 
-Kurulum bir projeye üç dosyayla olur: `bekci.py` → `.claude/hooks/`, `settings-ornek.json` → `.claude/settings.json` (var olanı silmeden), köke `bekci.json` (`{"kontrol": "..."}`). Ayrıntı ve sınırlar `bekci/OKU.md` içinde. `python3 -B sina.py` 112 sahte olayla kendini sınar. **Başka bir projeye kurmadan önce kullanıcıya sor**; bekçi kazaya karşıdır, kötü niyete karşı değil ve ajan dosyaları değiştirirse kapı kalkar. Bu katman isteğe bağlıdır; Mnemosyne'nin okur/yazar komutları onsuz da çalışır.
+Kurulum bir projeye üç dosyayla olur: `bekci.py` → `.claude/hooks/`, `settings-ornek.json` → `.claude/settings.json` (var olanı silmeden), köke `bekci.json` (`{"kontrol": "..."}`). Ayrıntı ve sınırlar `bekci/OKU.md` içinde. `python3 -B hafiza_sistemi/bekci/sina.py` 122 sınamayla kendini sınar; `python3 -B hafiza_sistemi/metro_test.py` harita yazımının kilidini ve atomik yazımını dener. **Başka bir projeye kurmadan önce kullanıcıya sor**; bekçi kazaya karşıdır, kötü niyete karşı değil ve ajan dosyaları değiştirirse kapı kalkar. Bu katman isteğe bağlıdır; Mnemosyne'nin okur/yazar komutları onsuz da çalışır.
 
 ## Klasörler
 - Günlük kullanımda ana kaynak HAFIZA.md'dir; program `hafiza_sistemi/` arka odasındaki DERSLER.md ve OLCUM.md'yi denetler.

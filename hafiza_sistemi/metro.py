@@ -1,8 +1,19 @@
 """Geliştirme ve performans modüllerini birbirinden bağımsız çalıştır."""
 import argparse
+import contextlib
+import hashlib
 import json
+import os
+import stat
 import subprocess
 import sys
+import tempfile
+import time
+
+try:
+    import fcntl
+except ImportError:  # Windows'ta Go ile aynı yan kilit kullanılır.
+    fcntl = None
 
 import denetle as d
 import gelistirme
@@ -12,19 +23,154 @@ HARITA = d.KOK.parent / "METRO.html"
 MODULLER = {"gelistirme": gelistirme, "performans": performans}
 
 
+def _metin_coz(ham):
+    try:
+        metin = ham.decode("utf-8")
+    except UnicodeDecodeError as hata:
+        raise ValueError("Geçersiz UTF-8 metni.") from hata
+    return metin.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def _windows_gecici_dizin():
+    import ctypes
+    from ctypes import wintypes
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    islev = getattr(k, "GetTempPath2W", None) or k.GetTempPathW
+    islev.argtypes = [wintypes.DWORD, wintypes.LPWSTR]
+    islev.restype = wintypes.DWORD
+    n = 261
+    while True:
+        b = ctypes.create_unicode_buffer(n)
+        m = islev(n, b)
+        if not m:
+            raise ctypes.WinError(ctypes.get_last_error())
+        if m < n:
+            yol = b.value
+            if yol.endswith("\\") and not (len(yol) == 3 and yol[1:] == ":\\"):
+                yol = yol[:-1]
+            return yol
+        n = int(m) + 1
+
+
+@contextlib.contextmanager
+def _windows_harita_kilidi():
+    import ctypes
+    from ctypes import wintypes
+    mutlak = os.path.abspath(str(HARITA)).lower()
+    ad = "mnemosyne-harita-" + hashlib.sha256(mutlak.encode("utf-8")).hexdigest()[:16] + ".kilit"
+    kilit_yolu = os.path.join(_windows_gecici_dizin(), ad)
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    olustur = k.CreateFileW
+    olustur.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+                        wintypes.LPVOID, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+    olustur.restype = wintypes.HANDLE
+    kapat = k.CloseHandle
+    kapat.argtypes = [wintypes.HANDLE]
+    kapat.restype = wintypes.BOOL
+    gecersiz = ctypes.c_void_p(-1).value
+    bekle = 0.001
+    while True:
+        h = olustur(kilit_yolu, 0xC0000000, 0, None, 4, 0x80, None)
+        if h and h != gecersiz:
+            break
+        hata = ctypes.get_last_error()
+        if hata != 32 or bekle > 0.512:
+            raise ctypes.WinError(hata)
+        time.sleep(bekle)
+        bekle *= 2
+    try:
+        yield
+    finally:
+        kapat(h)
+
+
+@contextlib.contextmanager
+def _harita_oku_kilitli():
+    """Kilidi alıp haritanın güncel metnini ve izinlerini ver; kilit dönüşte bırakılır."""
+    if os.name == "nt":
+        with _windows_harita_kilidi():
+            bilgi = os.lstat(HARITA)
+            if not stat.S_ISREG(bilgi.st_mode):
+                raise ValueError("Harita doğrudan bir dosya olmalı.")
+            with open(HARITA, "rb") as dosya:
+                ham = dosya.read()
+            yield _metin_coz(ham), stat.S_IMODE(bilgi.st_mode)
+        return
+    if fcntl is None:
+        raise OSError("Harita kilidi bu platformda kullanılamıyor.")
+    while True:
+        fd = os.open(str(HARITA), os.O_RDWR | getattr(os, "O_APPEND", 0))
+        try:
+            while True:
+                try:
+                    fcntl.flock(fd, fcntl.LOCK_EX)
+                    break
+                except InterruptedError:
+                    continue
+            acik = os.fstat(fd)
+            bilgi = os.lstat(HARITA)
+            if not stat.S_ISREG(bilgi.st_mode):
+                raise ValueError("Harita doğrudan bir dosya olmalı.")
+            if not os.path.samestat(acik, bilgi):
+                continue
+            parcalar = []
+            os.lseek(fd, 0, os.SEEK_SET)
+            while True:
+                parca = os.read(fd, 65536)
+                if not parca:
+                    break
+                parcalar.append(parca)
+            yield _metin_coz(b"".join(parcalar)), stat.S_IMODE(bilgi.st_mode)
+            return
+        finally:
+            os.close(fd)
+
+
+def _harita_tasi(eski, yeni):
+    if os.name != "nt":
+        os.replace(eski, yeni)
+        return
+    bekle = 0.005
+    while True:
+        try:
+            os.replace(eski, yeni)
+            return
+        except OSError as hata:
+            if getattr(hata, "winerror", None) not in (5, 32) or bekle > 0.320:
+                raise
+            time.sleep(bekle)
+            bekle *= 2
+
+
+def _harita_degistir(yeni, izin):
+    dizin = os.path.dirname(os.path.abspath(str(HARITA))) or "."
+    fd, gecici = tempfile.mkstemp(prefix=".metro-", suffix=".tmp", dir=dizin)
+    try:
+        with os.fdopen(fd, "wb") as dosya:
+            dosya.write(yeni.encode("utf-8"))
+        os.chmod(gecici, izin)
+        _harita_tasi(gecici, str(HARITA))
+    except BaseException:
+        try:
+            os.unlink(gecici)
+        except OSError:
+            pass
+        raise
+
+
 def harita_yaz(rapor, alan="veri"):
-    metin = HARITA.read_text(encoding="utf-8")
     bas, son = f'<script id="{alan}" type="application/json">', '</script>'
-    if metin.count(bas) != 1:
-        raise ValueError("Haritanın veri alanı bulunamadı.")
-    once, sonra = metin.split(bas)
-    _, ayrac, kalan = sonra.partition(son)
-    if not ayrac:
-        raise ValueError("Haritanın veri alanı kapanmamış.")
-    veri = json.dumps(rapor, ensure_ascii=False).replace("<", "\\u003c")
-    yeni = once + bas + veri + son + kalan
-    if yeni != metin:
-        HARITA.write_text(yeni, encoding="utf-8")
+    with _harita_oku_kilitli() as (metin, izin):
+        if metin.count(bas) != 1:
+            raise ValueError("Haritanın veri alanı bulunamadı.")
+        once, sonra = metin.split(bas)
+        _, ayrac, kalan = sonra.partition(son)
+        if not ayrac:
+            raise ValueError("Haritanın veri alanı kapanmamış.")
+        veri = json.dumps(rapor, ensure_ascii=False).replace("<", "\\u003c")
+        yeni = once + bas + veri + son + kalan
+        if yeni != metin:
+            _harita_degistir(yeni, izin)
 
 
 def gelistirme_yaz(rapor, sorunlar):

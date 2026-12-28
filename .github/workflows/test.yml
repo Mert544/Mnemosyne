@@ -16,6 +16,9 @@ jobs:
         with:
           go-version: '1.23.x'
           cache: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.9'
       - name: Biçim ve vet
         if: runner.os == 'Linux'
         run: |
@@ -23,3 +26,7 @@ jobs:
           go vet ./...
       - name: Testler
         run: go test ./... -count=1
+      - name: Python testleri
+        run: |
+          python -B hafiza_sistemi/bekci/sina.py
+          python -B hafiza_sistemi/metro_test.py

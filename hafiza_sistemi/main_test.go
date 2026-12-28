@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -304,6 +305,83 @@ func TestProjeAyrimi(t *testing.T) {
 	projeKimligi = "0000000000000002"
 	if isKodu("iş") == ilki || ilki == iz("iş") {
 		t.Fatal("İş kodu projeye bağlı olmalı.")
+	}
+}
+
+func TestProjeBulMnemosyneOnceligi(t *testing.T) {
+	eskiKimlik := projeKimligi
+	eskiDizin, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		projeKimligi = eskiKimlik
+		if e := os.Chdir(eskiDizin); e != nil {
+			t.Error(e)
+		}
+	}()
+	kok, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(filepath.Join(kok, ".git"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	defter := filepath.Join(kok, ".mnemosyne")
+	if err := os.MkdirAll(filepath.Join(defter, "hafiza_sistemi"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	for _, ad := range []string{"kimlik", hafizaYolu, asil, cekirdekYolu, olcumYolu, haritaYolu} {
+		icerik := "x\n"
+		if ad == "kimlik" {
+			icerik = "0123456789abcdef\n"
+		}
+		if err := os.WriteFile(filepath.Join(defter, ad), []byte(icerik), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	alt := filepath.Join(kok, "docs")
+	if err := os.Mkdir(alt, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(alt, hafizaYolu), []byte("alt defter"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chdir(alt); err != nil {
+		t.Fatal(err)
+	}
+	if bulunan, err := projeBul(""); err != nil || bulunan != defter {
+		t.Fatalf("Alt HAFIZA.md bağlı defteri gölgeledi • %q %v", bulunan, err)
+	}
+	if err := projeAc(""); err != nil {
+		t.Fatal(err)
+	}
+	if projeKimligi != "0123456789abcdef" {
+		t.Fatalf("Bağlı proje kimliği yüklenmedi • %q", projeKimligi)
+	}
+	if simdi, err := os.Getwd(); err != nil || simdi != defter {
+		t.Fatalf("Bağlı defter açılmadı • %q %v", simdi, err)
+	}
+
+	eskiKok, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	eski := filepath.Join(eskiKok, "eski")
+	if err := os.MkdirAll(filepath.Join(eski, "docs"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(filepath.Join(eski, ".git"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(eski, hafizaYolu), []byte("eski defter"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chdir(filepath.Join(eski, "docs")); err != nil {
+		t.Fatal(err)
+	}
+	if bulunan, err := projeBul(""); err != nil || bulunan != eski {
+		t.Fatalf("Eski HAFIZA.md geriye dönük bulunmadı • %q %v", bulunan, err)
 	}
 }
 

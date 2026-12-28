@@ -12,6 +12,7 @@ import json
 import os
 import pathlib
 import re
+import signal
 import subprocess
 import sys
 
@@ -90,12 +91,51 @@ def onay_al(olay):
         onay_dosyasi(olay).unlink(missing_ok=True)
 
 
+def _ayni_yol(a, b):
+    return os.path.normcase(os.path.realpath(os.path.abspath(a))) == os.path.normcase(
+        os.path.realpath(os.path.abspath(b)))
+
+
+def _onay_dosyasina_giden_yol(yol, olay):
+    if not yol:
+        return False
+    hedef = str(onay_dosyasi(olay))
+    aday = pathlib.Path(yol)
+    if aday.is_absolute():
+        return _ayni_yol(str(aday), hedef)
+    for taban in (olay.get("cwd"), str(proje(olay))):
+        if taban and _ayni_yol(os.path.join(str(taban), yol), hedef):
+            return True
+    return False
+
+
+def _onay_taklidi(komut):
+    # Salt okunur aramalar (`grep onay_al ...`, `git log -S userpromptsubmit`)
+    # serbest kalsın; yalnız çağrı, sahte olay ve onay dosyasına yazma engellenir.
+    if re.search(r"\bonay_al\s*\(|\bimport\b[^;\n]*\bonay_al\b", komut, re.IGNORECASE):
+        return True
+    if re.search(
+        r"""["']hook_event_name["']\s*:\s*["']\s*userpromptsubmit\s*["']"""
+        r"""|\bhook_event_name\s*=\s*["']\s*userpromptsubmit\s*["']""",
+        komut, re.IGNORECASE):
+        return True
+    if re.search(r"bekci_onay\.txt", komut, re.IGNORECASE) and (
+        re.search(r">>?|\.write(?:_text|_bytes)?\b|\bopen\s*\(", komut, re.IGNORECASE)
+        or re.search(
+            r"\bsed\s+-i\b|\bperl\s+-i\b|\b(?:tee|cp|mv|dd|install|ln|touch|truncate|rm|del"
+            r"|erase|shred|unlink|remove-item|set-content|add-content|out-file|clear-content"
+            r"|writefile|writefilesync|writealltext|writeallbytes|appendalltext|rename|replace)\b",
+            komut, re.IGNORECASE)):
+        return True
+    return False
+
+
 def silme_kontrolu(olay):
     girdi = olay.get("tool_input") or {}
     komut = str(girdi.get("command", ""))
     yol = str(girdi.get("file_path") or girdi.get("notebook_path") or "")
     # Ajan onayı taklit etmesin: onay dosyası ve kullanıcı mesajı olayı yasak.
-    if "bekci_onay" in yol.lower() or re.search(r"bekci_onay|userpromptsubmit|onay_al", komut, re.IGNORECASE):
+    if _onay_dosyasina_giden_yol(yol, olay) or _onay_taklidi(komut):
         engelle("Bekçi: onayı yalnız kullanıcı verebilir; ajan onay dosyasına ya da onay olayına dokunamaz.")
         return
     if not SILME.search(komut):
@@ -196,7 +236,54 @@ def kanit_kontrolu(olay):
          "reason": f"Bekçi: 'bitti' dedin ama {eksik}. Kanıtla, ya da açıkça 'test bekliyor' yaz."})
 
 
-def bitis_kontrolu(olay):
+def _surec_agacini_oldur(p):
+    if os.name == "nt":
+        try:
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+        except (OSError, subprocess.SubprocessError):
+            pass
+        try:
+            p.kill()
+        except OSError:
+            pass
+        return
+    try:
+        os.killpg(p.pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        try:
+            p.kill()
+        except OSError:
+            pass
+
+
+def kontrol_calistir(komut, kok, zaman_asimi=120):
+    """Kontrol komutunu koş; zaman aşımında kabuğu ve başlattığı süreçleri kapat."""
+    ayar = {"shell": True, "cwd": kok, "stdout": subprocess.PIPE, "stderr": subprocess.PIPE}
+    if os.name == "nt":
+        ayar["creationflags"] = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+    else:
+        ayar["start_new_session"] = True
+    p = subprocess.Popen(komut, **ayar)
+    try:
+        cikti, hata = p.communicate(timeout=zaman_asimi)
+    except subprocess.TimeoutExpired:
+        _surec_agacini_oldur(p)
+        try:
+            p.communicate(timeout=5)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            try:
+                p.communicate(timeout=5)
+            except subprocess.TimeoutExpired:
+                for akis in (p.stdout, p.stderr):
+                    if akis:
+                        akis.close()
+        raise
+    return p.returncode, cikti + hata
+
+
+def bitis_kontrolu(olay, zaman_asimi=120):
     kok = proje(olay)
     ayar = kok / "bekci.json"
     if not ayar.is_file():
@@ -209,11 +296,11 @@ def bitis_kontrolu(olay):
         yaz({"systemMessage": "Bekçi: bekci.json okunamadı, kontrol YAPILMADI."})
         return
     try:
-        sonuc = subprocess.run(komut, shell=True, cwd=kok, capture_output=True, timeout=120)
-        gecti = sonuc.returncode == 0
-        cikti = (sonuc.stdout + sonuc.stderr).decode("utf-8", "replace")[-1500:]
+        kod, cikti_baytlari = kontrol_calistir(komut, kok, zaman_asimi)
+        gecti = kod == 0
+        cikti = cikti_baytlari.decode("utf-8", "replace")[-1500:]
     except subprocess.TimeoutExpired:
-        gecti, cikti = False, "kontrol 120 saniyede bitmedi"
+        gecti, cikti = False, f"kontrol {zaman_asimi} saniyede bitmedi"
     if gecti:
         kanit_kontrolu(olay)
         return

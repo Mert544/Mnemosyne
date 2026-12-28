@@ -64,6 +64,23 @@ Diğer ürün fikirleri beklemede. Yeni bir dala ancak gerçek bir sorunu göste
 
 **Sınırlar:** Bunlar sağlamlaştırmadır; ölçüm veya bağımsız doğrulama değildir. `gofmt`, `go vet`, `go test ./... -count=1`, Windows çapraz derleme ve gerçek ikiliyle kapanış komutları yerelde geçti; CI'da Linux, Windows ve macOS testleri geçti ([run 52251796594](https://github.com/Mert544/Mnemosyne/actions/runs/52251796594)). Bir önceki koşumda macOS işi başlamadan iptal olmuştu. Bekçi ve X2 gerçek farklı-ajan devri ayrı beklemededir.
 
+## Sağlamlaştırma · üçüncü tarama: öncelik, harita kilidi, süreç ağacı ve onay denetimi (main, 28 Aralık 2026)
+
+**Geliştirme isteği:** Limit bitene kadar geliştirmeye devam; gerçek bug ve kenar durumları bulup düzelt.
+
+**Ürün kararı:** Yeni özellik eklenmedi. Üçüncü salt okunur taramada doğrulanan dört sorun düzeltildi ve testlere bağlandı. Değişiklikler `main` dalındadır; v0.3.3.1 paketinde yoktur.
+
+| Bulgu | Düzeltme | Kanıt |
+|---|---|---|
+| Alt klasördeki `HAFIZA.md`, bağlı projenin `.mnemosyne` defterini gölgeliyordu (`projeBul`) | İki aşamalı arama: önce sınır içinde `.mnemosyne`, bulunamazsa eski `HAFIZA.md` düzeni; açık `--kok` davranışı korundu | `TestProjeBulMnemosyneOnceligi`: `docs/HAFIZA.md` varken bağlı defter ve kimlik seçildi; eski düzen geriye dönük bulundu |
+| Python harita yazımı (`metro.py`) kilitsiz ve atomik değildi; eşzamanlı yazımda alan kaybı veya bozuk dosya riski vardı | Go ile uyumlu `flock` / Windows yan kilit, kilit sonrası inode tazeliği, geçici dosya + `os.replace`, izin koruma ve hata temizliği | `metro_test.py` 15/15: iki süreç ayrı alanları eşzamanlı yazdı ve ikisi de korundu; kilit bekleme; hata enjeksiyonunda eski dosya ve izinler bozulmadı |
+| `bekci.py` kontrol zaman aşımında yalnız kabuk ölüyor, torun süreçler kalıyordu | Yeni süreç grubu/oturumu; POSIX'te `killpg(SIGKILL)`, Windows'ta `taskkill /T /F`; zaman aşımı parametresi ve net mesaj | `sina.py`: torun süreç başlatıldı, 1,5 sn zaman aşımı sonrası öldüğü doğrulandı; `bitis_kontrolu` 0,4 sn zaman aşımını engel mesajında bildirdi |
+| Onay koruması çıplak alt dizeyle salt okunur komutları ve ilgisiz dosyaları reddediyordu | Tam onay dosyası yolu, `onay_al(` çağrısı/importu, sahte `UserPromptSubmit` olayı ve onay dosyasına yazan komut kalıpları; `grep`, `git log` ve `*_notlari.md` serbest | `sina.py` 122/122: eski saldırılar `deny`, yeni izin vakaları açık |
+
+**Test hattı:** `Go testleri` iş akışı Linux, Windows ve macOS'ta Go testlerinin yanında `bekci/sina.py` ve `metro_test.py` Python testlerini de çalıştırır; CI koşum sonucu push sonrası işlenecek.
+
+**Sınırlar:** Bunlar sağlamlaştırmadır; yeni davranış veya ölçüm değildir. Kilit aynı dosyaya yazan süreçleri sıraya sokar; ağ veya dağıtık eşitleme değildir. Zaman aşımı ve onay denetimi kazaya karşıdır; kaçmaya çalışan süreçler ve komutlar için sınırlar `hafiza_sistemi/bekci/OKU.md` içindedir. Canlı bekçi kurulumu onay, X2 gerçek farklı-ajan devri ve belirsiz teslimler kullanıcı girdisi bekler.
+
 ## v0.3.3 · Veri seti ve test hattı pakette
 
 v0.3.2'den sonra main'e eklenenler bu pakete girdi: `--veri` (kalıcı ölçüm veri seti ve özet), test hattı (iki açık kaynak projede ayrım denemesi) ve becerilerdeki teslim sonucu kaydı adımı. Uygulanabilir adımlar v0.3.2 bölümündeki tabloyla aynıdır; test hattı artık `surum=v0.3.3` ile çalışır. Yayım öncesi gerçek koşumlar VERI.jsonl'e iç deneme olarak eklendi.

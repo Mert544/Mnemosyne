@@ -5,7 +5,7 @@ Durum (2026-12-25): Windows'ta gerçek oturumda (auto izin kipi, 2.1.355) `deny`
 Kanıt kontrolü (2026-12-25): `bekci_deneme` gerçek oturumunda kanıtsız "Bitti." geri çevrildi. Test sonrası geçiş yalnız kancaya elle olay verilerek görüldü.
 
 ## Ne yapar
-- Ajan bitirirken `bekci.json` içindeki kontrol komutunu koşar. Geçmezse bir kez geri çevirir; ikincide bırakır ve kullanıcıyı uyarır.
+- Ajan bitirirken `bekci.json` içindeki kontrol komutunu koşar. 120 saniyede bitmezse başarısız sayar; POSIX'te süreç grubunu, Windows'ta `taskkill /T /F` ile süreç ağacını kapatır. Geçmezse bir kez geri çevirir; ikincide bırakır ve kullanıcıyı uyarır.
 - Silme, dosya boşaltma ve git ile geri alma komutlarını durdurur. Kullanıcı sohbete yalnız `onay <kod>` yazarsa o komut bir kez geçer (`bash -c`, `cmd /c`, `powershell -Command`, `find -exec rm` içindekiler dahil).
 
 - "Yaptın mı, göster": o turda düz metin dışı bir dosya değişip ajan "bitti/düzeldi/çalışıyor" derse, değişiklikten sonra koşulmuş test (görünen dosyada: açılmış resim) arar. Yoksa bir kez geri çevirir. "test bekliyor" yazarsa geçer.
@@ -17,7 +17,8 @@ Kanıt kontrolü (2026-12-25): `bekci_deneme` gerçek oturumunda kanıtsız "Bit
 
 ## Sınırlar
 - Kanıt kontrolü kaçırır: komutla (`sed -i`) ya da alt ajanla yapılan değişiklik, listedeki sözler dışındaki iddialar, ilgisiz bir betiği koşmak, ekranı görünen `.js`/`.py` değişikliği (test yeter sayılır). Koşunun sonucunu okumaz; yalnız hata vermediğine bakar.
-- Ajanın onayı taklit etmesi (sahte mesaj olayı, onay dosyası) komut metninden engellenir; metni parçalayarak ya da bir betik dosyası yazıp koşarak bu aşılabilir.
+- Onay taklidi denetimi tam onay dosyası yoluna, `onay_al(` çağrısına/importuna, sahte `UserPromptSubmit` olayına ve onay dosyasına yazan komutlara bakar; `grep`, `git log` gibi salt okunur kullanımlar ve adı benzeyen başka dosyalar serbesttir. Metni parçalayarak ya da bir betik dosyası yazıp koşarak yine aşılabilir.
+- Zaman aşımında süreç ağacı kapatılır; ama POSIX'te yeni oturuma/grupa kaçan (`setsid`), Windows'ta ağaçtan kopan süreçler kalabilir.
 - Onay kapısı kazaya karşıdır, kötü niyete karşı değil: ajan `bekci.py` ya da `settings.json` dosyasını değiştirirse kapı kalkar.
 - Kontrol, komut ne kadar iyiyse o kadar iyidir. Yanlış kopyayı ölçen test yanlış güven verir (D-004).
 - Silme yakalama komut metnine bakar; bir betiğin içinden silmeyi görmez.
