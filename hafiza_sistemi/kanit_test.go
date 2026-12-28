@@ -172,3 +172,13 @@ func TestKanitHataEskiSayfayiKorur(t *testing.T) {
 	}
 	kontrol("OLCUM.md sıra hatası")
 }
+
+func TestDersDurumuBolumu(t *testing.T) {
+	eski, _ := os.Getwd()
+	defer os.Chdir(eski)
+	os.Chdir("..")
+	s, err := dersDurumu()
+	if err != nil || !strings.Contains(s, "Hangi ders işe yarıyor?") || !strings.Contains(s, "D-008") || strings.Contains(s, "kaynak:") {
+		t.Errorf("%v\n%s", err, s)
+	}
+}

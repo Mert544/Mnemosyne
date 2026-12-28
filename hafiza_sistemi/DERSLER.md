@@ -23,7 +23,7 @@ son: 2026-12-24
 ## D-002 | aktif
 etiket: görsel ekran düğme buton resim telefon mobil dokun tasarım arayüz
 kural: Görseli incelemeden "bitti" deme.
-kontrol: Yakından ve uzaktan bak. Bağlı ve benzer parçaları, dar ekranda düğmeleri dene.
+kontrol: Yakın ve uzak 2 resme bak; bağlı parçaları, dar ekran düğmelerini dene.
 kapsam: görsel çıktılı işler.
 karar: X1 ve X2’de simge ve yazının dokunma alanını birleştir.
 gerekce: Telefonda yazıya dokununca durak seçilemiyordu. Dört ekran boyutunda seçim geçti.
@@ -106,7 +106,7 @@ son: 2026-12-24
 ## D-009 | aktif
 etiket: anlat açıkla basit çocuk çocuğ
 kural: Kullanıcı yazılım bilmiyor; çocuğa anlatır gibi anlat.
-kontrol: Terim yerine benzetme; seçeneğin ona kazancını söyle.
+kontrol: Açıklanmamış terim 0 mı? Seçeneğin kazancını yaz.
 kapsam: ona yazarken; kod ve dosyada değil.
 kaynak: kullanıcı düzeltmesi, 2026-12-24.
 tekrar: 0
@@ -128,7 +128,7 @@ son: 2026-12-24
 ## D-011 | aktif
 etiket: oturum taşı yapıştır
 kural: Tek yerden çalış. Gereksiz taşıma, oturum ve limit tüketiminden kaçın.
-kontrol: Kopya, düğme, yeni oturum/ajan/sınav: şart mı?
+kontrol: Kullanıcıya düşen adım 0 mı? Yeni oturum/ajan nedenini yaz.
 kapsam: oturum ve projeler arası işler.
 kaynak: kullanıcı düzeltmesi, 2026-12-25; kullanıcı düzeltmesi, 2026-12-25 (çok token tüketimi); kullanıcı düzeltmesi, 2026-12-28; kullanıcı düzeltmesi, 2026-12-28 (elle düğmeye bastırma; kendiliğinden çalışsın).
 tekrar: 3
@@ -151,7 +151,7 @@ son: 2026-12-25
 ## D-013 | aktif
 etiket: araştır arge deney bulgu kanıt
 kural: Ar-Ge'de önce kayıtlı bulguya bak.
-kontrol: Yeni kanıt yoksa aynı deneyi tekrarlama.
+kontrol: Kayıtta ara, satırı yaz; yeni kanıt yoksa deneyi tekrarlama.
 kapsam: Ar-Ge.
 yalniz: araştır arge
 kaynak: kullanıcı düzeltmesi, 2026-12-26.
@@ -163,7 +163,7 @@ son: 2026-12-26
 ## D-014 | aktif
 etiket: ders kural genel
 kural: Sözü kural yapmadan sınırını belirle.
-kontrol: Nerede, ne zamana dek, emir mi fikir mi, neden, eskiyle çakışıyor mu? Söylendiği yer dışında o yasağı uygulama.
+kontrol: Derse yer, süre, neden yaz; fikri ders yapma; çakışanı sor. O yer dışında yasağı uygulama.
 kapsam: ders yazarken ve uygularken.
 kaynak: kullanıcı düzeltmesi, 2026-12-26.
 tekrar: 0

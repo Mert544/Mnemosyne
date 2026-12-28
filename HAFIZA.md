@@ -114,3 +114,4 @@
 - 2026-12-28 | Claude | Paket denemesi artık paket gönderilince kendiliğinden başlıyor ve sürümü kendisi buluyor. [D-011] | İş akışı dosyası main ve paketler dalında aynı kalmalı.
 - 2026-12-28 | Claude | v0.3.6: üç alıştırma zorlaştırıldı (silme dersinde 0/3’ten 3/3’e). Taslak yeri düşürmüyor, bir ders birden çok yere ait olabiliyor. [D-008, D-014] | Kısa yazma dersi notla tutmuyor: harf sınırını kontrole çevir. Saha sonuçlarını bekle.
 - 2026-12-28 | Claude | Kısa yaz dersine 600 harf sınırı; yanıt kontrolü harfi de sayıyor. Zor alıştırmada yeni not 0/3’ten 3/3’e çıktı. [D-006] | Sonraki pakete al. Yanıt kontrolünün ek faydası henüz görülmedi.
+- 2026-12-28 | Claude | v0.4 ilk bölüm: beş muğlak kontrol ölçülü oldu; kanıt sayfası her ders için işe yarıyor mu gösteriyor. [D-014] | Paket çıkarma, v0.4 birikiyor. Uzun devir zinciri ve büyük model denemesi onay bekliyor.

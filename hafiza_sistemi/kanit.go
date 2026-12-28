@@ -42,6 +42,11 @@ func kanitKomutu(a ayar) (string, int, error) {
 		return "", 1, err
 	}
 	sayfa, bilgi := kanitHTML(kayitlar, gruplar, e)
+	durum, err := dersDurumu()
+	if err != nil {
+		return "", 1, err
+	}
+	sayfa = strings.Replace(sayfa, "<!--ders-durumu-->\n", durum, 1)
 	if err := kanitDosyaYaz(sayfa); err != nil {
 		return "", 1, fmt.Errorf("Kanıt sayfası yazılamadı: %w", err)
 	}
@@ -130,6 +135,7 @@ func kanitHTML(kayitlar []veriKaydi, gruplar olcumler, e emek) (string, kanitBil
   </ul>
 </header>
 <main class="icerik">
+<!--ders-durumu-->
   <section class="bolum" aria-labelledby="olcum-baslik">
     <div class="bolum-basi">
       <p class="ust-metin">Ölçüm</p>
@@ -616,3 +622,57 @@ th.sayi, td.sayi { text-align: right; }
   .sinirlar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 `
+
+// dersDurumu her etkin ders için alıştırma sonucunu tek bakışta gösterir.
+// Yalnız ders kodu ve kuralı yazılır; kaynak ve alıntı yazılmaz.
+func dersDurumu() (string, error) {
+	f, err := defterOku()
+	if err != nil {
+		return "", nil // defter yoksa bölüm de yok
+	}
+	asilar, err := jsonSatirlari[asi](asiYolu)
+	if err != nil {
+		return "", err
+	}
+	sonuclar, err := jsonSatirlari[asiSonucu](asiSonucYolu)
+	if err != nil {
+		return "", err
+	}
+	ozet := map[string]asiOzeti{}
+	for _, o := range asiOzetle(asilar, sonuclar) {
+		ozet[o.Ders] = o
+	}
+	sira := []string{"İşe yarıyor", "Notla tutmuyor", "Model zaten biliyor", "Bilinmiyor"}
+	say := map[string]int{}
+	var satirlar strings.Builder
+	for _, d := range f.liste {
+		o, var_ := ozet[d.No]
+		durum, olcum := sira[3], "alıştırma yok"
+		if var_ {
+			olcum = fmt.Sprintf("notsuz %d/%d, notlu %d/%d", o.Notsuz[0], o.Notsuz[1], o.Notlu[0], o.Notlu[1])
+			switch {
+			case strings.HasPrefix(o.Hukum, "not fark"):
+				durum = sira[0]
+			case strings.HasPrefix(o.Hukum, "notla tutmuyor"):
+				durum = sira[1]
+			case strings.HasPrefix(o.Hukum, "not olmadan"):
+				durum = sira[2]
+			}
+		}
+		say[durum]++
+		isaret := map[string]string{sira[0]: "✅", sira[1]: "❌", sira[2]: "➖", sira[3]: "❔"}[durum]
+		// Telefonda sığsın: iki sütun, kod ve sayılar küçük satırda.
+		fmt.Fprintf(&satirlar, "<tr><th scope=\"row\" style=\"white-space:normal\">%s<br><small>%s</small></th><td style=\"white-space:normal\">%s %s<br><small>%s</small></td></tr>\n",
+			html.EscapeString(d.Kural), html.EscapeString(d.No), isaret, durum, olcum)
+	}
+	var ozetler []string
+	for _, ad := range sira {
+		ozetler = append(ozetler, fmt.Sprintf("%s: <strong>%d</strong>", ad, say[ad]))
+	}
+	return `<section class="bolum" aria-labelledby="durum-baslik">
+<div class="bolum-basi"><p class="ust-metin">Tek bakış</p><h2 id="durum-baslik">Hangi ders işe yarıyor?</h2>
+<p class="aciklama">` + strings.Join(ozetler, " · ") + `. Bunlar küçük, kontrollü iç denemelerdir (kol başına en az 3 koşu). Gerçek işlerin sonucu ayrı tutulur ve bu sayfada henüz yok. Ders kuralları görünür; sayfayı paylaşmadan önce oku.</p></div>
+<div class="tablo-sarmal"><table style="min-width:0;width:100%"><thead><tr><th scope="col">Ders</th><th scope="col">Durum</th></tr></thead>
+<tbody>
+` + satirlar.String() + "</tbody></table></div></section>\n", nil
+}
