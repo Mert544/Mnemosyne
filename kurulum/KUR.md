@@ -28,7 +28,8 @@ Yazmanın kendisi her araçta yönergeyledir; kanca yalnız "dosya değişti, de
 
 ## Sınırlar
 
-- Denenen: Claude Code 2.1.358, gerçek program ve sahte model ile (defter ilk istekte geldi, kanca bir kez geri çevirdi). Codex, Gemini CLI, Windows ve gerçek modelle deftere yazma **denenmedi**.
-- Kancalar `sh` ister; var olan ayar dosyasına eklemek için `python3` gerekir, yoksa kanca atlanır ve söylenir.
+- Denenen: Claude Code 2.1.358, gerçek program ve sahte model ile (defter ilk istekte geldi, kanca bir kez geri çevirdi). Windows'ta kurulum betiği denendi ve bulunan kusurlar düzeltildi (düzeltmeler Windows'ta yeniden denenmedi). Codex, Gemini CLI ve gerçek modelle deftere yazma **denenmedi**.
+- Kancalar `sh` ister; var olan ayar dosyasına eklemek için çalışan bir Python 3 (`python3` ya da `python`) gerekir; yoksa o kanca atlanır ve kurulum "KISMEN kuruldu" der.
+- Defter özelken kurulumun açtığı dosyalar yalnız o bilgisayardaki git dışlamasına yazılır. Git'te zaten izlenen bir dosyaya (örneğin CLAUDE.md) eklenen bölüm commit edilirse herkese gider; kurulum bunu söyler.
 - Gizli bilgi denetimi yalnız belirgin kalıpları yakalar.
 - Defter biçimi `defter.html` ile aynıdır: web sohbetine taşımak için dosyayı orada aç; sonra indirip geri koy. Kendiliğinden eşitlenmez.

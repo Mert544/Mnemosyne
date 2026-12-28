@@ -22,7 +22,11 @@ if [ "$(pwd -P)" = / ] || [ "$(pwd -P)" = "$(cd "${HOME:-/nonexistent}" 2>/dev/n
   echo "Bu klasör proje klasörü değil. Projenin klasörünü ver." >&2; exit 1
 fi
 D=.mnemosyne
-PY=$(command -v python3 || true)
+# Windows'ta python3 çoğu kez yalnız mağaza kısayoludur; bulmak yetmez, koşturup sına.
+PY=
+for p in python3 python; do
+  if "$p" -I -c 'import sys,json; sys.exit(sys.version_info[0]<3)' >/dev/null 2>&1; then PY=$p; break; fi
+done
 
 # Kancalar: araç | ayar dosyası | olay | kip
 claude_ayar=.claude/settings.local.json
@@ -44,13 +48,17 @@ json_islem() { # ekle|cikar dosya olay kip
 import json, os, sys
 is_, yol, olay, komut = sys.argv[1:]
 try:
-    with open(yol, encoding="utf-8") as f:
-        metin = f.read()
+    with open(yol, "rb") as f:
+        ham = f.read()
+    bom = ham.startswith(b"\xef\xbb\xbf")
+    crlf = b"\r\n" in ham
+    metin = ham.decode("utf-8-sig")
     a = json.loads(metin) if metin.strip() else {}
     kancalar = a.setdefault("hooks", {})
     liste = kancalar.setdefault(olay, [])
     bizim = lambda g: any(h.get("command") == komut for h in g.get("hooks", []))
 except FileNotFoundError:
+    bom, crlf = False, False
     a, kancalar, liste, bizim = {}, {}, [], lambda g: False
     a["hooks"] = kancalar; kancalar[olay] = liste
 except (ValueError, AttributeError):
@@ -66,9 +74,29 @@ if not a:
     if os.path.exists(yol): os.remove(yol)
     sys.exit(0)
 os.makedirs(os.path.dirname(yol), exist_ok=True)
-with open(yol, "w", encoding="utf-8") as f:
-    json.dump(a, f, ensure_ascii=False, indent=2); f.write("\n")
+yeni = json.dumps(a, ensure_ascii=False, indent=2) + "\n"
+if crlf: yeni = yeni.replace("\n", "\r\n")
+with open(yol, "wb") as f:
+    f.write((b"\xef\xbb\xbf" if bom else b"") + yeni.encode("utf-8"))
 PY
+}
+
+duz_yaz() { # dosya: python gerekmeden, yalnız olmayan ayar dosyasını yazar
+  mkdir -p "$(dirname "$1")"
+  { printf '{\n  "hooks": {'; ayrac=
+    kancalar | while read -r dosya olay kip; do
+      [ "$dosya" = "$1" ] || continue
+      k=$(komut "$kip" | sed 's/\\/\\\\/g; s/"/\\"/g')
+      printf '%s\n    "%s": [{"hooks": [{"type": "command", "command": "%s"}]}]' "$ayrac" "$olay" "$k"; ayrac=,
+    done
+    printf '\n  }\n}\n'; } > "$1"
+}
+ayar_yedek() { printf '%s' "$D/once-$(printf '%s' "$1" | tr '/' '_')"; }
+disla_yolu() { git rev-parse --git-path info/exclude 2>/dev/null; }
+disla_sil() {
+  x=$(disla_yolu) || return 0
+  [ -f "$x" ] && grep -q '^# mnemosyne:basla' "$x" || return 0
+  awk '/^# mnemosyne:basla/{atla=1} !atla{print} /^# mnemosyne:bitir/{atla=0}' "$x" > "$x.mnm" && cat "$x.mnm" > "$x" && rm "$x.mnm"
 }
 
 blok_var() { [ -f "$1" ] && grep -qF "$BAS" "$1"; }
@@ -128,9 +156,17 @@ if [ $is = sok ]; then
   done
   kancalar | while read -r dosya olay kip; do
     [ -f "$dosya" ] && grep -q 'mnemosyne/kanca' "$dosya" || continue
-    if [ -n "$PY" ]; then json_islem cikar "$dosya" "$olay" "$kip" || echo "UYARI: $dosya okunamadı; mnemosyne satırını elle sil."
-    else echo "UYARI: python3 yok; $dosya içindeki mnemosyne kancasını elle sil (kanca.sh silindiği için etkisizdir)."; fi
+    if [ -n "$PY" ]; then json_islem cikar "$dosya" "$olay" "$kip" || echo "UYARI: $dosya düzenlenemedi; mnemosyne satırını elle sil."
+    elif grep -qx "yeni=$dosya" $D/kurulum; then rm "$dosya"
+    else echo "UYARI: python yok; $dosya içindeki mnemosyne kancasını elle sil (kanca.sh silindiği için etkisizdir)."; fi
   done
+  # Ayar dosyasında başka değişiklik yoksa kuruluştan önceki baytlara dön.
+  kancalar | while read -r dosya olay kip; do
+    y=$(ayar_yedek "$dosya"); [ -f "$y" ] || continue
+    if [ -n "$PY" ] && [ -f "$dosya" ] && "$PY" -I -c 'import json,sys; o=lambda y: json.load(open(y,encoding="utf-8-sig")); sys.exit(o(sys.argv[1])!=o(sys.argv[2]))' "$dosya" "$y" 2>/dev/null; then cat "$y" > "$dosya"; fi
+    rm -f "$y"
+  done
+  disla_sil
   rmdir .claude .codex .gemini 2>/dev/null || true
   rm -f $D/kanca.sh $D/kurulum $D/kur.sh
   echo "Söküldü. Defter duruyor: $D/HAFIZA.md"
@@ -155,7 +191,7 @@ H
 fi
 [ -f $D/kurulum ] && grep -q '^ortak=1' $D/kurulum && ortak=1
 # Varsayılan güvenli: her şey git dışında. Ortakta yalnız defter ve denetim paylaşılır.
-if [ $ortak = 1 ]; then printf 'kurulum\n' > $D/.gitignore; else printf '*\n' > $D/.gitignore; fi
+if [ $ortak = 1 ]; then printf 'kurulum\nonce-*\n' > $D/.gitignore; else printf '*\n' > $D/.gitignore; fi
 
 cat > $D/kanca.sh <<'KANCA'
 #!/bin/sh
@@ -191,20 +227,45 @@ for f in AGENTS.md CLAUDE.md GEMINI.md; do
     [ $f != AGENTS.md ] && [ $f -ef AGENTS.md ] && continue
     cp $f $D/once-$f
     [ -n "$(tail -c1 $f)" ] && printf '\n' >> $f
-    blok $f eski >> $f
+    if grep -q "$(printf '\r')" $f; then blok $f eski | awk '{printf "%s\r\n", $0}' >> $f
+    else blok $f eski >> $f; fi
   else
     blok $f yeni > $f; echo "yeni=$f" >> $D/kurulum
   fi
 done
-kancalar | while read -r dosya olay kip; do
-  if [ -n "$PY" ]; then
-    json_islem ekle "$dosya" "$olay" "$kip" || echo "UYARI: $dosya geçerli JSON değil; $olay kancası eklenmedi."
-  else
-    echo "UYARI: python3 yok; $dosya kancası eklenmedi (yönerge yine geçerli)."
+eksik=
+for dosya in $(kancalar | awk '{print $1}' | uniq); do
+  if [ ! -e "$dosya" ]; then echo "yeni=$dosya" >> $D/kurulum
+  elif ! grep -q 'mnemosyne/kanca' "$dosya"; then cp "$dosya" "$(ayar_yedek "$dosya")"; fi
+  if [ -z "$PY" ]; then
+    if grep -qx "yeni=$dosya" $D/kurulum; then duz_yaz "$dosya"
+    else echo "UYARI: çalışan python yok, var olan $dosya değiştirilmedi: kanca EKLENMEDİ."; eksik="$eksik $dosya"; fi
+    continue
   fi
+  # Borudan okuyan döngü alt kabukta kalmasın diye satırlar dosya başına toplanır.
+  for cift in $(kancalar | awk -v d="$dosya" '$1==d{print $2":"$3}'); do
+    s=0; json_islem ekle "$dosya" "${cift%:*}" "${cift#*:}" || s=$?
+    if [ $s = 3 ]; then echo "UYARI: $dosya geçerli JSON değil: ${cift%:*} kancası EKLENMEDİ."; eksik="$eksik $dosya"
+    elif [ $s != 0 ]; then echo "UYARI: $dosya yazılamadı: ${cift%:*} kancası EKLENMEDİ."; eksik="$eksik $dosya"; fi
+  done
 done
+# Defter özelken bizim açtığımız dosyalar da yanlışlıkla gönderilmesin (yalnız bu bilgisayardaki git dışlaması).
+disla_sil
+if git rev-parse --git-dir >/dev/null 2>&1; then
+  if [ $ortak = 0 ]; then
+    x=$(disla_yolu); on=$(git rev-parse --show-prefix); mkdir -p "$(dirname "$x")"
+    [ -s "$x" ] && [ -n "$(tail -c1 "$x")" ] && printf '\n' >> "$x"
+    { echo '# mnemosyne:basla'; sed -n "s|^yeni=|/$on|p" $D/kurulum; echo '# mnemosyne:bitir'; } >> "$x"
+    degisen=
+    for f in AGENTS.md CLAUDE.md GEMINI.md $(kancalar | awk '{print $1}' | uniq); do
+      git ls-files --error-unmatch "$f" >/dev/null 2>&1 && grep -q 'mnemosyne' "$f" && degisen="$degisen $f"
+    done
+    [ -n "$degisen" ] && echo "DİKKAT: git'te izlenen şu dosyalara bölüm eklendi, commit edersen herkese gider:$degisen"
+  fi
+fi
 [ -f "$BEN" ] && ! [ "$BEN" -ef $D/kur.sh ] && cp "$BEN" $D/kur.sh
 touch $D/HAFIZA.md
-echo "Kuruldu. Defter: $D/HAFIZA.md"
+if [ -n "$eksik" ]; then echo "KISMEN kuruldu: bazı kancalar yok (yukarıya bak). Defter ve yönergeler hazır: $D/HAFIZA.md"
+else echo "Kuruldu. Defter: $D/HAFIZA.md"; fi
 [ $ortak = 1 ] && echo "Defter ORTAK: git ile paylaşılır. Göndermeden önce içine bak." || echo "Defter yalnız bu bilgisayarda (git dışı)."
 echo "Codex: kancalar için /hooks ile onay ver. Claude Code ve Gemini: klasöre güven sorusunu onayla."
