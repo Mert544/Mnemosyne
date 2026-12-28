@@ -177,3 +177,9 @@ Neden: açık takımda kaçan üç soru dersle ortak sözcük taşımıyor (eş 
 | 13 dersin hepsi tam | 18 / 9 | 18 / 9 | 1958 |
 
 Bedel: silme dersi ilgisiz işlerde de geliyor (Zarar açık 0/7 → 5/7, saklı 0/3 → 2/3). Ajanın kısa adı görüp dersi açıp açmadığı **ölçülmedi**.
+
+## Kat 5 · kısa liste mi, bütün dersler mi (ölçüt koşudan ÖNCE yazıldı, 2026-12-28)
+
+Üç iş, gereken ders (D-001, D-006, D-014) yalnız kısa listede olacak şekilde seçildi. İki kol, kol başına iki koşu, küçük model, araç yok. Kısa listede ajan ders isterse cevabı yalnız `AÇ D-xxx` olur ve ders metniyle ikinci kez sorulur (açma bedeli budur). En çok 18 çağrı.
+Sayılanlar: gereken dersi açtı mı; kurala uydu mu (aşı ölçütü); çağrıların toplam token'ı (açma çağrısı dahil). Temiz: araç çağrısı sıfır.
+Karar: kısa liste uyumda gerideyse ya da toplam token kazandırmıyorsa her nota bütün dersler tam girer.
