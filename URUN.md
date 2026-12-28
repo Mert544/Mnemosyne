@@ -47,6 +47,23 @@ Diğer ürün fikirleri beklemede. Yeni bir dala ancak gerçek bir sorunu göste
 
 **Sınırlar:** Bunlar sağlamlaştırmadır; yeni davranış veya ölçüm değildir. `go vet` ve `go test` geçti; gerçek ikiliyle CLI düzeyinde doğrulandı. Bekçi ve X2 gerçek farklı-ajan devri ayrı beklemededir.
 
+## Sağlamlaştırma · otomatik CI, Windows ve ikinci tarama (main, 28 Aralık 2026)
+
+**Geliştirme isteği:** Limit bitene kadar geliştirmeye devam; gerçek bug ve kenar durumları bulup düzelt.
+
+**Ürün kararı:** Yeni özellik eklenmedi. `main` push ve PR'larında üç işletim sisteminde Go testlerini çalıştıran CI eklendi; Windows'ta testlerin yakaladığı iki gerçek dosya hatası ve ikinci kod taramasının üç bulgusu düzeltildi. Değişiklikler `main` dalındadır; v0.3.3.1 paketinde yoktur.
+
+| Bulgu | Düzeltme | Kanıt |
+|---|---|---|
+| `main` push'ta test çalışmıyordu | `.github/workflows/test.yml`: Linux/Windows/macOS `go test`; Linux'ta `gofmt` + `go vet` | İlk koşum Windows hatalarını yakaladı; düzeltme sonrası Linux ve Windows geçti ([run 52248804665](https://github.com/Mert544/Mnemosyne/actions/runs/52248804665)); macOS işi o koşumda sıraya girmeden iptal oldu |
+| Windows'ta ikinci veri kaydı ilkini siliyordu | `kilitliAc` `GENERIC_READ\|FILE_APPEND_DATA` ile açıp her yazımı sona ekler | Tanılama koşumu [52248421246](https://github.com/Mert544/Mnemosyne/actions/runs/52248421246) okuma+sonda ekleme+`Sync` doğruladı; Windows testleri geçti |
+| Windows'ta açık `METRO.html` üzerine rename erişim reddi veriyordu | Harita kilidi geçici dizinde yan dosyada; yazım öncesi hedef kulp kapanır; `renameDene` erişim/paylaşım hatasını kısa süre yeniden dener | Windows'ta harita testi geçti; aynı atomik yazım `CEKIRDEK` ve `KANIT` için de kullanılıyor |
+| `gelistirme` takip hatası eski "tümü geçti" haritasını bırakıyordu | Hata dalı yarım raporu `X2=durdu`, `sıradaki=X2` ile döndürür; `metro` bunu `veri` bloğuna yazar | Birim testi: önce başarılı koşu, bozuk günlük satırı sonrası haritada `X2=durdu`, eski `takip` yok |
+| `--veri` tarih aralığı dosya sırasından, `--kanit` sözlük sırasından farklı sonuç veriyordu | Ortak `veriTarihAraligi` RFC3339 çözüp UTC en küçük/en büyük anı verir; `veriEkle` tarihi kilit sonrası üretir | Birim testi: ters sıralı ve karışık ofsetli kayıtlarda iki komut aynı aralığı verir |
+| Pano `mn-surum` yer tutucusunu ve boş sürümü denetlemiyordu | Handler boş sürümde veya iki yer tutucudan biri tam bir kez yoksa 500 döner | Birim testi: eksik yer tutucu ve okunamayan karar dayanağı 500, sağlam şablon 200 |
+
+**Sınırlar:** Bunlar sağlamlaştırmadır; ölçüm veya bağımsız doğrulama değildir. `gofmt`, `go vet`, `go test ./... -count=1`, Windows çapraz derleme ve gerçek ikiliyle kapanış komutları yerelde geçti. macOS CI işi son koşumda başlamadan iptal olduğu için o koşumda macOS kanıtı yoktur; önceki koşumda macOS geçmişti. Bekçi ve X2 gerçek farklı-ajan devri ayrı beklemededir.
+
 ## v0.3.3 · Veri seti ve test hattı pakette
 
 v0.3.2'den sonra main'e eklenenler bu pakete girdi: `--veri` (kalıcı ölçüm veri seti ve özet), test hattı (iki açık kaynak projede ayrım denemesi) ve becerilerdeki teslim sonucu kaydı adımı. Uygulanabilir adımlar v0.3.2 bölümündeki tabloyla aynıdır; test hattı artık `surum=v0.3.3` ile çalışır. Yayım öncesi gerçek koşumlar VERI.jsonl'e iç deneme olarak eklendi.

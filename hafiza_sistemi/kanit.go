@@ -389,14 +389,12 @@ func kanitMedyanlari(kayitlar []veriKaydi) map[string]float64 {
 }
 
 func kanitTarihSiniri(kayitlar []veriKaydi) (string, string) {
-	ilk, son := kayitlar[0].Tarih, kayitlar[0].Tarih
-	for _, k := range kayitlar[1:] {
-		if k.Tarih < ilk {
-			ilk = k.Tarih
-		}
-		if k.Tarih > son {
-			son = k.Tarih
-		}
+	if len(kayitlar) == 0 {
+		return "", ""
+	}
+	ilk, son, err := veriTarihAraligi(kayitlar)
+	if err != nil {
+		return kayitlar[0].Tarih, kayitlar[0].Tarih
 	}
 	return ilk, son
 }

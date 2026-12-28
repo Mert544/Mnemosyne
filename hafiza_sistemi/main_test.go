@@ -184,6 +184,47 @@ func TestHaritaModulleri(t *testing.T) {
 	}
 }
 
+func TestMetroGelistirmeHataHaritasi(t *testing.T) {
+	geciciDefter(t)
+	ekDefterKur(t)
+	const sayfa = `<script id="veri" type="application/json">{}</script><script id="performansVeri" type="application/json"></script>`
+	if err := os.WriteFile(haritaYolu, []byte(sayfa), 0600); err != nil {
+		t.Fatal(err)
+	}
+	const satir = "- 2026-01-01 | Ajan | İş | Devam."
+	ekYaz(t, hafizaYolu, ekHafiza(satir))
+	haritaRaporu := func() map[string]any {
+		t.Helper()
+		m, err := oku(haritaYolu)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, devam, _ := strings.Cut(m, `<script id="veri" type="application/json">`)
+		js, _, ok := strings.Cut(devam, "</script>")
+		var r map[string]any
+		if !ok || json.Unmarshal([]byte(js), &r) != nil {
+			t.Fatalf("Harita veri bloğu okunamadı: %s", m)
+		}
+		return r
+	}
+	a := ayar{modul: "gelistirme", alt: "hatirla", guncelle: true}
+	if _, rc, err := metro(a); err != nil || rc != 0 {
+		t.Fatalf("Başarılı geliştirme koşusu • rc=%d err=%v", rc, err)
+	}
+	if ilk := haritaRaporu(); ilk["takip"] == nil {
+		t.Fatal("Başarılı koşuda takip bloğu yazılmadı.")
+	}
+	ekYaz(t, hafizaYolu, ekHafiza(satir, "bozuk", "- 2026-01-02 | Ajan | İş 2 | Devam."))
+	if _, _, err := metro(a); err == nil {
+		t.Fatal("Bozuk günlük satırıyla takip geçti.")
+	}
+	r := haritaRaporu()
+	durum, _ := r["durum"].(map[string]any)
+	if durum["X2"] != "durdu" || r["siradaki"] != "X2" || r["takip"] != nil {
+		t.Fatalf("Hata sonrası harita eski durumu koruyor: %v", r)
+	}
+}
+
 func TestIsArsivi(t *testing.T) {
 	geciciDefter(t)
 	s := "## Günlük\n"

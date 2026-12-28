@@ -296,7 +296,12 @@ func gelistirme(a ayar) (veri, string, int, error) {
 	if a.guncelle && ilk == "" {
 		takip, err := f.takip(hafiza, olcumMetni, gruplar, a.gunluk)
 		if err != nil {
-			return nil, "", 1, err
+			// Yarım raporu haritaya yaz ki eski yeşil durum diskte kalmasın.
+			durum["X2"] = "durdu"
+			if s, ok := rapor["siradaki"].(string); !ok || s == "" {
+				rapor["siradaki"] = "X2"
+			}
+			return rapor, strings.TrimSpace(metin.String()), 1, err
 		}
 		rapor["takip"] = takip
 	}
@@ -334,6 +339,13 @@ func metro(a ayar) (string, int, error) {
 		}
 	}
 	if err != nil {
+		if a.guncelle && a.modul == "gelistirme" && r != nil {
+			if j, hata := jsonMetni(r); hata != nil {
+				err = errors.Join(err, hata)
+			} else if hata := haritaYaz(alan, j); hata != nil {
+				err = errors.Join(err, hata)
+			}
+		}
 		return "", rc, err
 	}
 	j, err := jsonMetni(r)

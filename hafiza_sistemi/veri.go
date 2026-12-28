@@ -17,17 +17,6 @@ import (
 // bağımsız şirket veya müşteri doğrulaması sayılmaz. Görev metni ve
 // kişisel bilgi yazılmaz.
 func veriEkle(olcum veri) error {
-	kayit := veri{
-		"tarih":    time.Now().UTC().Format(time.RFC3339),
-		"surum":    programSurumu,
-		"platform": runtime.GOOS + "/" + runtime.GOARCH,
-		"kaynak":   "ic-deneme",
-		"olcum":    olcum,
-	}
-	j, err := jsonMetni(kayit)
-	if err != nil {
-		return err
-	}
 	if _, err := os.Stat(veriYolu); os.IsNotExist(err) {
 		f, err := os.OpenFile(veriYolu, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 		if err != nil && !os.IsExist(err) {
@@ -41,6 +30,19 @@ func veriEkle(olcum veri) error {
 	}
 	f, err := kilitliAc(veriYolu)
 	if err != nil {
+		return err
+	}
+	// Tarihi kilit alındıktan sonra üret ki dosya sırası zaman sırasıyla uyumlu olsun.
+	kayit := veri{
+		"tarih":    time.Now().UTC().Format(time.RFC3339),
+		"surum":    programSurumu,
+		"platform": runtime.GOOS + "/" + runtime.GOARCH,
+		"kaynak":   "ic-deneme",
+		"olcum":    olcum,
+	}
+	j, err := jsonMetni(kayit)
+	if err != nil {
+		f.Close()
 		return err
 	}
 	_, yaz := fmt.Fprintln(f, j)
@@ -123,8 +125,37 @@ func veriDeger(m veri, alan, bicim string) string {
 	return "—"
 }
 
+// Kayıtların gerçek zaman aralığını UTC RFC3339 olarak döndür.
+func veriTarihAraligi(kayitlar []veriKaydi) (string, string, error) {
+	if len(kayitlar) == 0 {
+		return "", "", errors.New("Veri seti boş.")
+	}
+	ilk, err := time.Parse(time.RFC3339, kayitlar[0].Tarih)
+	if err != nil {
+		return "", "", err
+	}
+	son := ilk
+	for _, k := range kayitlar[1:] {
+		t, err := time.Parse(time.RFC3339, k.Tarih)
+		if err != nil {
+			return "", "", err
+		}
+		if t.Before(ilk) {
+			ilk = t
+		}
+		if t.After(son) {
+			son = t
+		}
+	}
+	return ilk.UTC().Format(time.RFC3339), son.UTC().Format(time.RFC3339), nil
+}
+
 func veriOzet(jsonIste bool) (string, int, error) {
 	kayitlar, err := veriOku()
+	if err != nil {
+		return "", 1, err
+	}
+	ilk, son, err := veriTarihAraligi(kayitlar)
 	if err != nil {
 		return "", 1, err
 	}
@@ -137,12 +168,12 @@ func veriOzet(jsonIste bool) (string, int, error) {
 		gruplar[birim] = append(gruplar[birim], k)
 	}
 	ozet := veri{
-		"kayit": len(kayitlar), "ilk": kayitlar[0].Tarih, "son": kayitlar[len(kayitlar)-1].Tarih,
+		"kayit": len(kayitlar), "ilk": ilk, "son": son,
 		"kaynak": "ic-deneme", "birimler": veri{},
 	}
 	var metin strings.Builder
 	fmt.Fprintf(&metin, "Veri seti • %d kayıt, %s .. %s. Kaynak: iç deneme; bağımsız doğrulama değil.\n",
-		len(kayitlar), kayitlar[0].Tarih[:10], kayitlar[len(kayitlar)-1].Tarih[:10])
+		len(kayitlar), ilk[:10], son[:10])
 	for _, birim := range slices.Sorted(maps.Keys(gruplar)) {
 		g := gruplar[birim]
 		medyanlar := veri{}

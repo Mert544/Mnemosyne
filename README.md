@@ -96,6 +96,8 @@ go build -trimpath -o mnemosyne ./hafiza_sistemi
 
 **Test hattı** GitHub'daki `Paket denemesi` iş akışı elle tetiklenir. Linux ve Windows'ta paket ikililerini dener. Linux'ta ayrıca iki açık kaynak projeyi bağlar; birinin kaydının ötekine karışmadığını ve yanlış proje sonucunun reddedildiğini doğrular. v0.3.3.1'den beri okur devir özellikleri de denenir: farklı ajan otomatik kartı, `--bekleyen`, `--karne`, `--devir-karti` ve performans verisiyle `--kanit` sayfası. Linux'ta jq ile, Windows'ta jq gerektirmeyen PowerShell doğrulamasıyla.
 
+Her `main` gönderiminde ve PR'da `Go testleri` iş akışı Linux, Windows ve macOS'ta `go test ./... -count=1` çalıştırır; Linux'ta ayrıca `gofmt` ve `go vet ./...` denetlenir. Windows'a özel dosya kilidi ve harita yazımı böylece gerçek Windows ortamında sınanır.
+
 ## Ajanın bir işi devralması ve bırakması
 
 1. `./mnemosyne --devral` komutu son iş kodunu, sıradaki adımı, dersleri ve ölçümleri birlikte verir. `--json` ile makineye uygun çıktı alırsın. Devralırken bekleyen teslimleri, ders karnesini ve adın son günlük yazarından farklıysa farklı ajan devir kartını da kendiliğinden almak için `./mnemosyne --devral --otomatik --ajan ADIN` çalıştır. ADIN kendi ajan adındır; `--birak` kaydındaki `ajan` alanıyla aynı yazılır. Bu ekler yalnız okur. `--gorev "geliştir"` ve `--gorev "devam"` aynı işlevi görür. Yeni bir iş için `./mnemosyne --gorev "Telefon ekranındaki düğmeyi düzelt" --json` çalıştır. Girdiden okumak için `--gorev -` kullan. Sonuçta kısa not, seçilen ders kodları ve sürüm gelir. Elinde önceki not varsa `--surum KOD` ekleyebilirsin.

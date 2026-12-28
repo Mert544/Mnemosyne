@@ -225,6 +225,78 @@ func TestSonucGirdi(t *testing.T) {
 	}
 }
 
+func TestPanoYerTutucuVeSurum(t *testing.T) {
+	geciciDefter(t)
+	sablon := func(surumYer bool) string {
+		m := `<script id="veri" type="application/json">{"durum":{"H3":"geçti"},"siradaki":"H3"}</script><script id="performansVeri" type="application/json">{}</script>`
+		if surumYer {
+			m = "<meta name=\"mn-surum\" content=\"\">\n" + m
+		}
+		return "<meta name=\"mn-pano\" content=\"\">\n" + m
+	}
+	kur := func(surumYer bool, ek string) {
+		t.Helper()
+		ekYaz(t, haritaYolu, sablon(surumYer))
+		kararIz := dosyaIzi(haritaYolu)
+		ders := ekDerslerMetni() + `## D-002 | aktif
+kural: Görseli incelemeden bitti deme.
+kontrol: Yakından ve uzaktan bak.
+kapsam: görsel işler.
+kaynak: kullanıcı düzeltmesi, 2026-12-27.
+tekrar: 0
+yakaladi: 0
+denk: 0
+son: 2026-12-27
+karar: Simge ve yazının dokunma alanını birleştir.
+gerekce: Tek düğme hedefi.` + ek + `
+dayanak: METRO.html
+iz: ` + kararIz + "\n"
+		ekYaz(t, asil, ders)
+		f, err := defteriAyir(ders)
+		if err != nil {
+			t.Fatal(err)
+		}
+		c, err := f.cekirdek()
+		if err != nil {
+			t.Fatal(err)
+		}
+		ekYaz(t, cekirdekYolu, c)
+		ekYaz(t, hafizaYolu, ekHafizaDersleri+"- [D-002] Görseli incelemeden bitti deme.\n## Günlük\n- 2026-01-01 | Ajan | İş | Devam.\n")
+		ekYaz(t, olcumYolu, "")
+	}
+	const host, oturum = "127.0.0.1:43210", "oturum"
+	iste := func(pano http.Handler, yol string) *httptest.ResponseRecorder {
+		t.Helper()
+		r := httptest.NewRequest(http.MethodGet, "http://"+host+yol, nil)
+		w := httptest.NewRecorder()
+		pano.ServeHTTP(w, r)
+		return w
+	}
+	kur(true, "")
+	if sayfa, err := panoHTML(false); err != nil {
+		t.Fatalf("panoHTML • %v • dosya izi %q", err, dosyaIzi(haritaYolu))
+	} else if !strings.Contains(sayfa, "mn-surum") {
+		t.Fatal("panoHTML şablonu eksik.")
+	}
+	pano := panoIsleyici(host, oturum, false)
+	w := iste(pano, "/")
+	if w.Code != 200 || !strings.Contains(w.Body.String(), `<meta name="mn-pano" content="oturum">`) ||
+		strings.Contains(w.Body.String(), `name="mn-surum" content=""`) {
+		t.Fatalf("Pano sayfası hazırlanamadı • %d %s", w.Code, w.Body)
+	}
+	if w := iste(pano, "/durum"); w.Code != 200 || strings.Contains(w.Body.String(), `"surum":""`) || !strings.Contains(w.Body.String(), `"surum":"`) {
+		t.Fatalf("Durum yanıtı hatalı • %d %s", w.Code, w.Body)
+	}
+	kur(false, "")
+	if w := iste(panoIsleyici(host, oturum, false), "/"); w.Code != 500 {
+		t.Fatalf("mn-surum yer tutucusu olmadan sayfa sunuldu • %d %s", w.Code, w.Body)
+	}
+	kur(true, " hafiza_sistemi/pano.go")
+	if w := iste(panoIsleyici(host, oturum, false), "/durum"); w.Code != 500 || strings.Contains(w.Body.String(), `"surum":""`) {
+		t.Fatalf("Eksik dayanakla boş sürüm sunuldu • %d %s", w.Code, w.Body)
+	}
+}
+
 func TestPanoOnizleme(t *testing.T) {
 	geciciDefter(t)
 	const satir = "- 2026-01-01 | Ajan | Teslim | Devret."

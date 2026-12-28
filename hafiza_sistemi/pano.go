@@ -128,10 +128,11 @@ func panoIsleyici(host, anahtar string, gunluk bool) http.Handler {
 				hata(http.StatusMethodNotAllowed, "Bu adres yalnızca okunabilir.")
 				return
 			}
-			// Anahtar yalnız bu oturumda sunulan kopyaya eklenir.
+			// Anahtar ve sürüm yalnız bu oturumda sunulan kopyaya eklenir.
 			const yer = `<meta name="mn-pano" content="">`
+			const surumYer = `<meta name="mn-surum" content="">`
 			sayfa, surum, err := sayfaOku()
-			if err != nil || strings.Count(sayfa, yer) != 1 {
+			if err != nil || surum == "" || strings.Count(sayfa, yer) != 1 || strings.Count(sayfa, surumYer) != 1 {
 				hata(http.StatusInternalServerError, "Pano hazırlanamadı. Haritayı ve kayıtları kontrol et.")
 				return
 			}
@@ -139,7 +140,7 @@ func panoIsleyici(host, anahtar string, gunluk bool) http.Handler {
 				json.NewEncoder(w).Encode(veri{"surum": surum})
 				return
 			}
-			sayfa = strings.Replace(sayfa, `<meta name="mn-surum" content="">`, `<meta name="mn-surum" content="`+surum+`">`, 1)
+			sayfa = strings.Replace(sayfa, surumYer, `<meta name="mn-surum" content="`+surum+`">`, 1)
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			io.WriteString(w, strings.Replace(sayfa, yer, `<meta name="mn-pano" content="`+anahtar+`">`, 1))
 		case "/sonuc", "/onizle", "/ara":

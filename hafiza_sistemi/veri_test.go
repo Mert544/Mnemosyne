@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"os"
 	"strings"
@@ -80,6 +81,53 @@ func TestVeriEkleVeOzet(t *testing.T) {
 	if g.KisaOran != 0.474 {
 		t.Errorf("Kısa not oranı hatalı • %s", j)
 	}
+}
+
+func TestVeriTarihAraligi(t *testing.T) {
+	geciciDefter(t)
+	yaz := func(tarihler ...string) {
+		t.Helper()
+		var b strings.Builder
+		for _, tr := range tarihler {
+			fmt.Fprintf(&b, `{"tarih":%q,"surum":"v","platform":"p","kaynak":"ic-deneme","olcum":{"birim":"token"}}`+"\n", tr)
+		}
+		if err := os.WriteFile(veriYolu, []byte(b.String()), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	kontrol := func(ilk, son, metinIlk, metinSon string) {
+		t.Helper()
+		j, rc, err := veriOzet(true)
+		if err != nil || rc != 0 {
+			t.Fatal(j, rc, err)
+		}
+		var ozet struct{ Ilk, Son string }
+		if err := json.Unmarshal([]byte(j), &ozet); err != nil {
+			t.Fatal(err)
+		}
+		if ozet.Ilk != ilk || ozet.Son != son {
+			t.Fatalf("JSON aralık %s..%s bekleniyordu, %s..%s geldi", ilk, son, ozet.Ilk, ozet.Son)
+		}
+		m, rc, err := veriOzet(false)
+		if err != nil || rc != 0 {
+			t.Fatal(m, rc, err)
+		}
+		if !strings.Contains(m, metinIlk+" .. "+metinSon) {
+			t.Fatalf("Metin aralık %s..%s bekleniyordu: %s", metinIlk, metinSon, m)
+		}
+		kayitlar, err := veriOku()
+		if err != nil {
+			t.Fatal(err)
+		}
+		k1, k2 := kanitTarihSiniri(kayitlar)
+		if k1 != ilk || k2 != son {
+			t.Fatalf("Kanıt aralığı %s..%s bekleniyordu, %s..%s geldi", ilk, son, k1, k2)
+		}
+	}
+	yaz("2026-02-01T00:00:00Z", "2026-01-01T00:00:00Z")
+	kontrol("2026-01-01T00:00:00Z", "2026-02-01T00:00:00Z", "2026-01-01", "2026-02-01")
+	yaz("2026-01-01T01:00:00+03:00", "2026-01-01T00:00:00Z")
+	kontrol("2025-12-31T22:00:00Z", "2026-01-01T00:00:00Z", "2025-12-31", "2026-01-01")
 }
 
 func TestVeriBozukSatir(t *testing.T) {
