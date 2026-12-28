@@ -131,3 +131,4 @@
 - 2026-12-28 | Claude | Bekçi tek toplu turda sınandı ve düzeltildi [D-001] [denendi: sina.py 232/232] | Gerçek oturumda deneme listesi koşulmadı
 - 2026-12-28 | Claude | Bildirimle unutulan değişiklik ve gerçek oturumda çıkan öteki kusurlar düzeltildi [D-001] [denendi: sina.py 240/240] | Düzeltmeler gerçek oturumda denenmedi
 - 2026-12-28 | Claude | Kayıt anında yeni açılan dosyalar sayılıp soruluyor; iki düzeltme derse işlendi [D-007, D-016] [denendi: go test geçti] | Uyarının ajan davranışına etkisi ölçülmedi
+- 2026-12-28 | Claude | Ders öncesi ve sonrası düzeltmeler sayıldı; veri sonuç çıkarmaya yetmiyor [D-003, D-011] [denendi: OLCUM.md Kat 16] | Sayımı bir hafta sonra yinele

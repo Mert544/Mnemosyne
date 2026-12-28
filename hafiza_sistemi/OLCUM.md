@@ -291,3 +291,20 @@ Gerçek kullanım: en ağır hata örnek olaylarda hiç görünmedi; yalnız ger
 
 - Sınandı: git'siz klasör, kullanıcının eski dosyası, değiştirilen ve yok sayılan dosya, işlenmiş ve gönderilmiş dosya, çok dosya.
 - Gürültü tahmini: bu deponun 28 Aralık'taki 48 işlemesinin 9'u dosya ekledi; uyarı onlarda da çıkardı ve neredeyse hepsi gerekli dosyaydı. Ajanın davranışını değiştirip değiştirmediği ölçülmedi.
+
+## Kat 16 · ders öncesi ve sonrası: aynı şey kaç kez düzeltildi (2026-12-28, model koşusu yok)
+
+Kaynak: ders defteri ve sohbet kayıtları. Oyundan gelen "doğrulanmadı" sözler sayılmadı. Art arda söylenen sözler tek olay.
+
+| Ders | Dersten önce | Dersten sonra | Son tekrar | Ders kaç gündür var |
+|---|---|---|---|---|
+| D-003 izni yeniden sorma | bilinmiyor | 3 | 25 Aralık | 4–5 |
+| D-011 kullanıcıya iş çıkarma | 1 | 3 | 28 Aralık | 3 |
+| D-007 yığın yapma | 0 | 1 (sayaçta 2) | 25 Aralık | 4 |
+| D-009 anlaşılır anlat | 1 | 1 | 28 Aralık | 4 |
+| Öteki 10 aktif ders | bilinmiyor ya da 1 | 0 kayıtlı | — | 0–5 |
+
+- "Önce" dönemi çoğu derste birkaç saat ya da bilinmiyor; önce/sonra farkı derslerin işe yaradığını da yaramadığını da göstermez.
+- D-007 sayacındaki 2'nin biri başka bir ajanın aktarımı, sözü burada görülmedi. D-002 sayacındaki 1 oyun raporuna dayanıyor; burada sayılmadı.
+- Dersten sonraki tekrarların hepsinde ders metni hafızadaydı. D-003: soyut "izin kapsıyorsa sorma" kuralı yetmedi; neye izin verildiği tek tek yazıldıktan sonra kayıtlı tekrar yok (3 gün, kanıt zayıf). D-011: tekrarların bir kısmı uygulamanın kendi onay kartları; ajan bunları kaldıramaz.
+- Ortak neden için yeni kod alınmadı: kazancı model koşusu olmadan ölçülemiyor. İzin listesi zaten proje hafızasında.
