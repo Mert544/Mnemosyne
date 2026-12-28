@@ -1,0 +1,182 @@
+package main
+
+// Üç küçük parça: yer etiketi (yer dışı dersleri haber ver), sözden ders
+// taslağı ve ajan karnesi. Hiçbiri deftere yazmaz.
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"maps"
+	"slices"
+	"strings"
+	"time"
+)
+
+const enCokDers = 15
+
+// yerNotu: yeri belirsizse gösterilen dar kapsamlı dersleri işaretler; yer
+// bildirildiyse saklananları yalnız kod ve yerle anar.
+func (f defter) yerNotu(gorev, yer string, secilen []ders) string {
+	sozler, yerSozleri := kelimeler(gorev), kelimeler(yer)
+	var belirsiz, sakli []string
+	for _, d := range f.liste {
+		if d.yerinde(sozler, yerSozleri) {
+			continue
+		}
+		m := fmt.Sprintf("%s (yalnız: %s)", d.No, strings.Join(d.yalniz, ", "))
+		switch {
+		case slices.ContainsFunc(secilen, func(s ders) bool { return s.No == d.No }):
+			belirsiz = append(belirsiz, m)
+		case len(yerSozleri) > 0 && slices.ContainsFunc(d.etiketler, func(k string) bool { return kokVar(sozler, k) }):
+			sakli = append(sakli, m)
+		}
+	}
+	not := ""
+	if len(belirsiz) > 0 {
+		not += "\nYer belirsiz: " + strings.Join(belirsiz, "; ") + ". Başka yerdeysen uygulama."
+	}
+	if len(sakli) > 0 {
+		not += "\nBu kurallar başka yer için: " + strings.Join(sakli, "; ") + "."
+	}
+	return not
+}
+
+type soz struct {
+	Soz   string `json:"soz"`             // kullanıcının isteği, kendi cümlenle
+	Yer   string `json:"yer"`             // söylendiği iş, ekran ya da parça; her yerdeyse "her"
+	Durum string `json:"durum,omitempty"` // hatanın yaşandığı an; alıştırma olur
+}
+
+// benzer: sözle en az iki kelime kökü paylaşan dersler.
+func (f defter) benzer(metin string) []string {
+	var sonuc []string
+	sozler := kelimeler(metin)
+	for _, d := range f.liste {
+		hedef := kelimeler(d.Kural + " " + strings.Join(d.etiketler, " "))
+		ortak := 0
+		for _, k := range sozler {
+			// Türkçe ekler sonda: ilk dört harf aynıysa aynı kök say.
+			if r := []rune(k); len(r) >= 4 && kokVar(hedef, string(r[:4])) {
+				ortak++
+			}
+		}
+		if ortak >= 2 {
+			sonuc = append(sonuc, d.No)
+		}
+	}
+	return sonuc
+}
+
+func (f defter) taslak(s soz, bugun string) (string, error) {
+	for _, m := range []*string{&s.Soz, &s.Yer, &s.Durum} {
+		*m = strings.Join(strings.Fields(*m), " ")
+	}
+	if s.Soz == "" {
+		return "", errors.New("soz boş.")
+	}
+	if s.Yer == "" {
+		return "", errors.New(`yer boş. Söz nerede söylendi? Her yerde geçerliyse "her" yaz; bilmiyorsan kullanıcıya sor.`)
+	}
+	if b := f.benzer(s.Soz); len(b) > 0 {
+		return "Benzer ders var: " + strings.Join(b, ", ") + ". Yeni ders açma; aynı konuysa onun tekrar sayacını artır.", nil
+	}
+	if len(f.liste) >= enCokDers {
+		return fmt.Sprintf("Defter dolu (%d ders). Yeni ders için birinin emekli edilmesi gerekir; bunu kullanıcıya sor.", enCokDers), nil
+	}
+	no := 1
+	for {
+		if _, var_ := f.indeks[fmt.Sprintf("D-%03d", no)]; !var_ {
+			break
+		}
+		no++
+	}
+	kodu := fmt.Sprintf("D-%03d", no)
+	yer := sadelestir(s.Yer)
+	var b strings.Builder
+	fmt.Fprintf(&b, "TASLAK, deftere yazılmadı. Gözden geçirmeden ekleme; emekli derslerin numarasını yeniden kullanma.\n\n")
+	fmt.Fprintf(&b, "## %s | aktif\netiket: DOLDUR\nyalniz: %s\nkural: %s\nkontrol: DOLDUR\nkapsam: %s.\nkaynak: kullanıcı düzeltmesi, %s.\ntekrar: 0\nyakaladi: 0\ndenk: 0\nson: %s\n",
+		kodu, yer, s.Soz, s.Yer, bugun, bugun)
+	if s.Durum != "" {
+		j, err := jsonMetni(asi{Ders: kodu, Durum: s.Durum})
+		if err != nil {
+			return "", err
+		}
+		fmt.Fprintf(&b, "\nAlıştırma taslağı (ASI.jsonl); olmali ya da olmamali ölçütü yazmadan ekleme:\n%s\n", j)
+	}
+	b.WriteString("\nSor: ne zamana dek geçerli, emir mi fikir mi, neden, eski sözle çakışıyor mu?")
+	return b.String(), nil
+}
+
+func taslakKomutu(in io.Reader) (string, error) {
+	var s soz
+	d := json.NewDecoder(io.LimitReader(in, 4096))
+	d.DisallowUnknownFields()
+	if d.Decode(&s) != nil {
+		return "", errors.New(`{"soz":"...","yer":"...","durum":"..."} biçiminde yaz.`)
+	}
+	f, err := defterOku()
+	if err != nil {
+		return "", err
+	}
+	return f.taslak(s, time.Now().UTC().Format(time.DateOnly))
+}
+
+// ajanKarnesi notlu alıştırmalardan ajan başına zayıf dersleri verir.
+// Az koşuda hüküm vermez ve ajanları birbirine göre sıralamaz.
+func ajanKarnesi(sonuclar []asiSonucu, izler map[string]string) string {
+	say := map[string]map[string][2]int{}
+	for _, s := range sonuclar {
+		if s.Kol != "notlu" || s.Surum != izler[s.Ders] {
+			continue
+		}
+		if say[s.Ajan] == nil {
+			say[s.Ajan] = map[string][2]int{}
+		}
+		x := say[s.Ajan][s.Ders]
+		x[1]++
+		if s.Gecti {
+			x[0]++
+		}
+		say[s.Ajan][s.Ders] = x
+	}
+	if len(say) == 0 {
+		return "Ajan karnesi: kayıt yok."
+	}
+	var b strings.Builder
+	b.WriteString("Ajan karnesi (notlu alıştırmalar, geçen/koşu)")
+	for _, ajan := range slices.Sorted(maps.Keys(say)) {
+		var zayif, gecen, az []string
+		for _, no := range slices.Sorted(maps.Keys(say[ajan])) {
+			x := say[ajan][no]
+			m := fmt.Sprintf("%s %d/%d", no, x[0], x[1])
+			switch {
+			case x[1] < asiEnAz:
+				az = append(az, m)
+			case 3*x[0] <= 2*x[1]:
+				zayif = append(zayif, m)
+			default:
+				gecen = append(gecen, m)
+			}
+		}
+		fmt.Fprintf(&b, "\n%s", ajan)
+		for _, g := range []struct {
+			ad    string
+			liste []string
+		}{{"zayıf", zayif}, {"geçiyor", gecen}, {"yetersiz veri", az}} {
+			if len(g.liste) > 0 {
+				fmt.Fprintf(&b, "\n  %s: %s", g.ad, strings.Join(g.liste, ", "))
+			}
+		}
+	}
+	return b.String()
+}
+
+func ajanKarnesiKomutu() (string, error) {
+	s, err := jsonSatirlari[asiSonucu](asiSonucYolu)
+	if err != nil {
+		return "", err
+	}
+	return ajanKarnesi(s, dersIzleri()), nil
+}

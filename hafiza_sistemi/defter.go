@@ -419,7 +419,10 @@ dersler:
 
 // Açıkça istenen dersleri ve silme uyarısını koru. Kalan yerleri görevde
 // en çok farklı etiketi bulunan derslerle doldur.
-func (f defter) oner(gorev string) ([]ders, error) {
+// yer verilirse ve dersin yeri orada ya da görevde geçmiyorsa ders saklanır.
+// yer verilmezse belirsizdir: gizlemek yerine gösterilir ve yeri yazılır.
+func (f defter) oner(gorev string, yer ...string) ([]ders, error) {
+	yerSozleri := kelimeler(strings.Join(yer, " "))
 	sozler := kelimeler(gorev)
 	if len(sozler) == 0 {
 		return nil, errors.New("Bir görev veya ders kodu yaz.")
@@ -443,11 +446,18 @@ func (f defter) oner(gorev string) ([]ders, error) {
 		puan int
 	}
 	var adaylar []aday
+	genel := 0
 	for _, d := range f.liste {
 		if ekli[d.No] {
 			continue
 		}
-		if len(d.yalniz) > 0 && !slices.ContainsFunc(d.yalniz, func(k string) bool { return kokVar(sozler, k) }) {
+		// "her": konu sözcüğü geçmese de gelir ve üç ders sınırını tüketmez.
+		if slices.Contains(d.yalniz, "her") {
+			sonuc = append(sonuc, d)
+			genel++
+			continue
+		}
+		if len(yerSozleri) > 0 && !d.yerinde(sozler, yerSozleri) {
 			continue
 		}
 		puan := 0
@@ -472,7 +482,7 @@ func (f defter) oner(gorev string) ([]ders, error) {
 		return strings.Compare(a.no, b.no)
 	})
 	for _, a := range adaylar {
-		if len(sonuc) >= 3 {
+		if len(sonuc)-genel >= 3 {
 			break
 		}
 		sonuc = append(sonuc, f.indeks[a.no])
@@ -495,4 +505,10 @@ func (f defter) turSayimi() string {
 		y += fmt.Sprintf(", %s %d", ad, toplam[ad])
 	}
 	return y
+}
+
+// yerinde: dersin yeri yoksa ya da görevde veya bildirilen yerde geçiyorsa.
+func (d ders) yerinde(gorev, yer []string) bool {
+	return len(d.yalniz) == 0 || slices.Contains(d.yalniz, "her") ||
+		slices.ContainsFunc(d.yalniz, func(k string) bool { return kokVar(gorev, k) || kokVar(yer, k) })
 }

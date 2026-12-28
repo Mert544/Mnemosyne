@@ -100,6 +100,11 @@ go build -trimpath -o mnemosyne ./hafiza_sistemi
 
 **Sıkı kilit (isteğe bağlı):** `bekci.json` içine `"kirmizi": true` yazılırsa bekçi, kod değişip “düzelttim” dendiğinde bu kanıtı arar. Test 2 dakikada bitmezse işi kilitlemez, “sınanmadı” der. Kurulum ve sınırlar `hafiza_sistemi/bekci/OKU.md` içinde.
 
+**Üç küçük ek (henüz pakette değil):**
+- `--gorev "işi anlat" --yer "harita"`: başka yere ait dersler saklanır, yalnız kodları anılır. `--yer` vermezsen dersler gizlenmez, yanına yeri yazılır. Derse `yalniz: her` yazılırsa konu sözcüğü geçmese de gelir.
+- `--taslak -`: `{"soz":"...","yer":"...","durum":"..."}` alır, ders ve alıştırma taslağı yazdırır. Deftere yazmaz; yer boşsa ya da defter doluysa durur.
+- `--ajan-karnesi`: notlu alıştırmalarda ajan başına zayıf dersleri gösterir. Üç koşudan azsa “yetersiz veri” der, ajanları sıralamaz.
+
 **Paket çıkarmak için:** `hafiza_sistemi/main.go` içindeki sürümü artır. Linux ve Windows x64 ile macOS (Apple Silicon) için `CGO_ENABLED=0 go build -trimpath` ile `mnemosyne`, `mnemosyne.exe`, `mnemosyne-macos` derle. Yanlarına önceki ZIP'teki dosyaları ve Go lisansını (`GO-LICENSE.txt`) koy; `sinav/` ve `devir/` girmez. ZIP'i `paketler` dalına ekle, etiket ve sürüm aç, SHA-256'yı yaz, `Paket denemesi` iş akışını çalıştır.
 
 **Test hattı** GitHub'daki `Paket denemesi` iş akışı elle tetiklenir. Linux ve Windows'ta paket ikililerini dener. Linux'ta ayrıca iki açık kaynak projeyi bağlar; birinin kaydının ötekine karışmadığını ve yanlış proje sonucunun reddedildiğini doğrular. v0.3.3.1'den beri okur devir özellikleri de denenir: farklı ajan otomatik kartı, `--bekleyen`, `--karne`, `--devir-karti` ve performans verisiyle `--kanit` sayfası. Linux'ta jq ile, Windows'ta jq gerektirmeyen PowerShell doğrulamasıyla.

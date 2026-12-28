@@ -12,6 +12,10 @@ Hedefimiz, bir kez düzeltilen hatanın başka bir ajana geçince de tekrarlanma
 
 Diğer ürün fikirleri beklemede. Yeni bir dala ancak gerçek bir sorunu gösterip bu üç temelden hangisini güçlendirdiğini açıklayabildiğimizde dönelim.
 
+## Üç küçük parça (main'de, v0.3.4 paketinde değil)
+
+Yer etiketi, sözden ders taslağı ve ajan karnesi ilk küçük halleriyle eklendi. Yalnız birim denemeleriyle sınandı; gerçek bir işte kullanılmadı. Yer etiketi `--yer` verilmezse hiçbir şeyi saklamaz, çünkü belirsizken gerekli kuralı gizlemek de hata. Taslaktaki “benzer ders” bulma kelime kökü sayar, anlam bilmez. Karne yalnız alıştırma kayıtlarına bakar.
+
 ## v0.3.4 · Hata aşısı, test kanıtı ve sıkı kilit
 
 Aşı alıştırmaları küçük bir modelle kol başına üçe tamamlandı. Notlu ve notsuz kol aynı çıktı: her koşuda 4/6. “Test hata varken kalıyor mu” ve “mavi” alıştırmaları iki kolda da 0/3. Diğer dördü iki kolda da 3/3; bu dördü kolay olduğu için dersleri emekli etmeye yetmez. Satır sayan ölçüt tek uzun paragrafı yakalayamıyor.

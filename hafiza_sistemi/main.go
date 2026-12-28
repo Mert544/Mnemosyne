@@ -34,6 +34,8 @@ type ayar struct {
 	hafiza, uret, devir, durum, olcum, emek, kisa, json, yanit, ayrinti, guncelle, veri, kanit bool
 	bekleyen, karne, devirKarti                                                                bool
 	asi, asiKarne                                                                              bool
+	ajanKarnesi                                                                                bool
+	taslak, yer                                                                                string
 	asiPuanla                                                                                  string
 	kirmizi, dosya                                                                             string
 	teslim, kabul, bul, surum, ders, ihlal, ajan, uyari, modul, alt, kok                       string
@@ -102,6 +104,9 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 	f.BoolVar(&a.asiKarne, "asi-karne", false, "Ders başına notlu ve notsuz deneme sonucu")
 	f.StringVar(&a.kirmizi, "kirmizi", "", "Test komutu: düzeltme olmadan gerçekten kalıyor mu? (--dosya ile)")
 	f.StringVar(&a.dosya, "dosya", "", "--kirmizi için düzeltmeyi içeren dosyalar, virgülle")
+	f.StringVar(&a.taslak, "taslak", "", "Kullanıcının sözünden ders taslağı (- ile girdiden; deftere yazmaz)")
+	f.BoolVar(&a.ajanKarnesi, "ajan-karnesi", false, "Ajan başına zayıf dersler (notlu alıştırmalar)")
+	f.StringVar(&a.yer, "yer", "", "--gorev ile: çalıştığın yer (ekran, parça); başka yere ait dersler saklanır")
 	f.StringVar(&a.kok, "kok", "", "Proje veya Mnemosyne defterinin yolu")
 	if err := f.Parse(args); err != nil {
 		return a, err
@@ -178,7 +183,7 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 		if varlar["surum"] && !surumKodu.MatchString(a.surum) {
 			return a, errors.New("Görev sürüm kodu hatalı.")
 		}
-		return a, izin("gorev", "olcum", "surum", "json")
+		return a, izin("gorev", "yer", "olcum", "surum", "json")
 	case a.akis:
 		return a, izin("akis")
 	case a.plan:
@@ -191,6 +196,13 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 			return a, errors.New(`--kirmizi "test komutu" --dosya "duzelttigin.go" biçiminde kullan.`)
 		}
 		return a, izin("kirmizi", "dosya")
+	case varlar["taslak"]:
+		if a.taslak != "-" {
+			return a, errors.New("Sözü girdiden ver: --taslak -")
+		}
+		return a, izin("taslak")
+	case a.ajanKarnesi:
+		return a, izin("ajan-karnesi")
 	case a.asi:
 		return a, izin("asi", "json")
 	case a.asiKarne:
@@ -296,6 +308,19 @@ func calis(a ayar, in io.Reader) (string, int, error) {
 	}
 	if a.kanit {
 		return kanitKomutu(a)
+	}
+	if a.taslak != "" || a.ajanKarnesi {
+		var s string
+		var err error
+		if a.ajanKarnesi {
+			s, err = ajanKarnesiKomutu()
+		} else {
+			s, err = taslakKomutu(in)
+		}
+		if err != nil {
+			return "", 1, err
+		}
+		return s, 0, nil
 	}
 	if a.asi || a.asiKarne || a.asiPuanla != "" {
 		var s string
@@ -516,13 +541,13 @@ func gorevNotu(a ayar) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	secilen, err := r.kaynak.oner(konu)
+	secilen, err := r.kaynak.oner(konu, a.yer)
 	if err != nil {
 		return "", err
 	}
 	r.devir.Kalan = konu
 	r.devir.Dersler = secilen
-	not := r.kisaIcerik()
+	not := r.kisaIcerik() + r.kaynak.yerNotu(konu, a.yer, secilen)
 	if !a.json || a.surum == iz(not) {
 		return notuSun(not, a.surum, a.json), nil
 	}
