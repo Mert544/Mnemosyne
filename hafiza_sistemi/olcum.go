@@ -258,23 +258,32 @@ func kilitliEkle[T any](yol string, hazirla func(string) (string, T, error)) (T,
 }
 
 // Python'un standart girdisi gibi yalnız LF'de yeni satıra geç.
-// Yanıtın tamamını tutmadan boş olmayan satırları say.
-func doluSatirSay(in io.Reader) (int, error) {
+// Yanıtın tamamını tutmadan boş olmayan satırları ve harfleri say.
+// Baştaki ve sondaki boşluk harf sayılmaz.
+func doluSatirSay(in io.Reader) (int, int, error) {
+	sira, ilk, son := 0, 0, 0
 	okur := bufio.NewReader(in)
 	adet, dolu := 0, false
 	for {
 		r, boy, err := okur.ReadRune()
 		if err == io.EOF {
 			if adet == 0 {
-				return 0, errors.New("Yanıt boş. Ölçüm yapılmadı.")
+				return 0, 0, errors.New("Yanıt boş. Ölçüm yapılmadı.")
 			}
-			return adet, nil
+			return adet, son - ilk + 1, nil
 		}
 		if err != nil {
-			return 0, err
+			return 0, 0, err
 		}
 		if r == utf8.RuneError && boy == 1 {
-			return 0, errors.New("Geçersiz UTF-8 metni.")
+			return 0, 0, errors.New("Geçersiz UTF-8 metni.")
+		}
+		sira++
+		if !unicode.IsSpace(r) && !(r >= 0x1c && r <= 0x1f) {
+			if ilk == 0 {
+				ilk = sira
+			}
+			son = sira
 		}
 		if r == '\n' {
 			dolu = false
@@ -301,7 +310,7 @@ func (f defter) yanit(a ayar, in io.Reader, yol string) (string, int, error) {
 	mesaj := ""
 	sonuc := "ihlal " + a.ihlal
 	if a.ders == "D-006" {
-		adet, err := doluSatirSay(in)
+		adet, harf, err := doluSatirSay(in)
 		if err != nil {
 			return "", 2, err
 		}
@@ -312,16 +321,38 @@ func (f defter) yanit(a ayar, in io.Reader, yol string) (string, int, error) {
 		if err != nil {
 			return "", 2, err
 		}
+		harfSiniri := 0
+		if es := harfKurali.FindStringSubmatch(d.Kontrol); es != nil {
+			if harfSiniri, err = dogal(es[1]); err != nil {
+				return "", 2, err
+			}
+		}
+		if a.buKez > limit {
+			harfSiniri = 0 // daha uzun yanıt istendi
+		}
 		if a.buKez != 0 && a.buKez != limit {
 			mesaj = fmt.Sprintf("Bu yanıtta sınır %d satır. Kayıtlı sınır %d olarak kalır.\n", a.buKez, limit)
 			limit = a.buKez
 		}
 		if a.yanit {
-			mesaj += fmt.Sprintf("D-006 • %d dolu satır. ", adet)
-			if adet > limit {
-				return mesaj + fmt.Sprintf("En az %d satır kısalt.", adet-limit), 1, nil
+			olculen := fmt.Sprintf("%d dolu satır", adet)
+			uygun := "Satır sınırına uygun."
+			if harfSiniri > 0 {
+				olculen += fmt.Sprintf(", %d harf", harf)
+				uygun = "Satır ve harf sınırına uygun."
 			}
-			return mesaj + "Satır sınırına uygun.", 0, nil
+			mesaj += "D-006 • " + olculen + ". "
+			var fazla []string
+			if adet > limit {
+				fazla = append(fazla, fmt.Sprintf("En az %d satır kısalt.", adet-limit))
+			}
+			if harfSiniri > 0 && harf > harfSiniri {
+				fazla = append(fazla, fmt.Sprintf("En az %d harf kısalt.", harf-harfSiniri))
+			}
+			if len(fazla) > 0 {
+				return mesaj + strings.Join(fazla, " "), 1, nil
+			}
+			return mesaj + uygun, 0, nil
 		}
 		sonuc = fmt.Sprintf("%d dolu satır, sınır %d", adet, limit)
 	}

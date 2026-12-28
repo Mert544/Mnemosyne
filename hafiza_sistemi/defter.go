@@ -33,6 +33,7 @@ var (
 	surumKodu   = regexp.MustCompile(`^[0-9a-f]{16}$`)
 	kisaDers    = regexp.MustCompile(`^- \[(D-[0-9]{3})\] (.+)$`)
 	satirKurali = regexp.MustCompile(`en çok ([1-9][0-9]*) (?:dolu )?satır`)
+	harfKurali  = regexp.MustCompile(`([1-9][0-9]*) harf`)
 	kanit       = regexp.MustCompile(`"[^"]+"|kullanıcı düzeltmesi`)
 	dayanaklar  = []string{
 		haritaYolu, klasor + "main.go", klasor + "defter.go", klasor + "devir.go",

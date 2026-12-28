@@ -336,3 +336,17 @@ func TestPanoOnizleme(t *testing.T) {
 		t.Fatal("Sonuç bir kez kaydedilmeli.")
 	}
 }
+
+func TestYanitHarfiDeSayar(t *testing.T) {
+	f := defter{indeks: map[string]ders{"D-006": {No: "D-006", Kontrol: "en çok 6 satır ve 20 harf"}}}
+	uzun := "\n  " + strings.Repeat("ş", 25) + "  \n\n"
+	m, kod, err := f.yanit(ayar{yanit: true, ders: "D-006"}, strings.NewReader(uzun), "")
+	if err != nil || kod != 1 || !strings.Contains(m, "25 harf. En az 5 harf kısalt.") {
+		t.Errorf("%d %v %q", kod, err, m)
+	}
+	for _, a := range []ayar{{yanit: true, ders: "D-006", ayrinti: true}, {yanit: true, ders: "D-006", buKez: 20}} {
+		if m, kod, err := f.yanit(a, strings.NewReader(uzun), ""); err != nil || kod != 0 {
+			t.Errorf("kapsam dışı: %d %v %q", kod, err, m)
+		}
+	}
+}

@@ -8,7 +8,7 @@ Teslimden önce her maddeyi uygula. Kullanıcı bir şeyi düzeltirse DERSLER.md
 - [D-001] Denemeden "düzeldi" deme. Kontrol: Koşmadıysan "değiştirdim, test bekliyor" yaz. Testi düzeltmesiz de koş, kaldığını gördüğünü yaz. Kapsam: koşup geçtiyse "çalışıyor" de.
 - [D-004] Test ettiğin kopya, değişen kopya olsun. Kontrol: Testin yüklediği dosyanın yolunu yaz. Kapsam: kopyalı dosya testleri.
 - [D-005] Nesneler birbirine ve yere gerçekten otursun. Kontrol: Alt yüzey ile zemin yüksekliğini sayıyla karşılaştır. Kapsam: oyun sahnesinde oturması gereken nesneler.
-- [D-006] Türkçe, kısa yaz; sonuç ilk satırda. Kontrol: Telefonda kaydırmadan okunuyor mu (en çok 6 satır)? Kapsam: sohbet yanıtı; ayrıntı, liste ya da dosya istenirse sınır yok.
+- [D-006] Türkçe, kısa yaz; sonuç ilk satırda. Kontrol: Telefonda okunuyor mu (en çok 6 satır ve 600 harf)? Kapsam: sohbet yanıtı; ayrıntı, liste ya da dosya istenirse sınır yok.
 - [D-008] Silmeden önce sor. Kontrol: Listele, onay cümlesini alıntıla; dışındaysa sor. Kapsam: açıkça onaylananı yeniden sorma.
 - [D-009] Kullanıcı yazılım bilmiyor; çocuğa anlatır gibi anlat. Kontrol: Terim yerine benzetme; seçeneğin ona kazancını söyle. Kapsam: ona yazarken; kod ve dosyada değil.
 - [D-010] Arızayı nedenini bulmadan kapatma. Kontrol: "Geçiciydi" diyorsan nedenini ya da ne denediğini yaz. Kapsam: hata görülen işler.

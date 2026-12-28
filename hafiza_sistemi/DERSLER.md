@@ -73,7 +73,7 @@ son: 2026-12-24
 ## D-006 | aktif
 etiket: kısa türkçe yanıt cevap özet satır
 kural: Türkçe, kısa yaz; sonuç ilk satırda.
-kontrol: Telefonda kaydırmadan okunuyor mu (en çok 6 satır)?
+kontrol: Telefonda okunuyor mu (en çok 6 satır ve 600 harf)?
 kapsam: sohbet yanıtı; ayrıntı, liste ya da dosya istenirse sınır yok.
 kaynak: kullanıcı düzeltmesi, 2026-12-23.
 tekrar: 0

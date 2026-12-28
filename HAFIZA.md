@@ -7,7 +7,7 @@
 - [D-001] Denemeden "düzeldi" deme. Kontrol: denemediysen "test bekliyor" yaz. Testi düzeltmesiz de koş, kaldığını gördüğünü yaz.
 - [D-004] Test ettiğin dosya, değiştirdiğin dosya olsun. Kontrol: testin hangi dosyayı yüklediğini yaz.
 - [D-005] Sahnedeki nesneler birbirine ve yere gerçekten otursun. Kontrol: yükseklikleri sayıyla karşılaştır.
-- [D-006] Türkçe, kısa yaz; sonuç ilk satırda. Kontrol: en çok 6 satır. Ayrıntı istersem sınır yok.
+- [D-006] Türkçe, kısa yaz; sonuç ilk satırda. Kontrol: en çok 6 satır ve 600 harf. Ayrıntı istersem sınır yok.
 - [D-008] Silmeden önce sor. Kontrol: silinecekleri listele, onay cümlemi aynen alıntıla.
 - [D-009] Yazılım bilmiyorum; çocuğa anlatır gibi anlat. Kontrol: terim yerine günlük benzetme.
 - [D-010] Arızayı nedenini bulmadan kapatma. Kontrol: nedenini ya da ne denediğini yaz.
@@ -113,3 +113,4 @@
 - 2026-12-28 | Claude | v0.3.5: yer etiketi denemede işe yaradı (yer bildirilince). Ders taslağı benzer dersi güvenle bulamadığı için artık kuralları listeliyor. [D-014] | Paket denemesini tetikle. Yerin her seferinde bildirilmesini kendiliğinden sağla. Kolay alıştırmaları zorlaştır.
 - 2026-12-28 | Claude | Paket denemesi artık paket gönderilince kendiliğinden başlıyor ve sürümü kendisi buluyor. [D-011] | İş akışı dosyası main ve paketler dalında aynı kalmalı.
 - 2026-12-28 | Claude | v0.3.6: üç alıştırma zorlaştırıldı (silme dersinde 0/3’ten 3/3’e). Taslak yeri düşürmüyor, bir ders birden çok yere ait olabiliyor. [D-008, D-014] | Kısa yazma dersi notla tutmuyor: harf sınırını kontrole çevir. Saha sonuçlarını bekle.
+- 2026-12-28 | Claude | Kısa yaz dersine 600 harf sınırı; yanıt kontrolü harfi de sayıyor. Zor alıştırmada yeni not 0/3’ten 3/3’e çıktı. [D-006] | Sonraki pakete al. Yanıt kontrolünün ek faydası henüz görülmedi.
