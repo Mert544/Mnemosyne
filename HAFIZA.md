@@ -128,3 +128,4 @@
 - 2026-12-28 | Claude | Kanıt komutu test koşamadığında artık kanıtlandı demiyor; Python eski derleme hatası giderildi [D-001] [denendi: --kirmizi KANITLANDI] | JavaScript olmayan işlev çağrısı ayırt edilemiyor
 - 2026-12-28 | Claude | Söküm yalnız kendi projesinin notlarını siliyor; yarım okuma saklanıyor [D-001] [denendi: sina.py 191/191] | Gerçek Claude Code oturumunda denenmedi
 - 2026-12-28 | Claude | Bekçi tek toplu turda sınandı ve düzeltildi [D-001] [denendi: sina.py 232/232] | Gerçek oturumda deneme listesi koşulmadı
+- 2026-12-28 | Claude | Bildirimle unutulan değişiklik ve gerçek oturumda çıkan öteki kusurlar düzeltildi [D-001] [denendi: sina.py 240/240] | Düzeltmeler gerçek oturumda denenmedi

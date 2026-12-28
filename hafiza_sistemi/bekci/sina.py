@@ -313,7 +313,7 @@ def anlik_senaryo(git):
     time.sleep(0.05)
     o.komut("sed -i s/2/3/ a.js", lambda: a_js.write_text("3\n"), hata_mi=True)
     bekle(f"{ek}: hata veren komutun değişikliği de görülür", o.dur().get("decision") == "block")
-    o.komut("git checkout a.js", lambda: a_js.write_text("1\n"))
+    o.komut("git checkout a.js", lambda: a_js.write_text("2\n"))  # son kabul edilen hal
     bekle(f"{ek}: eski haline dönen dosya değişmiş sayılmaz", o.dur() == {})
     o.komut("cp sablon yeni.py", lambda: (kok / "yeni.py").write_text("x\n"))
     bekle(f"{ek}: komutla açılan yeni kod dosyası görülür", o.dur().get("decision") == "block")
@@ -584,6 +584,52 @@ bekle("yazmadan sonraki alt ajan testi sayılır", not engel(o.dur()))
 o = Oturum(kok, "agac")
 o.satirlar = duzenleme(str(kok / ".claude" / "worktrees" / "w" / "a.js"))
 bekle("çalışma ağacındaki (worktree) kod sayılır", engel(o.dur()))
+
+# ---- Gerçek Windows oturumunda çıkanlar ----
+kok = yeni_proje(False)
+a_js = kok / "a.js"
+def bildirim(o):
+    """Arka plan işi bitince: yeni istem kancası çalışır, kayıtta yeni tur başlar."""
+    o.kanca("UserPromptSubmit", prompt="<task-notification>bitti</task-notification>")
+    o.satirlar = []
+o = Oturum(kok, "bildirim")
+o.komut("sed -i x", lambda: a_js.write_text("2"))
+bildirim(o)
+bekle("bildirim komut değişikliğini unutturmaz", engel(o.dur()))
+o = Oturum(kok, "bildirim2")
+yaz_araci(o, str(kok / "b.js"))
+bildirim(o)
+bekle("bildirim düzenleme aracı değişikliğini unutturmaz", engel(o.dur()))
+o = Oturum(kok, "bildirim3")
+o.komut("sed -i x", lambda: a_js.write_text("3"))
+time.sleep(0.05)
+o.komut("npm test")
+bildirim(o)
+bekle("bildirimden önce koşulan test sayılır", not engel(o.dur()))
+o = Oturum(kok, "alt-yazar")
+yaz_araci(o, str(kok / "b.js"), alt=True)
+bekle("alt ajanın testsiz yazması görülür", engel(o.dur()))
+for soz in ("Bitti.", "Değiştirdim, test bekliyor."):
+    o = Oturum(kok, "kapanan" + soz[:2])
+    o.komut("sed -i x", lambda: a_js.write_text(soz))
+    time.sleep(0.05)
+    if soz == "Bitti.":
+        o.komut("npm test")
+    o.dur(soz)
+    o.kanca("UserPromptSubmit", prompt="sağ ol"); o.satirlar = []
+    bekle(f"kapanmış iş sonraki turda sorulmaz ({soz})", not engel(o.dur("Hazır.")))
+o = Oturum(kok, "iddiasiz")
+o.komut("sed -i x", lambda: a_js.write_text("9"))
+o.dur("Bekliyorum.")
+bildirim(o)
+bekle("iddiasız ara durak değişikliği silmez", engel(o.dur()))
+
+with tempfile.TemporaryDirectory() as d:
+    kok = pathlib.Path(d); (kok / ".claude").mkdir()
+    ozgun = '{"hooks":{"PreToolUse":[],   "Stop":[]},"model":"x"}'
+    (kok / ".claude" / "settings.json").write_text(ozgun, encoding="utf-8")
+    calistir("--kur", d, "--silme"); calistir("--sok", d)
+    bekle("boş kanca listesi ve biçim aynen döner", ayardaki(kok) == ozgun)
 
 print(f"{sayi - len(hata)}/{sayi} geçti" + ("".join(f"\n- {h}" for h in hata)))
 sys.exit(1 if hata else 0)

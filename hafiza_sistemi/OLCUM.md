@@ -270,3 +270,11 @@ Gerçek kullanım: hata bağımsız bir Windows denemesinde bulundu; kendi testl
 - Gerçek Claude Code oturumunda denenmedi. Deneme listesi ve bilinen sınırlar OKU.md'de.
 
 Gerçek kullanım: parça parça düzeltmede her turda yeni kusur dışarıdan gelmişti; listeyi önce yazmak ve ikinci bir göze baktırmak aynı turda yakaladı. İkinci göz, benim ilk toplu düzeltmemin açtığı kaçakları da buldu.
+
+## Kat 14 · gerçek Windows oturumunun bulguları (2026-12-28)
+
+- Deneme listesinin 1, 2, 3, 5, 6, 7. maddeleri gerçek oturumda geçti, 4 denenemedi (ayrı bir ajanın koşusu, sürüm dd6f120).
+- Yeni hata: arka plan işi bitince gelen bildirim, o ana kadarki komut değişikliklerini unutturuyordu; testsiz "Bitti" sessizce geçiyordu. Artık defter yeni mesajda değil, sonuç söylenip kilitten geçince boşalıyor. Alt ajanın testsiz yazması ve `--sok`un biçimi bozması da düzeltildi.
+- Sahte olay 240/240. Bu düzeltmeler gerçek oturumda henüz denenmedi.
+
+Gerçek kullanım: en ağır hata örnek olaylarda hiç görünmedi; yalnız gerçek oturum gösterdi.

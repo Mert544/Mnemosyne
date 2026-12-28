@@ -345,7 +345,9 @@ def izle(olay):
     defter, onbellek = klasor / f"{oturum}.jsonl", klasor / f"{oturum}.onbellek"
     nabiz = klasor / f"{oturum}.nabiz"
     if ad == "UserPromptSubmit":
-        defter.write_text("", encoding="utf-8")  # boş defter: bu turda izleme açık
+        # Defter burada SİLİNMEZ: arka plan işi bitince gelen bildirim de bu kancayı çalıştırıyor.
+        # İş kapanınca (bkz. _kapat) boşaltılır.
+        defter.touch()  # dosya varsa: izleme açık
         _nabiz_temizle(nabiz)
         return
     arac, kimlik = olay.get("tool_name"), str(olay.get("tool_use_id", ""))
@@ -378,12 +380,14 @@ def izle(olay):
         girdi = olay.get("tool_input") or {}
         yol = str(girdi.get("file_path") or girdi.get("notebook_path") or "")
         if ad == "PostToolUse" and yol and not yol.lower().endswith(DUZ_METIN) and _projede(yol, olay):
-            _ekle(defter, {"duzenleme": simdi})
+            goreli = os.path.relpath(os.path.realpath(os.path.join(proje(olay), yol)), os.path.realpath(proje(olay)))
+            _ekle(defter, {"duzenleme": simdi, "yol": goreli.lower()})
         return
     if esitleme:
         return
-    # Alt ajanın testi ana kayıtta görünmez; başarılı denemeyi burada not et.
-    if ad == "PostToolUse" and olay.get("agent_id") is not None and DENEME.search(metin):
+    # Alt ajanın testi ana kayıtta görünmez, bildirimden önceki de yeni turda kaybolur:
+    # başarılı denemeyi burada not et. Arka plana atılan henüz bitmemiştir.
+    if ad == "PostToolUse" and DENEME.search(metin) and not (olay.get("tool_input") or {}).get("run_in_background"):
         _ekle(defter, {"deneme": simdi})
     try:
         bas, once = json.loads(once_yolu.read_text(encoding="utf-8"))
@@ -434,10 +438,14 @@ def komutla_degisen(olay):
     """Ajanın kendi komutlarıyla değişmiş ve hâlâ farklı duran dosyalar:
     (yollar, son değişiklik anı, uyarı)."""
     kok = proje(olay)
-    ilk, kesin, belirsiz, an, sure = {}, set(), set(), 0.0, False
+    ilk, kesin, belirsiz, duzenlenen, an, sure = {}, set(), set(), set(), 0.0, False
     for k in _satirlar(_oturum_defteri(olay)):
         if k.get("sure"):
             sure = True
+            continue
+        if "duzenleme" in k and "yol" in k:
+            duzenlenen.add(k["yol"])
+            an = max(an, k["duzenleme"])
             continue
         if not {"yol", "once", "an", "belirsiz"} <= k.keys():
             continue  # yarım ya da yabancı satır
@@ -452,7 +460,7 @@ def komutla_degisen(olay):
             return _ozet(os.path.join(kok, yol)) != ilk[yol]
         except OSError:
             return ilk[yol] is not None
-    degisen = sorted(a.lower() for a in kesin if farkli(a))
+    degisen = sorted({a.lower() for a in kesin if farkli(a)} | duzenlenen)
     supheli = sorted(a for a in belirsiz - kesin if farkli(a))
     uyarilar = []
     if sure:
@@ -557,12 +565,23 @@ def eksik_kanit(olay, kirmizi=False, disaridan=((), 0.0)):
     return None if denendi or bakildi else "dosya değişti ama ondan sonra test ya da deneme koşulmadı"
 
 
+def _kapat(olay):
+    """İş kapandı (sonuç söylendi ve kilit geçirdi): eski değişiklikler bir daha sorulmaz.
+    İddiasız bir ara durakta defter durur."""
+    soz = str(olay.get("last_assistant_message") or tur_oku(olay["transcript_path"])[1])
+    defter = _oturum_defteri(olay)
+    if defter.is_file() and (IDDIA.search(soz) or ACIK.search(soz) or ACIK_KANIT.search(soz)):
+        defter.write_text("", encoding="utf-8")
+
+
 def kanit_kontrolu(olay, kirmizi=False):
     if not olay.get("transcript_path"):
         return
     try:
         *disaridan, uyari = komutla_degisen(olay)
         eksik = eksik_kanit(olay, kirmizi, disaridan)
+        if not eksik or olay.get("stop_hook_active"):
+            _kapat(olay)
         if not eksik and uyari:
             yaz({"systemMessage": uyari})
             return
@@ -697,6 +716,12 @@ def _ayikla(veri):
     return veri
 
 
+def _yalin(veri):
+    """Boş kanca listeleri yokmuş gibi; karşılaştırma için."""
+    kancalar = {a: g for a, g in veri.get("hooks", {}).items() if g}
+    return {**{a: d for a, d in veri.items() if a != "hooks"}, **({"hooks": kancalar} if kancalar else {})}
+
+
 def kur(klasor, silme=False, sok=False):
     """Kilidi projeye takar ya da söker; öteki ayarlara ve kullanıcının dosyalarına dokunmaz."""
     kok = pathlib.Path(klasor)
@@ -725,7 +750,7 @@ def kur(klasor, silme=False, sok=False):
     if sok:
         if not liste.is_file() and not hedef.is_file() and not takili:
             return "Bekçi kurulu değil; dokunulmadı."
-        if veri == (eski or {}) and kayit["ayar"] is not None:
+        if _yalin(veri) == _yalin(eski or {}) and kayit["ayar"] is not None:
             ayar.write_bytes(kayit["ayar"].encode("utf-8"))  # kullanıcının dosyası harfi harfine
         elif not veri and kayit["ayar"] is None and not kayit.get("bilinmiyor"):
             ayar.unlink(missing_ok=True)
