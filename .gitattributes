@@ -1,0 +1,2 @@
+# Betikler Windows kopyasında da LF kalsın.
+*.sh text eol=lf

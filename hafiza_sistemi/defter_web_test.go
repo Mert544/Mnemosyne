@@ -37,7 +37,8 @@ func TestWebDefteriGoIleAyni(t *testing.T) {
 	if err != nil {
 		t.Skip(err)
 	}
-	m := string(ham)
+	// Windows kopyasında satır sonu CRLF olabilir; sayfa da dosyayı açarken bunu düzeltir.
+	m := strings.ReplaceAll(string(ham), "\r\n", "\n")
 	g, err := gunluk(m)
 	if err != nil {
 		t.Fatal(err)
