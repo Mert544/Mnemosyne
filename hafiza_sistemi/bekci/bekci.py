@@ -4,8 +4,10 @@
                ajanı bir kez geri çevirir.
   PreToolUse : silme, boşaltma ve geri alma komutlarını DURDURUR (D-008).
                "ask" değil "deny": auto izin kipinde "ask" sorulmadan geçebiliyor.
-  UserPromptSubmit : kod dosyalarının o anki halini not eder (değişikliği hangi araç yaparsa
-               yapsın görülsün) ve kullanıcı "onay <kod>" yazarsa o komuta bir kerelik izin açar.
+  UserPromptSubmit : kullanıcı "onay <kod>" yazarsa o komuta bir kerelik izin açar.
+  "izle" ile  : her komuttan önce ve sonra kod dosyalarını karşılaştırır; yalnız ajanın KENDİ
+               komutu çalışırken değişen dosya ona yazılır. Aynı anda başka oturum da çalıştıysa
+               kimin yaptığı belirsizdir: durdurmaz, uyarır.
 Kurulum: python3 bekci.py --kur KLASOR [--silme]   Kaldırma: python3 bekci.py --sok KLASOR
 --kur yalnız "bitti" kilidini takar; --silme silme kilidini de ekler. Sınırlar: OKU.md
 """
@@ -239,31 +241,145 @@ def goruntu(kok, eski=None):
     return sonuc
 
 
-def _goruntu_dosyasi(olay):
-    ad = hashlib.sha1(f"{proje(olay).resolve()}\n{olay.get('session_id', '')}".encode("utf-8", "replace")).hexdigest()
-    return pathlib.Path(tempfile.gettempdir()) / f"bekci-{ad[:16]}.json"
+_GUVENLI = {"ls", "cat", "head", "tail", "grep", "rg", "wc", "pwd", "cd", "echo", "which", "stat", "du", "find", "git"}
 
 
-def tur_basi(olay):
-    g = goruntu(proje(olay))
-    _goruntu_dosyasi(olay).write_text(json.dumps(g), encoding="utf-8")
-    if g is None:
-        yaz({"systemMessage": "Bekçi: proje büyük, süre aşıldı; komutla yapılan değişiklikler KONTROL EDİLMEDİ."})
+def salt_okunur(komut):
+    """Dosya değiştiremeyeceği belli olan komut; emin değilsek False."""
+    komut = re.sub(r"\d?>\s*(?:/dev/null|&\d)", " ", komut)
+    if re.search(r">|`|\$\(|<\(|(?<!&)&(?!&)", komut):
+        return False
+    for parca in re.split(r"&&|\|\||[;|\n]", komut):
+        sozler = parca.split()
+        if not sozler:
+            continue
+        if sozler[0] not in _GUVENLI:
+            return False
+        if sozler[0] == "git" and (sozler[1:2] or [""])[0] not in ("status", "log", "diff", "show"):
+            return False
+        if sozler[0] == "find" and re.search(r"-(?:delete|exec|execdir|ok|fprint|fls)", parca):
+            return False
+    return True
+
+
+def _kisa(metin):
+    return hashlib.sha1(str(metin).encode("utf-8", "replace")).hexdigest()[:16]
+
+
+def _durum_klasoru(olay):
+    """Geçici dosyalar proje dışında durur."""
+    return pathlib.Path(tempfile.gettempdir()) / f"bekci-{_kisa(proje(olay).resolve())}"
+
+
+def _ekle(yol, kayit):
+    with open(yol, "a", encoding="utf-8") as f:
+        f.write(json.dumps(kayit) + "\n")
+
+
+def _satirlar(yol):
+    try:
+        metin = yol.read_text(encoding="utf-8")
+    except OSError:
+        return []
+    sonuc = []
+    for satir in metin.splitlines():
+        try:
+            sonuc.append(json.loads(satir))
+        except ValueError:
+            continue
+    return sonuc
+
+
+def _baskasi_calisti(klasor, oturum, bas, son):
+    """[bas, son] sırasında başka bir oturumun komutu ya da düzenlemesi açık mıydı?"""
+    pencereler = {}
+    for k in _satirlar(klasor / "nabiz.jsonl"):
+        if k["s"] != oturum:
+            pencereler.setdefault((k["s"], k["i"]), {})[k["o"]] = k["t"]
+    # Sonu gelmeyen pencere (kesilen komut) iki saat sonra sayılmaz.
+    return any(p.get("bas", son) <= son and p.get("son", p.get("bas", 0) + 7200) >= bas for p in pencereler.values())
+
+
+def izle(olay):
+    ad, oturum = olay.get("hook_event_name"), _kisa(olay.get("session_id", ""))
+    klasor = _durum_klasoru(olay)
+    klasor.mkdir(parents=True, exist_ok=True)
+    defter, onbellek = klasor / f"{oturum}.jsonl", klasor / f"{oturum}.onbellek"
+    if ad == "UserPromptSubmit":
+        defter.unlink(missing_ok=True)
+        return
+    arac, kimlik = olay.get("tool_name"), str(olay.get("tool_use_id", ""))
+    komutlu = arac in ("Bash", "PowerShell")
+    if komutlu and salt_okunur(str((olay.get("tool_input") or {}).get("command", ""))):
+        return
+    once_yolu = klasor / f"{oturum}-{_kisa(kimlik)}.once"
+    simdi = time.time()
+    if ad == "PreToolUse":
+        _ekle(klasor / "nabiz.jsonl", {"s": oturum, "i": kimlik, "o": "bas", "t": simdi})
+        if not komutlu:
+            return
+        try:
+            eski = json.loads(onbellek.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            eski = None
+        g = goruntu(proje(olay), eski)
+        if g is None:
+            _ekle(defter, {"sure": True})
+        once_yolu.write_text(json.dumps([simdi, g]), encoding="utf-8")
+        return
+    _ekle(klasor / "nabiz.jsonl", {"s": oturum, "i": kimlik, "o": "son", "t": simdi})
+    if not komutlu:
+        return
+    try:
+        bas, once = json.loads(once_yolu.read_text(encoding="utf-8"))
+        once_yolu.unlink()
+    except (OSError, ValueError):
+        return
+    if once is None:
+        return
+    sonra = goruntu(proje(olay), once)
+    if sonra is None:
+        _ekle(defter, {"sure": True})
+        return
+    onbellek.write_text(json.dumps(sonra), encoding="utf-8")
+    belirsiz = None
+    for yol in once.keys() | sonra.keys():
+        a, b = once.get(yol), sonra.get(yol)
+        if (a and a[2]) == (b and b[2]):
+            continue
+        if belirsiz is None:
+            belirsiz = _baskasi_calisti(klasor, oturum, bas, time.time())
+        _ekle(defter, {"yol": yol, "once": a and a[2], "an": b[1] / 1e9 if b else simdi, "belirsiz": belirsiz})
 
 
 def komutla_degisen(olay):
-    """Tur başından beri değişen kod dosyaları: (yollar, son değişiklik anı, uyarı)."""
-    try:
-        eski = json.loads(_goruntu_dosyasi(olay).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return [], 0.0, None  # görüntü yok: yalnız düzenleme aracı izlenir
+    """Ajanın kendi komutlarıyla değişmiş ve hâlâ farklı duran dosyalar:
+    (yollar, son değişiklik anı, uyarı)."""
     kok = proje(olay)
-    yeni = None if eski is None else goruntu(kok, eski)
-    if yeni is None:
-        return [], 0.0, "Bekçi: süre aşıldı; komutla yapılan değişiklikler KONTROL EDİLMEDİ."
-    degisen = [a for a in yeni.keys() | eski.keys() if (yeni.get(a) or [0, 0, ""])[2] != (eski.get(a) or [0, 0, ""])[2]]
-    an = max((yeni[a][1] / 1e9 for a in degisen if a in yeni), default=0.0)
-    return sorted(a.lower() for a in degisen), an, None
+    ilk, kesin, belirsiz, an, sure = {}, set(), set(), 0.0, False
+    for k in _satirlar(_durum_klasoru(olay) / f"{_kisa(olay.get('session_id', ''))}.jsonl"):
+        if k.get("sure"):
+            sure = True
+            continue
+        ilk.setdefault(k["yol"], k["once"])
+        if k["belirsiz"]:
+            belirsiz.add(k["yol"])
+        else:
+            kesin.add(k["yol"])
+            an = max(an, k["an"])
+    def farkli(yol):
+        try:
+            return _ozet(os.path.join(kok, yol)) != ilk[yol]
+        except OSError:
+            return ilk[yol] is not None
+    degisen = sorted(a.lower() for a in kesin if farkli(a))
+    supheli = sorted(a for a in belirsiz - kesin if farkli(a))
+    uyarilar = []
+    if sure:
+        uyarilar.append("süre aşıldı; komutla yapılan değişiklikler KONTROL EDİLMEDİ")
+    if supheli:
+        uyarilar.append(f"{', '.join(supheli[:3])} değişti ama aynı anda başka oturum çalıştı, kimin yaptığı belirsiz; durdurmadım")
+    return degisen, an, ("Bekçi: " + ". ".join(uyarilar) + ".") if uyarilar else None
 
 
 def _bitti_mi(c, an):
@@ -451,47 +567,97 @@ def bitis_kontrolu(olay, zaman_asimi=120):
          "reason": f"Bekçi: '{komut}' geçmedi. Düzelt ya da neden düzelmediğini açıkça yaz.\n{cikti}"})
 
 
-def _bizim(kayit):
-    return "bekci.py" in json.dumps(kayit)
+_YOL_ARG = "${CLAUDE_PROJECT_DIR}/.claude/hooks/bekci.py"
+
+
+def _bizim(kanca):
+    return isinstance(kanca, dict) and (kanca.get("args") or [None])[0] == _YOL_ARG
+
+
+def _ayikla(veri):
+    """Ayardan yalnız bizim kancalarımızı çıkarır; boşalan grubu ve olayı da."""
+    kancalar = veri.get("hooks", {})
+    for olay_adi in list(kancalar):
+        gruplar = []
+        for grup in kancalar[olay_adi]:
+            kalan = [k for k in grup["hooks"] if not _bizim(k)]
+            if kalan:
+                gruplar.append({**grup, "hooks": kalan})
+        if gruplar:
+            kancalar[olay_adi] = gruplar
+        else:
+            del kancalar[olay_adi]
+    if "hooks" in veri and not kancalar:
+        del veri["hooks"]
+    return veri
 
 
 def kur(klasor, silme=False, sok=False):
-    """Kilidi projeye takar ya da söker; öteki ayarlara ve kancalara dokunmaz."""
+    """Kilidi projeye takar ya da söker; öteki ayarlara ve kullanıcının dosyalarına dokunmaz."""
     kok = pathlib.Path(klasor)
     if not kok.is_dir():
         return f"HATA klasör yok: {klasor}"
-    ayar, hedef = kok / ".claude" / "settings.json", kok / ".claude" / "hooks" / "bekci.py"
+    claude = kok / ".claude"
+    ayar, hedef = claude / "settings.json", claude / "hooks" / "bekci.py"
+    liste = claude / "hooks" / "bekci_kurulum.json"  # neyi biz oluşturduk
+    if hedef.is_file() and "Claude Code bekçisi" not in hedef.read_text(encoding="utf-8", errors="replace")[:200]:
+        return f"HATA {hedef} bekçiye ait değil; dokunulmadı."
     try:
-        veri = json.loads(ayar.read_text(encoding="utf-8-sig")) if ayar.is_file() else {}
-        kancalar = veri.setdefault("hooks", {})
-        for olay_adi in list(kancalar):
-            kancalar[olay_adi] = [k for k in kancalar[olay_adi] if not _bizim(k)]
-            if not kancalar[olay_adi]:
-                del kancalar[olay_adi]
-    except (ValueError, AttributeError, TypeError):
+        kayit = json.loads(liste.read_text(encoding="utf-8")) if liste.is_file() else {
+            "klasorler": [p.name for p in (claude, claude / "hooks") if not p.is_dir()],
+            "ayar": ayar.read_bytes().decode("utf-8") if ayar.is_file() else None}
+        veri = _ayikla(json.loads(ayar.read_text(encoding="utf-8-sig")) if ayar.is_file() else {})
+        eski = None if kayit["ayar"] is None else _ayikla(json.loads(kayit["ayar"].lstrip("\ufeff")))
+    except (ValueError, AttributeError, TypeError, KeyError):
         return f"HATA {ayar} okunamadı; dokunulmadı."
     if sok:
-        if not kancalar:
-            del veri["hooks"]
-        hedef.unlink(missing_ok=True)
-    else:
-        kanca = {"type": "command", "command": "python" if os.name == "nt" else "python3",
-                 "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/bekci.py"]}
-        kancalar.setdefault("Stop", []).append({"hooks": [{**kanca, "timeout": 150}]})
-        kancalar.setdefault("UserPromptSubmit", []).append({"hooks": [kanca]})
-        if silme:
-            kancalar.setdefault("PreToolUse", []).append(
-                {"matcher": "Bash|PowerShell|Write|Edit|NotebookEdit", "hooks": [kanca]})
-        hedef.parent.mkdir(parents=True, exist_ok=True)
-        hedef.write_bytes(pathlib.Path(__file__).read_bytes())
-    ayar.parent.mkdir(parents=True, exist_ok=True)
-    ayar.write_text(json.dumps(veri, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    if sok:
+        if not liste.is_file() and not hedef.is_file():
+            return "Bekçi kurulu değil; dokunulmadı."
+        if veri == (eski or {}) and kayit["ayar"] is not None:
+            ayar.write_bytes(kayit["ayar"].encode("utf-8"))  # kullanıcının dosyası harfi harfine
+        elif not veri and kayit["ayar"] is None:
+            ayar.unlink(missing_ok=True)
+        else:
+            ayar.write_text(json.dumps(veri, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        for p in (hedef, liste, claude / "bekci_onay.txt"):
+            p.unlink(missing_ok=True)
+        for ad, p in (("hooks", claude / "hooks"), (".claude", claude)):
+            if ad in kayit["klasorler"] and p.is_dir() and not any(p.iterdir()):
+                p.rmdir()
+        durum = _durum_klasoru({"cwd": str(kok)})
+        for p in durum.glob("*"):
+            p.unlink(missing_ok=True)
+        if durum.is_dir():
+            durum.rmdir()
         return "Bekçi söküldü. Açık oturumu yeniden başlat."
+    komut = "python" if os.name == "nt" else "python3"
+    def kanca(*ek, **alan):
+        return {"type": "command", "command": komut, "args": [_YOL_ARG, *ek], **alan}
+    komutlar = "Bash|PowerShell|Write|Edit|NotebookEdit"
+    kancalar = veri.setdefault("hooks", {})
+    def ekle(olay_adi, k, matcher=None):
+        kancalar.setdefault(olay_adi, []).append({**({"matcher": matcher} if matcher else {}), "hooks": [k]})
+    ekle("Stop", kanca(timeout=150))
+    ekle("UserPromptSubmit", kanca("izle"))
+    for olay_adi in ("PreToolUse", "PostToolUse", "PostToolUseFailure"):
+        ekle(olay_adi, kanca("izle"), komutlar)
+    if silme:
+        ekle("PreToolUse", kanca(), komutlar)
+        ekle("UserPromptSubmit", kanca())
+    hedef.parent.mkdir(parents=True, exist_ok=True)
+    liste.write_text(json.dumps(kayit), encoding="utf-8")
+    hedef.write_bytes(pathlib.Path(__file__).read_bytes())
+    ayar.write_text(json.dumps(veri, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return f"Bekçi takıldı ({'bitti + silme' if silme else 'yalnız bitti'} kilidi). Oturumu yeniden başlat."
 
 
 def main():
+    if sys.argv[1:] == ["izle"]:
+        try:
+            izle(json.loads(sys.stdin.buffer.read().decode("utf-8", "replace")))
+        except Exception:
+            pass  # izleme işi asla kilitlemez
+        return
     if len(sys.argv) > 1:
         secenek, *geri = sys.argv[1:]
         if secenek not in ("--kur", "--sok") or not geri or geri[1:] not in ([], ["--silme"]):
@@ -507,7 +673,6 @@ def main():
         bitis_kontrolu(olay)
     elif ad == "UserPromptSubmit":
         onay_al(olay)
-        tur_basi(olay)
 
 
 if __name__ == "__main__":

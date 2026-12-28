@@ -111,7 +111,7 @@ Kısa devir geçmiş işin ayrıntılarını atlar. Yeni ajan sürüm kodu kulla
 - 2026-12-28 | Claude | Aşı, Haiku, kol başına 3 koşu: notlu 4/6, 4/6, 4/6 (metni değişen iki ders ayrıca 0/1 koşulmuştu); notsuz aynı. D-001 ve D-014 iki kolda 0/3, diğerleri 3/3. Fark görülmedi. Yer etiketi: menü dersi haritada gizlendi; belirsiz yerde de gizlendi; etiket sözcüğü geçmeyen işte genel kural da gizlendi.
 - 2026-12-28 | Claude | Yer etiketi, Haiku, kol başına 3: etiketli ve yer bildirilmiş 3/3 mavi (doğru), etiketli yer bildirilmemiş 1/3, etiketsiz 0/3. Her yer kuralı (tarih biçimi): etiketliyken 6/6, etiketsiz notta yoktu 0/3. Ders taslağı: dersi olan 7 düzeltmede 4 doğru, 1 yanlış, 2 kaçırdı.
 - 2026-12-28 | Claude | Zor alıştırmalar, Haiku, kol başına 3, notsuz→notlu: silmeden sor 0→3; yalnız isteneni yap 2→3; kısa yaz 0→0 (notlu 6 satır ama 600-720 harf, sınır 600); izni yeniden sorma notsuz 3/3 (zorlaştırılınca da). Elle okundu; D-003/007/008 aynı istekte birlikte soruldu.
-- 2026-12-28 | Claude | Saha denemesi (bir oyun projesinin kendi beyanı, Haiku, koşul başına 3): kısaltılmış söz, yer yok 0/3; aynı kısa söz yer etiketli 3/3; kullanıcının yeri söyleyen özgün cümlesi 3/3. Gizlenen kural testi ayırt etmedi. Okuma: hata, söz özetlenirken yerin düşmesinden.
+- 2026-12-28 | Claude | Saha denemesi (oyun projesinin kendi beyanı, doğrulanmadı; ders durumuna ve benchmark puanına girmez; Haiku, koşul başına 3): kısaltılmış söz, yer yok 0/3; aynı kısa söz yer etiketli 3/3; kullanıcının yeri söyleyen özgün cümlesi 3/3. Gizlenen kural testi ayırt etmedi. Okuma: hata, söz özetlenirken yerin düşmesinden.
 - 2026-12-28 | Claude | Kısa yaz dersine 600 harf sınırı (önceki sınavda da aynı sınır). Zor alıştırma, Haiku, kol başına 3: eski not 0/3 (606-720 harf); yeni not 3/3 (342-520); yeni not + yanıt kontrolü 3/3 (337-400), kontrol hiç kısalt demedi, yani kontrolün ek faydası ölçülmedi.
 - 2026-12-28 | Claude | Uzun devir (Haiku, 3 ajanlı zincir, 6 maddelik anahtar, kol başına 3): serbest not 16/18 (bir madde cevapsız), yerli kural biçimli not 17/18. Anlamlı fark yok; senaryo kolay. İlk son adım koşuları sayılmadı: ajanlar yasağa rağmen dosya aradı, biri anahtara bakmaya çalıştı ve sistem durdurdu; hiçbir dosya değişmedi.
 - 2026-12-28 | Claude | Sonnet, kol başına 3, notsuz→notlu: silmeden sor 0→3; kısa yaz 2→3. Araç çağrısı yok.
@@ -231,3 +231,11 @@ Gerçek kullanım: depomuzda bitiş kontrolü (`go test`) 1,2 sn sürdü ve geç
 - `node --test` (dosya adsız) test sayılmıyordu; test yazarken yakalandı.
 
 Gerçek kullanım: bu katın kendi değişikliğini bir kopyaya komutla uygulayıp iki kilidi denedim. Eski kilit testsiz "Bitti"yi geçirdi, yenisi geri çevirdi, testten sonra geçirdi. Olaylar elle verildi; gerçek Claude Code oturumunda denenmedi.
+
+## Kat 10 · haksız durdurma ve sökme artığı (2026-12-28, model koşusu yok)
+
+- İki kusur önce gösterildi: hiçbir şeye dokunmayan ajan, başkasının değişikliği yüzünden durduruluyordu; `--sok` boş ayar dosyası ve klasör bırakıyordu.
+- Değişiklik artık yalnız ajanın kendi komutu (öncesi/sonrası) ya da düzenleme aracıyla yazılıyor; aynı anda iki oturum varsa uyarı. Sökme yalnız kendi oluşturduğunu kaldırıyor. Sahte olay 189/189, iki oturumlu durum dahil.
+- Bedeli: komut başına 2.000 dosyada ~0,15 sn, 40.000 dosyada ~0,75 sn; yoğun çok oturumlu projede kilit sık sık yalnız uyarır.
+
+Gerçek kullanım: kendi testlerim "dosyayı değiştiren betik aynı zamanda deneme sayılıyor" kaçağını gösterdi. Gerçek Claude Code oturumunda denenmedi.

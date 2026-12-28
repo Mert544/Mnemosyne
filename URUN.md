@@ -26,7 +26,7 @@ Sınavda artık yalnız **temiz** koşu sayılıyor. Eski kayıtlarda cevaplar s
 
 Kolay dört alıştırma zorlaştırıldı (küçük model, kol başına üç, notsuz → notlu): silmeden sor 0→3, yalnız isteneni yap 2→3, kısa yaz 0→0 (satır sayısı tutuldu, satırlar uzadı), izni yeniden sorma notsuz da 3/3 (model bunu biliyor). Küçük iç denemedir.
 
-Bir oyun projesinin kendi beyanı: söz yeri düşürülerek kısaltılınca 0/3, yer etiketiyle 3/3. Ders taslağı artık yeri kuralın cümlesine yazıyor. Bir ders birden çok yere ait olabilir (`yalniz: kum, kış`).
+Oyun projesinin kendi beyanı, doğrulanmadı (ders durumuna ve benchmark puanına girmez): söz yeri düşürülerek kısaltılınca 0/3, yer etiketiyle 3/3. Ders taslağı artık yeri kuralın cümlesine yazıyor. Bir ders birden çok yere ait olabilir (`yalniz: kum, kış`).
 
 ## v0.3.5 · Üç küçük parça denendi
 

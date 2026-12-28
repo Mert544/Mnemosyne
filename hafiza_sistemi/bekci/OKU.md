@@ -22,7 +22,7 @@ Kanıt kontrolü (2026-12-25): `bekci_deneme` gerçek oturumunda kanıtsız "Bit
 | Silme kilidini kapat | `python3 bekci.py --kur PROJE` |
 | Hepsini geri al | `python3 bekci.py --sok PROJE` |
 
-Komut `bekci.py` dosyasını `PROJE/.claude/hooks/` altına kopyalar ve `.claude/settings.json` içine yalnız kendi satırlarını yazar; öteki ayarlar kalır (dosya yeniden biçimlenir). Sonra oturumu yeniden başlat. Windows'ta `python` yaz. Elle kurmak için: `settings-ornek.json`.
+Komut `bekci.py` dosyasını `PROJE/.claude/hooks/` altına kopyalar ve `.claude/settings.json` içine yalnız kendi satırlarını yazar. `--sok` yalnız bekçinin oluşturduklarını kaldırır; ayar dosyan sonradan değişmediyse eski haline harfi harfine döner. `.claude/hooks/bekci.py` senin kendi dosyansa dokunmaz. Sonra oturumu yeniden başlat. Windows'ta `python` yaz. Elle kurmak için: `settings-ornek.json`.
 
 Testi tanıtmak istersen proje köküne `bekci.json` koy. Dosya yoksa yalnız "yaptın mı, göster" kontrolü çalışır.
 
@@ -40,11 +40,11 @@ Büyük projede her bitişte bütün testler koşmasın; yalnız ilgili olanı y
 Düzeltmeyi kanıtlamak da tek testle olur: `mnemosyne --kirmizi "node --test sepet.test.js" --dosya sepet.js` (küçük bir JavaScript örneğinde denendi).
 
 ## Sınırlar
-- Değişikliği iki yoldan görür: düzenleme aracı ve tur başındaki dosya görüntüsü (komutla, betikle, alt ajanla yapılan değişiklik de). Görüntü `--kur` ile takılan tur başı kancasını ister; eski kurulumda `--kur` komutunu yeniden çalıştır.
-- Görüntü yalnız kod uzantılarına bakar (`.json`, `.yaml` gibi ayar dosyalarına bakmaz), git'in yok saydığı dosyaları ve `node_modules`, `dist`, `build` gibi klasörleri atlar.
-- Tur sürerken sizin yaptığınız kod değişikliği de ajana yazılır. Tur başı kancası çalışmadan açılan turda eski görüntü kalır.
-- Görüntü 5 saniyeyi aşarsa (`BEKCI_SURE`) kilitlemez, "KONTROL EDİLMEDİ" diye uyarır. Ölçüm (her biri 6 KB, disk önbelleği sıcak): 40.000 dosyada tur başı 0,7 sn, bitiş 0,3 sn.
-- Kanıt kontrolü kaçırır: listedeki sözler dışındaki iddialar, ilgisiz bir betiği koşmak, ekranı görünen `.js`/`.py` değişikliği (test yeter sayılır). Alt ajanın koştuğu testi saymaz. Koşunun sonucunu okumaz; yalnız hata vermediğine bakar.
+- Komutla yapılan değişikliği ajana yalnız kanıt varsa yazar: ajanın kendi komutunun hemen öncesi ve sonrası karşılaştırılır. Salt okunur olduğu belli komutlar (`ls`, `cat`, `grep`, `git status` gibi) atlanır. Arka plana atılan komutun sonradan yaptığı değişiklik görülmez.
+- Aynı klasörde başka bir oturumun komutu ya da düzenlemesi aynı ana denk geldiyse durdurmaz, "kimin yaptığı belirsiz" diye uyarır. Çok oturumlu yoğun projede kilit bu yüzden sık sık yalnız uyarır. Bekçisiz bir oturumun ya da elle düzenleyen kişinin değişikliği, ajanın komutuna denk gelirse ajana yazılır.
+- Yalnız kod uzantılarına bakar (`.json`, `.yaml` gibi ayar dosyalarına bakmaz), git'in yok saydığı dosyaları ve `node_modules`, `dist`, `build` gibi klasörleri atlar.
+- Süre (her biri 6 KB, disk önbelleği sıcak): komut başına 2.000 dosyada yaklaşık 0,15 sn, 40.000 dosyada 0,75 sn (ilk komut 1,1 sn). Görüntü 5 saniyeyi aşarsa (`BEKCI_SURE`) kilitlemez, "KONTROL EDİLMEDİ" diye uyarır.
+- Kanıt kontrolü kaçırır: listedeki sözler dışındaki iddialar, ilgisiz bir betiği koşmak (dosyayı `python x.py` ile değiştiren komut deneme de sayılır), ekranı görünen `.js`/`.py` değişikliği (test yeter sayılır). Alt ajanın koştuğu testi saymaz. Koşunun sonucunu okumaz; yalnız hata vermediğine bakar.
 - Onay taklidi denetimi tam onay dosyası yoluna, `onay_al(` çağrısına/importuna, sahte `UserPromptSubmit` olayına ve onay dosyasına yazan komutlara bakar; `grep`, `git log` gibi salt okunur kullanımlar ve adı benzeyen başka dosyalar serbesttir. Metni parçalayarak ya da bir betik dosyası yazıp koşarak yine aşılabilir.
 - Zaman aşımında süreç ağacı kapatılır; ama POSIX'te yeni oturuma/grupa kaçan (`setsid`), Windows'ta ağaçtan kopan süreçler kalabilir.
 - Onay kapısı kazaya karşıdır, kötü niyete karşı değil: ajan `bekci.py` ya da `settings.json` dosyasını değiştirirse kapı kalkar.
