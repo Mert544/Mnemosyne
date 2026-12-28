@@ -35,6 +35,7 @@ type ayar struct {
 	bekleyen, karne, devirKarti                                                                bool
 	asi, asiKarne                                                                              bool
 	asiPuanla                                                                                  string
+	kirmizi, dosya                                                                             string
 	teslim, kabul, bul, surum, ders, ihlal, ajan, uyari, modul, alt, kok                       string
 	kaydet, buKez, aciklama                                                                    int
 }
@@ -99,6 +100,8 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 	f.BoolVar(&a.asi, "asi", false, "Derslerin kısa denemelerini sor (ölçütsüz)")
 	f.StringVar(&a.asiPuanla, "asi-puanla", "", "Deneme cevaplarını puanla ve kaydet (- ile girdiden)")
 	f.BoolVar(&a.asiKarne, "asi-karne", false, "Ders başına notlu ve notsuz deneme sonucu")
+	f.StringVar(&a.kirmizi, "kirmizi", "", "Test komutu: düzeltme olmadan gerçekten kalıyor mu? (--dosya ile)")
+	f.StringVar(&a.dosya, "dosya", "", "--kirmizi için düzeltmeyi içeren dosyalar, virgülle")
 	f.StringVar(&a.kok, "kok", "", "Proje veya Mnemosyne defterinin yolu")
 	if err := f.Parse(args); err != nil {
 		return a, err
@@ -183,6 +186,11 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 			return a, errors.New("Plan için geçerli bir sürüm kodu gerekli.")
 		}
 		return a, izin("plan", "surum", "json")
+	case varlar["kirmizi"] || varlar["dosya"]:
+		if strings.TrimSpace(a.kirmizi) == "" || strings.TrimSpace(a.dosya) == "" || varlar["kok"] {
+			return a, errors.New(`--kirmizi "test komutu" --dosya "duzelttigin.go" biçiminde kullan.`)
+		}
+		return a, izin("kirmizi", "dosya")
 	case a.asi:
 		return a, izin("asi", "json")
 	case a.asiKarne:
@@ -371,6 +379,19 @@ func baslat() int {
 			return 1
 		}
 		fmt.Println(m)
+		return 0
+	}
+	// Kanıt, defterde değil çağrının yapıldığı projede koşar.
+	if a.kirmizi != "" {
+		m, tamam, hata := kirmiziKanit(".", a.kirmizi, a.dosya)
+		if hata != nil {
+			fmt.Fprintln(os.Stderr, "HATA", hata)
+			return 2
+		}
+		fmt.Println(m)
+		if !tamam {
+			return 1
+		}
 		return 0
 	}
 	if !a.versiyon {

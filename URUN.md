@@ -20,6 +20,8 @@ Hatırla, düzeltmeyi denenebilir bir duruma çevirir. Devret, devralan ajana ç
 
 İlk puanlama "mavi" denemesini yanlışlıkla geçirmişti; cevaplar elle okununca ölçüt düzeltildi ve o iki cevap teste eklendi.
 
+**İkinci adım:** İlk maddeyi nota bırakmak yerine programa verdik: `--kirmizi` testi düzeltmesiz de koşuyor. Depodaki gerçek bir örnekte (yukarıdaki ölçüt düzeltmesi) yeni testin düzeltme olmadan kaldığını gösterdi, ilgisiz bir testi ise `BOŞ TEST` diye yakaladı. Komutu ajanın çalıştırması hâlâ nota bağlı; bunu zorlayan bir kilit yok. “Mavi” örneği için henüz otomatik kontrol yok.
+
 ## v0.3.3.2 · Tamirler pakete girdi
 
 `main`'de olup v0.3.3.1 paketinde olmayan 28 Aralık tamirleri (sekiz kod bulgusu, Windows kayıt ve harita yazımı, üçüncü tarama) ve ders kapsamı, hata türleri, devir becerisi güncellemeleri pakete girdi. Yeni özellik eklenmedi. Güncel dosyalardaki özel proje adı ve kullanıcı alıntıları çıkarıldı; eski paketlerde ve git geçmişinde durmaya devam eder.

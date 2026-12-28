@@ -505,6 +505,9 @@ func devralRaporu() (rapor, string, []string, error) {
 	if err != nil {
 		return rapor{}, "", nil, err
 	}
+	if slices.Contains(kodlar, "D-001") {
+		uyari += "\nKanıt: test yazdıysan `--kirmizi \"test komutu\" --dosya DOSYA` ile düzeltme yokken kaldığını göster."
+	}
 	return r, not + uyari, kodlar, nil
 }
 

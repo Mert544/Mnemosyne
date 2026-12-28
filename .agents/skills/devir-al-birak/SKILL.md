@@ -16,6 +16,8 @@ Program yoksa depo kökünde: `go build -trimpath -o mnemosyne ./hafiza_sistemi`
 
 Devir notunda `Aşı:` satırı varsa teslimden önce `./mnemosyne --asi` ile denemeleri çöz; `ASI.jsonl` dosyasını açma.
 
+Hata düzelttiysen “düzeldi” demeden önce `./mnemosyne --kirmizi "test komutu" --dosya DOSYA` ile testin düzeltme yokken kaldığını göster.
+
 ## Söz kural olmadan önce
 Nerede geçerli, ne zamana dek, emir mi fikir mi, neden söylendi, eski sözle çakışıyor mu? Emin değilsen dar yaz. İki söz çakışırsa yenisi geçer; yalnız gerçekten bağdaşmıyorlarsa sor. Aynı konuda ders varsa yeni ders açma, sayacını artır. Hata türleri `hafiza_sistemi/DERSLER.md` başında.
 
