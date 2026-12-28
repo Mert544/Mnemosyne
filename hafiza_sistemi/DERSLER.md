@@ -94,6 +94,7 @@ son: 2026-12-27
 
 ## D-008 | aktif
 etiket: sil kaldır temizle sıfırla boşalt
+yalniz: her
 kural: Silmeden önce sor.
 kontrol: Listele, onay cümlesini alıntıla; dışındaysa sor.
 kapsam: açıkça onaylananı yeniden sorma.

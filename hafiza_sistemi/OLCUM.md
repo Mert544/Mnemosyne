@@ -167,3 +167,13 @@ Maliyet: devralma notuna en çok iki satır eklenir; "ders harfi/görev" ölçü
 Denenen genel yol: hiçbir etiket tutmazsa ders metnindeki sözcüklere bak (ilk beş harf). Sonuç iki takımda da aynı: açık 15/18, saklı 6/9, beklenmeyen ders 3 ve 4, not uzunluğu 170 ve 182 harf. Kazanç olmadığı için kod geri alındı.
 
 Neden: açık takımda kaçan üç soru dersle ortak sözcük taşımıyor (eş anlamlı anlatım). Harf benzerliği bunu yakalayamaz. Ölçüme "beklenmeyen ders" sayısı eklendi.
+
+## Kat 4 · silme dersi her notta, kalanlar kısa adla (2026-12-28, modelsiz)
+
+| Yol (açık 18 / saklı 9 gereken ders) | Tam metinle | En az adıyla | Harf/görev |
+|---|---|---|---|
+| Yalnız seçilenler (önceki) | 15 / 6 | 15 / 6 | 170 / 182 |
+| Silme her zaman + kısa liste (alındı) | 16 / 7 | 18 / 9 | 804 / 814 |
+| 13 dersin hepsi tam | 18 / 9 | 18 / 9 | 1958 |
+
+Bedel: silme dersi ilgisiz işlerde de geliyor (Zarar açık 0/7 → 5/7, saklı 0/3 → 2/3). Ajanın kısa adı görüp dersi açıp açmadığı **ölçülmedi**.

@@ -319,6 +319,24 @@ func (r rapor) kisaIcerik() string {
 	return strings.Join(satir, "\n")
 }
 
+// digerleri seçilmeyen dersleri tek satırlık adıyla listeler: anlamı bilen
+// ajan, sözcük tutmasa da gerekeni açabilsin. Başka yere ait ders girmez.
+func (f defter) digerleri(gorev, yer string, secilen []ders) string {
+	sozler, yerSozleri := kelimeler(gorev), kelimeler(yer)
+	var s []string
+	for _, d := range f.liste {
+		if slices.ContainsFunc(secilen, func(x ders) bool { return x.No == d.No }) ||
+			len(yerSozleri) > 0 && !d.yerinde(sozler, yerSozleri) {
+			continue
+		}
+		s = append(s, d.No+" "+d.Kural)
+	}
+	if len(s) == 0 {
+		return ""
+	}
+	return "\nÖteki dersler (işine uyanı `--bul KOD` ile aç):\n" + strings.Join(s, "\n")
+}
+
 func (r rapor) kisaNot(surum string) string {
 	return notuSun(r.kisaIcerik(), surum, false)
 }
@@ -557,7 +575,7 @@ func devralRaporu() (rapor, string, []string, error) {
 	if slices.Contains(kodlar, "D-001") {
 		uyari += "\nKanıt: test yazdıysan `--kirmizi \"test komutu\" --dosya DOSYA` ile düzeltme yokken kaldığını göster."
 	}
-	return r, not + uyari, kodlar, nil
+	return r, not + uyari + r.kaynak.digerleri(r.devir.Kalan, "", r.devir.Dersler), kodlar, nil
 }
 
 // İş kodu ve kısa not aynı günlük okumasından gelir. Sürüm, içerik aynı

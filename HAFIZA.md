@@ -118,3 +118,4 @@
 - 2026-12-28 | Claude | Modelsiz ölçüm takımı ve ilk iyileştirme katı: açık takımda hatırlama 10/14→14/14, devir 4/7→7/7; sürüm duyurusu geri alındı [D-001] | Modelli temiz sınav için onay bekle; sonraki katı --olcut ile ölç
 - 2026-12-28 | Claude | Temiz sınav küçük modelle koşuldu: silme ve kısa yazı notla 0/3→3/3; sınır dersi 1/3; alanlı devirde karar yapılmış gibi aktarıldı [D-001] | Sıradaki kat: devirde karar ile yapılanı ayır, --olcut ile ölç
 - 2026-12-28 | Claude | Devirde karar, yapılan ve denenen ayrıldı; yeni sorularda devir açık 8/15→15/15, saklı 4/10→10/10 [D-001] [denendi: go test geçti; --olcut iki takım] | Hatırlamadaki yeni kaçırmalar; modelli zincirle davranış ölçülmedi
+- 2026-12-28 | Claude | Silme dersi her notta tam, öteki dersler kısa adla; gereken ders notta açık 18/18, saklı 9/9; ilgisiz işte silme dersi de geliyor [D-001] [denendi: go test geçti; --olcut iki takım] | Ajanın kısa addan dersi açtığı modelli koşuyla ölçülmedi

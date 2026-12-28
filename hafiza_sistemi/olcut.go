@@ -36,6 +36,59 @@ type olcutPuani struct {
 	Not     int    // görev başına ortalama ders metni, harf
 	Fazla   int    // beklenmeyen ama gelen ders sayısı
 	Kacan   []string
+	Yollar  [3]yolPuani // seçilenler; silme + kısa liste; hepsi tam
+}
+
+// yolPuani notun nasıl kurulacağını karşılaştırır. Kısa adı listelenen dersi
+// ajanın açıp açmadığı modelsiz görülemez.
+type yolPuani struct {
+	Tam, Gorunur, Harf, Yasak int // gereken ders tam / en az adıyla; harf toplamı; tam gelen yasak
+}
+
+func (p *olcutPuani) yollariOlc(f defter, q olcutSorusu, secilen []ders) {
+	yer, sozler := kelimeler(q.Yer), kelimeler(q.Gorev)
+	var yerde []ders
+	for _, d := range f.liste {
+		if len(yer) == 0 || d.yerinde(sozler, yer) {
+			yerde = append(yerde, d)
+		}
+	}
+	silmeli := slices.Clone(secilen)
+	if !slices.ContainsFunc(silmeli, func(d ders) bool { return d.No == "D-008" }) {
+		if d, ok := f.indeks["D-008"]; ok {
+			silmeli = append(silmeli, d)
+		}
+	}
+	for i, tamlar := range [][]ders{secilen, silmeli, yerde} {
+		y := &p.Yollar[i]
+		tam := map[string]bool{}
+		for _, d := range tamlar {
+			tam[d.No] = true
+			y.Harf += utf8.RuneCountInString(d.metin(true))
+		}
+		ad := map[string]bool{}
+		if i == 1 {
+			for _, d := range yerde {
+				if !tam[d.No] {
+					ad[d.No] = true
+					y.Harf += utf8.RuneCountInString(d.No + " " + d.Kural)
+				}
+			}
+		}
+		for _, no := range q.Beklenen {
+			if tam[no] {
+				y.Tam++
+			}
+			if tam[no] || ad[no] {
+				y.Gorunur++
+			}
+		}
+		for _, no := range q.Yasak {
+			if tam[no] {
+				y.Yasak++
+			}
+		}
+	}
 }
 
 func olc(f defter, sorular []olcutSorusu) (olcutPuani, error) {
@@ -49,6 +102,7 @@ func olc(f defter, sorular []olcutSorusu) (olcutPuani, error) {
 				return p, fmt.Errorf("soru %d: %w", i+1, err)
 			}
 			secim++
+			p.yollariOlc(f, q, secilen)
 			var gelen []string
 			for _, d := range secilen {
 				gelen = append(gelen, d.No)
@@ -112,6 +166,9 @@ func olc(f defter, sorular []olcutSorusu) (olcutPuani, error) {
 	}
 	if secim > 0 {
 		p.Not = harf / secim
+		for i := range p.Yollar {
+			p.Yollar[i].Harf /= secim
+		}
 	}
 	return p, nil
 }
@@ -163,6 +220,11 @@ func olcutKomutu(dosya string, ayrinti bool) (string, error) {
 	}
 	s := fmt.Sprintf("Ölçüm • %s • %d soru\nHatırla %d/%d (yüksek iyi)\nDevret %d/%d (yüksek iyi)\nZarar %d/%d yersiz ders (düşük iyi)\nMaliyet: beklenmeyen ders %d, görev başına %d harf ders, çekirdek %d harf (düşük iyi)\nModelli sınav: ölçülmedi",
 		ad, len(sorular), p.Hatirla[0], p.Hatirla[1], p.Devret[0], p.Devret[1], p.Zarar[0], p.Zarar[1], p.Fazla, p.Not, utf8.RuneCountInString(cekirdek))
+	s += "\nNot kurma yolları (gereken ders tam / en az adıyla • görev başına harf • tam gelen yasak):"
+	for i, ad := range []string{"yalnız seçilenler", "seçilenler + silme + kısa liste", "bütün dersler tam"} {
+		y := p.Yollar[i]
+		s += fmt.Sprintf("\n- %s: %d / %d (%d üzerinden) • %d • %d", ad, y.Tam, y.Gorunur, p.Hatirla[1], y.Harf, y.Yasak)
+	}
 	if ayrinti && len(p.Kacan) > 0 {
 		s += "\n" + strings.Join(p.Kacan, "\n")
 	}
