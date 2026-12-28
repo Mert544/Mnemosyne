@@ -16,7 +16,7 @@ Mevcut kopyada önce `git status` ile yerel çalışmayı kontrol et. Temiz bir 
 
 ## Proje hafızası ve ajan ağı · v0.3.3.2
 
-[**Hazır paketi indir · Linux, Windows x64 ve macOS (Apple Silicon)**](https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-v0.3.3.2.zip) · [Sürüm notları](https://github.com/Mert544/Mnemosyne/releases/tag/v0.3.3.2)
+[**Hazır paketi indir · Linux, Windows x64 ve macOS (Apple Silicon)**](https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-v0.3.3.2.zip) · [Sürüm notları](https://github.com/Mert544/Mnemosyne/releases)
 
 Paket, v0.3.3.1 yayımlandığı günün kayıtlarını içerir. En son işleri görmek için aşağıdaki güncel takip ekranını kullan.
 
