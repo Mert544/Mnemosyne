@@ -14,11 +14,11 @@ Yeni ajana şu cümle yeterli.
 
 Mevcut kopyada önce `git status` ile yerel çalışmayı kontrol et. Temiz bir `main` dalında `git pull --ff-only origin main` ile güncelle. İki yerde ayrı değişiklikler varsa ikisini de koru. Bitirirken yapılan işi ve sıradaki adımı Günlük’e yaz. Kodla birlikte gönder ve GitHub’da son kaydı doğrula.
 
-## Proje hafızası ve ajan ağı · v0.3.6
+## Proje hafızası ve ajan ağı · v0.4
 
-[**Hazır paketi indir · Linux, Windows x64 ve macOS (Apple Silicon)**](https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-v0.3.6.zip) · [Sürüm notları](https://github.com/Mert544/Mnemosyne/releases)
+[**Hazır paketi indir · Linux, Windows x64 ve macOS (Apple Silicon)**](https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-v0.4.zip) · [Sürüm notları](https://github.com/Mert544/Mnemosyne/releases)
 
-Paket, v0.3.3.1 yayımlandığı günün kayıtlarını içerir. En son işleri görmek için aşağıdaki güncel takip ekranını kullan.
+Paket, yayımlandığı günün kayıtlarını içerir. En son işleri görmek için aşağıdaki güncel takip ekranını kullan.
 
 [**METRO.html dosyasını indir**](https://raw.githubusercontent.com/Mert544/Mnemosyne/main/METRO.html) ve tarayıcıda aç. Dosya tek başına, internetsiz çalışır. [Üç hattın planı](URUN.md#mnemosyne-merkez) aynı depoda.
 
@@ -94,7 +94,7 @@ go build -trimpath -o mnemosyne ./hafiza_sistemi
 ./mnemosyne --plan
 ```
 
-**Hata aşısı (deneme aşamasında):** Bazı dersler kısa bir denemeye dönüştü. `./mnemosyne --asi` yalnız durumları sorar, geçme ölçütünü göstermez. Cevaplar `--asi-puanla -` ile puanlanır. `--asi-karne` ders başına notlu ve notsuz sonucu verir. Ölçütler `hafiza_sistemi/ASI.jsonl` dosyasındadır ve kelime kalıbına bakar; yanlış geçirebilir ya da bırakabilir. Depoyu okuyabilen ajan ölçütleri görebilir. Kol başına üç koşudan önce hüküm vermez. Ders metni değişince eski notlu koşular sayılmaz.
+**Hata aşısı (deneme aşamasında):** Bazı dersler kısa bir denemeye dönüştü. `./mnemosyne --asi` yalnız durumları sorar, geçme ölçütünü göstermez. Cevaplar `--asi-puanla -` ile puanlanır. `--asi-karne` ders başına notlu ve notsuz sonucu verir. Ölçütler `hafiza_sistemi/ASI.jsonl` dosyasındadır ve kelime kalıbına bakar; yanlış geçirebilir ya da bırakabilir. Depoyu okuyabilen ajan ölçütleri görebilir. Kol başına üç koşudan önce hüküm vermez. Ders metni değişince eski notlu koşular sayılmaz. v0.4’ten beri yalnız **temiz** koşu sayılır: puanlatırken `arac` alanına sınanan ajanın araç çağrısı sayısını yaz. Araç kullanan ya da notsuz kolda ders cümlesini tekrar eden koşu **kirli**, sayısı verilmeyen **bilinmiyor** olur. Sayıyı program kendisi göremez. Cevaplar yalnız yerelde, `ASI_CEVAP.jsonl` dosyasında saklanır.
 
 **Test gerçekten bir şey deniyor mu? :** `./mnemosyne --kirmizi "go test ./..." --dosya duzelttigin.go` komutu projeyi geçici bir klasöre kopyalar. Testi önce düzeltmeyle, sonra verdiğin dosyaları son git kaydındaki haline döndürerek koşar. `KANITLANDI` yalnız ilkinde geçip ikincisinde kalırsa yazılır. `BOŞ TEST` testin düzeltme olmadan da geçtiğini gösterir. Asıl klasördeki dosyalar değiştirilmez. Komut yazdığın test komutunu aynen çalıştırır. Kalma derleme hatasından da olabilir; yazdırılan son satırlara bak. Git klasörünü okuyan testler kopyada çalışmaz.
 

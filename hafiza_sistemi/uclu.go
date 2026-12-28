@@ -224,7 +224,7 @@ func (f defter) tazelik(bugun time.Time, asilar []asi, sonuclar []asiSonucu, izl
 		}
 		i := slices.IndexFunc(asilar, func(a asi) bool { return a.Ders == d.No })
 		if i >= 0 && !slices.ContainsFunc(sonuclar, func(s asiSonucu) bool {
-			return s.Ders == d.No && s.No == asilar[i].No && s.Kol == "notlu" && s.Surum == izler[d.No]
+			return s.Ders == d.No && s.No == asilar[i].No && s.Kol == "notlu" && s.Surum == izler[d.No] && s.Temiz == "temiz"
 		}) {
 			sinanmamis = append(sinanmamis, d.No)
 		}

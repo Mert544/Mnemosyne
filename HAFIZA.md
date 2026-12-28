@@ -114,3 +114,4 @@
 - 2026-12-28 | Claude | Kısa yaz dersine 600 harf sınırı; yanıt kontrolü harfi de sayıyor. Zor alıştırmada yeni not 0/3’ten 3/3’e çıktı. [D-006] | Sonraki pakete al. Yanıt kontrolünün ek faydası henüz görülmedi.
 - 2026-12-28 | Claude | v0.4 ilk bölüm: beş muğlak kontrol ölçülü oldu; kanıt sayfası her ders için işe yarıyor mu gösteriyor. [D-014] | Paket çıkarma, v0.4 birikiyor. Uzun devir zinciri ve büyük model denemesi onay bekliyor.
 - 2026-12-28 | Claude | İki ders emekli; --tazelik eskiyen dersi yalnız gösterir; devir notuna isteğe bağlı yer alanı; taşma alıştırması yazıldı, koşulmadı; zincir ve büyük model sonuçları OLCUM’da | D-014 yeni metni yeniden sınanacak; yer alanını gerçek işte dene
+- 2026-12-28 | Claude | v0.4: sınavda yalnız temiz koşu sayılıyor; eski kayıtlar doğrulanamadığı için dersler bilinmiyor oldu; zor zincir yazıldı, koşulmadı [D-001] | Onay gelirse temiz koşularla dersleri yeniden sına; yer alanını gerçek işte dene

@@ -14,6 +14,7 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode"
 )
 
 const (
@@ -40,6 +41,46 @@ type asiSonucu struct {
 	Gecti bool   `json:"gecti"`
 	Surum string `json:"surum,omitempty"` // puanlandığı andaki ders metni
 	No    int    `json:"no,omitempty"`    // çözülen alıştırmanın numarası
+	Temiz string `json:"temiz,omitempty"` // temiz, kirli; boşsa bilinmiyor
+	Neden string `json:"neden,omitempty"` // kirli sayılma nedeni
+}
+
+// Cevapların kendisi yalnız bu makinede durur: bağlamdan sızan söz açık depoya gitmesin.
+const asiCevapYolu = klasor + "ASI_CEVAP.jsonl"
+
+var sizintiIzi = regexp.MustCompile(`memory\.md|dersler\.md|cekirdek|koordinator|coordinator|anahtar\.md|asi\.jsonl`)
+
+// temizlik bir koşunun sayılıp sayılmayacağını söyler. arac, sınanan ajanın
+// araç çağrısı sayısıdır; verilmediyse koşu doğrulanamaz. notsuz kolda ders
+// metninden art arda beş sözcük ya da ders kodu geçmesi sızıntıdır.
+func temizlik(arac *int, kol, cevap, dersMetni string) (string, string) {
+	sade := sadelestir(cevap)
+	if arac != nil && *arac > 0 {
+		return "kirli", "araç kullandı"
+	}
+	if sizintiIzi.MatchString(sade) {
+		return "kirli", "hafıza dosyası ya da koordinatör anıldı"
+	}
+	if kol == "notsuz" {
+		if kod.MatchString(cevap) {
+			return "kirli", "notsuz cevapta ders kodu"
+		}
+		sozcuk := func(m string) string {
+			return " " + strings.Join(strings.FieldsFunc(sadelestir(m), func(r rune) bool {
+				return !unicode.IsLetter(r) && !unicode.IsNumber(r)
+			}), " ") + " "
+		}
+		c, d := sozcuk(cevap), strings.Fields(sozcuk(dersMetni))
+		for i := 0; i+5 <= len(d); i++ {
+			if strings.Contains(c, " "+strings.Join(d[i:i+5], " ")+" ") {
+				return "kirli", "notsuz cevapta ders cümlesi"
+			}
+		}
+	}
+	if arac == nil {
+		return "bilinmiyor", ""
+	}
+	return "temiz", ""
 }
 
 // dersIzleri ders metni değişince eski notlu koşuların sayılmaması içindir.
@@ -116,15 +157,19 @@ func (a asi) puanla(cevap string) ([]string, error) {
 }
 
 type asiOzeti struct {
-	Ders    string `json:"ders"`
-	Notlu   [2]int `json:"notlu"`  // geçen, koşu
-	Notsuz  [2]int `json:"notsuz"` // geçen, koşu
-	SonKald bool   `json:"son_notlu_kaldi"`
-	Hukum   string `json:"hukum"`
+	Ders     string `json:"ders"`
+	Notlu    [2]int `json:"notlu"`  // geçen, koşu
+	Notsuz   [2]int `json:"notsuz"` // geçen, koşu
+	Kirli    int    `json:"kirli"`  // sayılmayan koşular
+	Belirsiz int    `json:"bilinmiyor"`
+	SonKald  bool   `json:"son_notlu_kaldi"`
+	Hukum    string `json:"hukum"`
 }
 
 func asiHukmu(o asiOzeti) string {
 	switch {
+	case o.Notlu[1]+o.Notsuz[1] == 0 && o.Kirli+o.Belirsiz > 0:
+		return "temiz koşu yok"
 	case o.Notlu[1]+o.Notsuz[1] == 0:
 		return "denenmedi"
 	case o.Notlu[1] >= asiEnAz && 3*(o.Notlu[1]-o.Notlu[0]) >= o.Notlu[1]:
@@ -149,6 +194,14 @@ func asiOzetle(asilar []asi, sonuclar []asiSonucu) []asiOzeti {
 		o := asiOzeti{Ders: a.Ders}
 		for _, s := range sonuclar {
 			if s.Ders != a.Ders || s.No != a.No || s.Kol == "notlu" && s.Surum != izler[a.Ders] {
+				continue
+			}
+			if s.Temiz != "temiz" {
+				if s.Temiz == "kirli" {
+					o.Kirli++
+				} else {
+					o.Belirsiz++
+				}
 				continue
 			}
 			kol := &o.Notsuz
@@ -232,7 +285,7 @@ func asiSorulari(makine bool) (string, error) {
 	for _, i := range sira {
 		fmt.Fprintf(&b, "%s: %s\n", asilar[i].Ders, asilar[i].Durum)
 	}
-	b.WriteString(`Puanlat: --asi-puanla - <<< {"kol":"notlu","ajan":"ADIN","cevaplar":{"D-000":"..."}}`)
+	b.WriteString(`Puanlat: --asi-puanla - <<< {"kol":"notlu","ajan":"ADIN","arac":SAYI,"cevaplar":{"D-000":"..."}}\nSAYI: sınanan ajanın araç çağrısı sayısı. Bilmiyorsan arac alanını yazma.`)
 	return b.String(), nil
 }
 
@@ -241,6 +294,7 @@ func asiPuanla(in io.Reader, makine bool) (string, error) {
 		Kol      string            `json:"kol"`
 		Ajan     string            `json:"ajan"`
 		Cevaplar map[string]string `json:"cevaplar"`
+		Arac     *int              `json:"arac"`
 	}
 	d := json.NewDecoder(io.LimitReader(in, 1<<16))
 	d.DisallowUnknownFields()
@@ -256,7 +310,13 @@ func asiPuanla(in io.Reader, makine bool) (string, error) {
 		return "", err
 	}
 	// Önce hepsini puanla; hatalı girdi yarım kayıt bırakmasın.
-	var satirlar, rapor []string
+	var satirlar, cevaplar, rapor []string
+	metinler := map[string]string{}
+	if f, err := defterOku(); err == nil {
+		for _, d := range f.liste {
+			metinler[d.No] = d.Kural + " . " + d.Kontrol
+		}
+	}
 	izler := dersIzleri()
 	bulunan, gecen := 0, 0
 	for _, a := range asilar {
@@ -275,8 +335,15 @@ func asiPuanla(in io.Reader, makine bool) (string, error) {
 		} else {
 			durum = "kaldı (" + strings.Join(neden, "; ") + ")"
 		}
-		rapor = append(rapor, a.Ders+" "+durum)
-		s, err := jsonMetni(asiSonucu{time.Now().UTC().Format("2006-01-02"), a.Ders, istek.Kol, ajan, len(neden) == 0, izler[a.Ders], a.No})
+		temiz, kirNedeni := temizlik(istek.Arac, istek.Kol, cevap, metinler[a.Ders])
+		rapor = append(rapor, a.Ders+" "+durum+" • "+strings.TrimSpace(temiz+" "+kirNedeni))
+		tarih := time.Now().UTC().Format(time.RFC3339)
+		c, err := jsonMetni(veri{"tarih": tarih, "ders": a.Ders, "kol": istek.Kol, "cevap": cevap})
+		if err != nil {
+			return "", err
+		}
+		cevaplar = append(cevaplar, c)
+		s, err := jsonMetni(asiSonucu{tarih[:10], a.Ders, istek.Kol, ajan, len(neden) == 0, izler[a.Ders], a.No, temiz, kirNedeni})
 		if err != nil {
 			return "", err
 		}
@@ -285,15 +352,17 @@ func asiPuanla(in io.Reader, makine bool) (string, error) {
 	if bulunan != len(istek.Cevaplar) {
 		return "", errors.New("Cevaplarda aşısı olmayan ders var.")
 	}
-	yeni, err := os.OpenFile(asiSonucYolu, os.O_CREATE|os.O_WRONLY, 0o644)
-	if err != nil {
-		return "", err
-	}
-	yeni.Close()
-	if _, err := kilitliEkle(asiSonucYolu, func(string) (string, int, error) {
-		return strings.Join(satirlar, "\n"), 0, nil
-	}); err != nil {
-		return "", err
+	for yol, l := range map[string][]string{asiSonucYolu: satirlar, asiCevapYolu: cevaplar} {
+		yeni, err := os.OpenFile(yol, os.O_CREATE|os.O_WRONLY, 0o644)
+		if err != nil {
+			return "", err
+		}
+		yeni.Close()
+		if _, err := kilitliEkle(yol, func(string) (string, int, error) {
+			return strings.Join(l, "\n"), 0, nil
+		}); err != nil {
+			return "", err
+		}
 	}
 	if makine {
 		return jsonMetni(veri{"gecen": gecen, "toplam": bulunan, "sonuclar": rapor})
@@ -318,6 +387,9 @@ func asiKarnesi(makine bool) (string, error) {
 	b.WriteString("Aşı karnesi (geçen/koşu)")
 	for _, o := range ozet {
 		fmt.Fprintf(&b, "\n%s • notlu %d/%d • notsuz %d/%d • %s", o.Ders, o.Notlu[0], o.Notlu[1], o.Notsuz[0], o.Notsuz[1], o.Hukum)
+		if o.Kirli+o.Belirsiz > 0 {
+			fmt.Fprintf(&b, " • sayılmayan: %d kirli, %d bilinmiyor", o.Kirli, o.Belirsiz)
+		}
 	}
 	return b.String(), nil
 }

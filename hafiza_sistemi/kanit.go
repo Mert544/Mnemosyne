@@ -650,6 +650,9 @@ func dersDurumu() (string, error) {
 		durum, olcum := sira[3], "alıştırma yok"
 		if var_ {
 			olcum = fmt.Sprintf("notsuz %d/%d, notlu %d/%d", o.Notsuz[0], o.Notsuz[1], o.Notlu[0], o.Notlu[1])
+			if o.Notsuz[1]+o.Notlu[1] == 0 {
+				olcum = "temiz koşu yok"
+			}
 			switch {
 			case strings.HasPrefix(o.Hukum, "not fark"):
 				durum = sira[0]

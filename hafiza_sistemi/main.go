@@ -21,7 +21,7 @@ type veri map[string]any
 
 func jsonMetni(v any) (string, error) { b, e := json.Marshal(v); return string(b), e }
 
-const programSurumu = "v0.3.6"
+const programSurumu = "v0.4"
 
 type ayar struct {
 	bagla, isAra                                                                               string

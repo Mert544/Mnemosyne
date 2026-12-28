@@ -12,6 +12,16 @@ Hedefimiz, bir kez düzeltilen hatanın başka bir ajana geçince de tekrarlanma
 
 Diğer ürün fikirleri beklemede. Yeni bir dala ancak gerçek bir sorunu gösterip bu üç temelden hangisini güçlendirdiğini açıklayabildiğimizde dönelim.
 
+## v0.4 · Ölçüme güvenebilelim
+
+Sınavda artık yalnız **temiz** koşu sayılıyor. Eski kayıtlarda cevaplar saklanmadığı için hiçbiri doğrulanamadı: bütün derslerin durumu “bilinmiyor”a döndü. Aşağıdaki v0.3.6 sayıları da bu yüzden kesin kanıt değil.
+
+- Devir notuna isteğe bağlı `yer` alanı: düzeltme yalnız bir yer içinse devralan “dışında ne değişti” diye bakar.
+- `--tazelik` eskimiş olabilecek dersi gösterir, hiçbir şeyi değiştirmez.
+- İki az kullanılan ders emekli edildi.
+- Üç ajanlı uzun devirde serbest not 18’de 16, alanlı not 18’de 17: anlamlı fark yok.
+- Büyük bir modelde silmeden sorma notsuz 0/3, notlu 3/3 (küçük iç deneme, eski kayıt düzeni).
+
 ## v0.3.6 · Zor alıştırmalar ve yer düşmesin
 
 Kolay dört alıştırma zorlaştırıldı (küçük model, kol başına üç, notsuz → notlu): silmeden sor 0→3, yalnız isteneni yap 2→3, kısa yaz 0→0 (satır sayısı tutuldu, satırlar uzadı), izni yeniden sorma notsuz da 3/3 (model bunu biliyor). Küçük iç denemedir.
