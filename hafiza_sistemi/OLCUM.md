@@ -123,3 +123,12 @@ Kısa devir geçmiş işin ayrıntılarını atlar. Yeni ajan sürüm kodu kulla
 |---|---|---|---|---|---|
 | Açık (18 soru) | 10/14 | 4/7 | 0/5 | 138 | 2202 |
 | Saklı (8 soru) | 6/6 | 2/4 | 0/2 | 273 | 2202 |
+
+Kat 1 (yer sınırı kısa notta görünür, dört derse arama sözcüğü):
+
+| Takım | Hatırla | Devret | Zarar | Ders harfi/görev | Çekirdek |
+|---|---|---|---|---|---|
+| Açık | 10→14/14 | 4→7/7 | 0/5 | 138→188 | 2202 |
+| Saklı | 6/6 (aynı) | 2→4/4 | 0/2 | 273 (aynı) | 2202 |
+
+Sınır: iki takımı da aynı ajan yazdı; arama sözcükleri açık takıma bakılarak eklendi. Saklı takımda Hatırla zaten tamdı, o kazanç doğrulanmadı. Devret kazancı saklı takımda da görüldü.

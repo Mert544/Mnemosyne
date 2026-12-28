@@ -559,7 +559,7 @@ func gorevNotu(a ayar) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	r.devir.Kalan = konu
+	r.devir.Kalan, r.devir.Yapilan = konu, ""
 	r.devir.Dersler = secilen
 	not := r.kisaIcerik() + r.kaynak.yerNotu(konu, a.yer, secilen)
 	if !a.json || a.surum == iz(not) {

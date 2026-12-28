@@ -100,6 +100,8 @@ go build -trimpath -o mnemosyne ./hafiza_sistemi
 
 **Sıkı kilit (isteğe bağlı):** `bekci.json` içine `"kirmizi": true` yazılırsa bekçi, kod değişip “düzelttim” dendiğinde bu kanıtı arar. Test 2 dakikada bitmezse işi kilitlemez, “sınanmadı” der. Kurulum ve sınırlar `hafiza_sistemi/bekci/OKU.md` içinde.
 
+**Kendi ölçüm takımımız:** `./mnemosyne --olcut` sabit sorularla dört ayrı puan verir: hatırlama, devir, zarar (yersiz ders) ve maliyet (harf). Model çağırmaz. `--sakli DOSYA` geliştirirken bakılmayan ikinci takımı ölçer. Modelli sınav ayrıca yapılır.
+
 **Üç küçük ek (deneme aşamasında):**
 - `--gorev "işi anlat" --yer "harita"`: başka yere ait dersler saklanır, yalnız kodları anılır. `--yer` vermezsen dersler gizlenmez, yanına yeri yazılır. Derse `yalniz: her` yazılırsa konu sözcüğü geçmese de gelir.
 - `--taslak -`: `{"soz":"...","yer":"...","durum":"..."}` alır, ders ve alıştırma taslağı yazdırır. Deftere yazmaz; yeri kuralın cümlesine de yazar, bilinmiyorsa “yer belirsiz” der. Aynı konudaki eski dersi güvenle bulamaz; var olan kuralları listeler, karar sana ya da ajana kalır.

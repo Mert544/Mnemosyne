@@ -8,6 +8,7 @@ import (
 	"io"
 	"maps"
 	"os"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -258,10 +259,16 @@ type rapor struct {
 	olcumMetni  string
 }
 
+var yerSiniri = regexp.MustCompile(`\[yalnız ([^;\]]+); dışında`)
+
 func (r rapor) kisaIcerik() string {
 	var satir []string
 	if r.devir.Kalan != "" {
 		satir = append(satir, "Sırada → "+r.devir.Kalan)
+	}
+	// Yer sınırı kısa notta da görünsün; yoksa devralan onu kaçırır.
+	if m := yerSiniri.FindStringSubmatch(r.devir.Yapilan); m != nil {
+		satir = append(satir, "Son düzeltme yalnız "+m[1]+" için; dışında ne değişti, bak.")
 	}
 	if r.bulunan != nil && len(r.bulunan) == 0 {
 		satir = append(satir, "Eşleşen etkin ders yok.")

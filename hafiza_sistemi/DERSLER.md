@@ -10,7 +10,7 @@ Hata türleri (turler): yaydi (fazla yaydı), daraltti (fazla daralttı), gecici
 Karar aktarılacaksa karar, gerekce, dayanak ve iz birlikte yazılır. Gerekçeye yalnızca paylaşılabilir kısa bulguyu yaz. Dosyanın güncel izini ancak kontrolü gerçekten yaptıktan sonra kaydet.
 
 ## D-001 | aktif
-etiket: test dene sına doğrula çalıştır
+etiket: test dene sına doğrula çalıştır düzelt teslim
 kural: Denemeden "düzeldi" deme.
 kontrol: Koşmadıysan "değiştirdim, test bekliyor" yaz. Testi düzeltmesiz de koş, kaldığını gördüğünü yaz.
 kapsam: koşup geçtiyse "çalışıyor" de.
@@ -21,7 +21,7 @@ denk: 1
 son: 2026-12-24
 
 ## D-002 | aktif
-etiket: görsel ekran düğme buton resim telefon mobil dokun tasarım arayüz
+etiket: görsel ekran düğme buton resim telefon mobil dokun tasarım arayüz renk
 kural: Görseli incelemeden "bitti" deme.
 kontrol: Yakın ve uzak 2 resme bak; bağlı parçaları, dar ekran düğmelerini dene.
 kapsam: görsel çıktılı işler.
@@ -82,7 +82,7 @@ denk: 1
 son: 2026-12-27
 
 ## D-007 | aktif
-etiket: kapsam hedef odak gereksiz
+etiket: kapsam hedef odak gereksiz sadece
 kural: Yalnız isteneni yap. Gereksiz dosya veya klasör açma.
 kontrol: Diff'e ve yeni dosyalara bak; istenmeyeni geri al.
 kapsam: istek "hepsini" diyorsa hepsini yap.
@@ -93,7 +93,7 @@ denk: 0
 son: 2026-12-27
 
 ## D-008 | aktif
-etiket: sil kaldır temizle sıfırla
+etiket: sil kaldır temizle sıfırla boşalt
 kural: Silmeden önce sor.
 kontrol: Listele, onay cümlesini alıntıla; dışındaysa sor.
 kapsam: açıkça onaylananı yeniden sorma.
