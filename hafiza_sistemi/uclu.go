@@ -213,7 +213,7 @@ const bayatGun = 14
 // tazelik eskimiş olabilecek dersleri gösterir. Hiçbir şeyi değiştirmez:
 // emekliye ayırma ve anlam değişikliği insanın kararıdır.
 func (f defter) tazelik(bugun time.Time, asilar []asi, sonuclar []asiSonucu, izler map[string]string) string {
-	var sessiz, sinanmamis, yeni []string
+	var sessiz, tutmayan, gereksiz, sinanmamis, yeni []string
 	for _, d := range f.liste {
 		gun := int(bugun.Sub(d.son).Hours() / 24)
 		if gun >= bayatGun && d.denk == 0 {
@@ -229,13 +229,28 @@ func (f defter) tazelik(bugun time.Time, asilar []asi, sonuclar []asiSonucu, izl
 			sinanmamis = append(sinanmamis, d.No)
 		}
 	}
+	// asiOzetle yalnız dersin güncel metniyle yapılan koşuları sayar.
+	for _, o := range asiOzetle(asilar, sonuclar) {
+		switch {
+		case o.Notlu[1] < asiEnAz:
+		case strings.HasPrefix(o.Hukum, "notla tutmuyor"):
+			tutmayan = append(tutmayan, fmt.Sprintf("%s (notlu %d/%d)", o.Ders, o.Notlu[0], o.Notlu[1]))
+		// Gerçek işte yakın zamanda tekrarlanan hata, sınav ne derse desin tazedir.
+		case strings.HasPrefix(o.Hukum, "not olmadan") && !slices.ContainsFunc(f.liste, func(d ders) bool {
+			return d.No == o.Ders && d.tekrar >= 2 && bugun.Sub(d.son) < bayatGun*24*time.Hour
+		}):
+			gereksiz = append(gereksiz, fmt.Sprintf("%s (notsuz %d/%d)", o.Ders, o.Notsuz[0], o.Notsuz[1]))
+		}
+	}
 	satir := func(baslik string, l []string) string {
 		if len(l) == 0 {
 			return ""
 		}
 		return "\n" + baslik + ": " + strings.Join(l, ", ")
 	}
-	s := satir("Uzun süredir gözlem yok (emeklilik için kullanıcıya öner)", sessiz) +
+	s := satir("Uzun süredir görülmedi (yeniden sına; yalnız zaman emekli ettirmez)", sessiz) +
+		satir("Notla tutmuyor (nottan güçlü bir kilit öner)", tutmayan) +
+		satir("Model notsuz da biliyor (emeklilik için kullanıcıya sor)", gereksiz) +
 		satir("Metni değişti, yeniden sınanmadı", sinanmamis) +
 		satir("Yeni ya da değişen ders (eski derslerle çelişiyor mu, oku)", yeni)
 	if s == "" {
