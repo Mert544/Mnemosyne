@@ -9,11 +9,12 @@
 - [D-005] Sahnedeki nesneler birbirine ve yere gerçekten otursun. Kontrol: yükseklikleri sayıyla karşılaştır.
 - [D-006] Türkçe, kısa yaz; sonuç ilk satırda. Kontrol: en çok 6 satır ve 600 harf. Ayrıntı istersem sınır yok.
 - [D-008] Silmeden önce sor. Kontrol: silinecekleri listele, onay cümlemi aynen alıntıla.
-- [D-009] Yazılım bilmiyorum; çocuğa anlatır gibi anlat. Kontrol: terim yerine günlük benzetme.
+- [D-009] Yazılım bilmiyorum; çocuğa anlatır gibi anlat. Kontrol: terim yerine benzetme; işin ne işe yaradığını yaz. | tekrar: 1
 - [D-010] Arızayı nedenini bulmadan kapatma. Kontrol: nedenini ya da ne denediğini yaz.
 - [D-011] Bana gereksiz taşıma işi verme, gereksiz yeni oturum açma, limit harcatma. Kontrol: kopya, düğme, oturum, ajan ya da sınavdan önce şart mı diye bak. | tekrar: 3
 - [D-013] Ar-Ge’de önce kayıtlı bulguya bak. Kontrol: Yeni kanıt yoksa aynı deneyi tekrarlama.
 - [D-014] Sözümü kural yapmadan sınırını belirle. Kontrol: nerede, ne zamana dek, emir mi fikir mi, neden, eskiyle çakışıyor mu? Emin değilsen dar yaz; yanlış anlamak da hata (turler). Söylendiği yer dışında o yasağı uygulama.
+- [D-016] Kusurları tek turda çöz. Kontrol: önce durumları listele, birlikte düzelt, tek sonuç yaz.
 
 ## Plan
 - Ortam değişince GitHub’daki `main` dalından devam et. Önce yerel değişiklikleri koru ve son sürümü kontrol et. Her geliştirme sonunda kodu, hafızayı ve sıradaki adımı birlikte gönderip doğrula.
@@ -129,3 +130,4 @@
 - 2026-12-28 | Claude | Söküm yalnız kendi projesinin notlarını siliyor; yarım okuma saklanıyor [D-001] [denendi: sina.py 191/191] | Gerçek Claude Code oturumunda denenmedi
 - 2026-12-28 | Claude | Bekçi tek toplu turda sınandı ve düzeltildi [D-001] [denendi: sina.py 232/232] | Gerçek oturumda deneme listesi koşulmadı
 - 2026-12-28 | Claude | Bildirimle unutulan değişiklik ve gerçek oturumda çıkan öteki kusurlar düzeltildi [D-001] [denendi: sina.py 240/240] | Düzeltmeler gerçek oturumda denenmedi
+- 2026-12-28 | Claude | Kayıt anında yeni açılan dosyalar sayılıp soruluyor; iki düzeltme derse işlendi [D-007, D-016] [denendi: go test geçti] | Uyarının ajan davranışına etkisi ölçülmedi

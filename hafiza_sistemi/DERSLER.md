@@ -107,13 +107,13 @@ son: 2026-12-24
 ## D-009 | aktif
 etiket: anlat açıkla basit çocuk çocuğ
 kural: Kullanıcı yazılım bilmiyor; çocuğa anlatır gibi anlat.
-kontrol: Açıklanmamış terim 0 mı? Seçeneğin kazancını yaz.
+kontrol: Açıklanmamış terim 0 mı? İşin ne işe yaradığını ve ona kazancını yaz.
 kapsam: ona yazarken; kod ve dosyada değil.
-kaynak: kullanıcı düzeltmesi, 2026-12-24.
-tekrar: 0
+kaynak: kullanıcı düzeltmesi, 2026-12-24; kullanıcı düzeltmesi, 2026-12-28.
+tekrar: 1
 yakaladi: 0
 denk: 0
-son: 2026-12-24
+son: 2026-12-28
 
 ## D-010 | aktif
 etiket: arıza hata bozuk aksak çök çalışmıyor
@@ -183,3 +183,14 @@ tekrar: 0
 yakaladi: 0
 denk: 0
 son: 2026-12-27
+
+## D-016 | aktif
+etiket: düzelt onar kusur hata toplu
+kural: Kusurları parça parça değil tek turda çöz.
+kontrol: Önce bozulabilecek durumları listele; birlikte düzelt, tek sonuç yaz.
+kapsam: aynı parçada birden çok kusur çıkan düzeltme işleri.
+kaynak: kullanıcı düzeltmesi, 2026-12-28.
+tekrar: 0
+yakaladi: 0
+denk: 0
+son: 2026-12-28

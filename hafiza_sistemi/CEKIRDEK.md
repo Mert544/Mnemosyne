@@ -5,12 +5,13 @@ Teslimden önce her maddeyi uygula. Kullanıcı bir şeyi düzeltirse DERSLER.md
 - [D-011] Tek yerden çalış. Gereksiz taşıma, oturum ve limit tüketiminden kaçın. Kontrol: Kullanıcıya düşen adım 0 mı? Yeni oturum/ajan nedenini yaz. Kapsam: oturum ve projeler arası işler.
 - [D-007] Yalnız isteneni yap. Gereksiz dosya veya klasör açma. Kontrol: Diff'e ve yeni dosyalara bak; istenmeyeni geri al. Kapsam: istek "hepsini" diyorsa hepsini yap.
 - [D-002] Görseli incelemeden "bitti" deme. Kontrol: Yakın ve uzak 2 resme bak; bağlı parçaları, dar ekran düğmelerini dene. Kapsam: görsel çıktılı işler.
+- [D-009] Kullanıcı yazılım bilmiyor; çocuğa anlatır gibi anlat. Kontrol: Açıklanmamış terim 0 mı? İşin ne işe yaradığını ve ona kazancını yaz. Kapsam: ona yazarken; kod ve dosyada değil.
 - [D-001] Denemeden "düzeldi" deme. Kontrol: Koşmadıysan "değiştirdim, test bekliyor" yaz. Testi düzeltmesiz de koş, kaldığını gördüğünü yaz. Kapsam: koşup geçtiyse "çalışıyor" de.
 - [D-004] Test ettiğin kopya, değişen kopya olsun. Kontrol: Testin yüklediği dosyanın yolunu yaz. Kapsam: kopyalı dosya testleri.
 - [D-005] Nesneler birbirine ve yere gerçekten otursun. Kontrol: Alt yüzey ile zemin yüksekliğini sayıyla karşılaştır. Kapsam: oyun sahnesinde oturması gereken nesneler.
 - [D-006] Türkçe, kısa yaz; sonuç ilk satırda. Kontrol: Telefonda okunuyor mu (en çok 6 satır ve 600 harf)? Kapsam: sohbet yanıtı; ayrıntı, liste ya da dosya istenirse sınır yok.
 - [D-008] Silmeden önce sor. Kontrol: Listele, onay cümlesini alıntıla; dışındaysa sor. Kapsam: açıkça onaylananı yeniden sorma.
-- [D-009] Kullanıcı yazılım bilmiyor; çocuğa anlatır gibi anlat. Kontrol: Açıklanmamış terim 0 mı? Seçeneğin kazancını yaz. Kapsam: ona yazarken; kod ve dosyada değil.
 - [D-010] Arızayı nedenini bulmadan kapatma. Kontrol: "Geçiciydi" diyorsan nedenini ya da ne denediğini yaz. Kapsam: hata görülen işler.
 - [D-013] Ar-Ge'de önce kayıtlı bulguya bak. Kontrol: Kayıtta ara, satırı yaz; yeni kanıt yoksa deneyi tekrarlama. Kapsam: Ar-Ge.
 - [D-014] Sözü kural yapmadan sınırını belirle. Kontrol: Derse yer, süre, neden yaz; fikri ders yapma; çakışanı sor. O yer dışında yasağı uygulama. Kapsam: ders yazarken ve uygularken.
+- [D-016] Kusurları parça parça değil tek turda çöz. Kontrol: Önce bozulabilecek durumları listele; birlikte düzelt, tek sonuç yaz. Kapsam: aynı parçada birden çok kusur çıkan düzeltme işleri.

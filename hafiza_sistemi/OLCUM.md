@@ -278,3 +278,16 @@ Gerçek kullanım: parça parça düzeltmede her turda yeni kusur dışarıdan g
 - Sahte olay 240/240. Bu düzeltmeler gerçek oturumda henüz denenmedi.
 
 Gerçek kullanım: en ağır hata örnek olaylarda hiç görünmedi; yalnız gerçek oturum gösterdi.
+
+## Kat 15 · tekrar eden ders yazıdan kontrole (2026-12-28, model koşusu yok)
+
+- İki yeni kullanıcı düzeltmesi işlendi: D-009 tekrar 1; yeni D-016 (kusurları tek turda çöz).
+- En çok tekrarlanan D-003 (3) ve D-011 (3) kontrole çevrilmedi: "izin bu işi kapsıyor mu", "bu adım şart mı" anlam ister; sözcük eşleyen kontrol silme gibi sorulması gereken soruyu da keserdi.
+- Sıradaki D-007 (2): `--birak` artık son kayıttan beri açılan dosyaları sayıp soruyor. Kaydı engellemez.
+
+| | önce | sonra |
+|---|---|---|
+| Gereksiz dosya açılınca kayıtta uyarı | yok | var (dosya adıyla) |
+
+- Sınandı: git'siz klasör, kullanıcının eski dosyası, değiştirilen ve yok sayılan dosya, işlenmiş ve gönderilmiş dosya, çok dosya.
+- Gürültü tahmini: bu deponun 28 Aralık'taki 48 işlemesinin 9'u dosya ekledi; uyarı onlarda da çıkardı ve neredeyse hepsi gerekli dosyaydı. Ajanın davranışını değiştirip değiştirmediği ölçülmedi.

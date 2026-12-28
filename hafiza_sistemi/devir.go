@@ -232,7 +232,8 @@ func birak(onceki string, in io.Reader, makine bool) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	uyari := kanitsizDuzeltme(satir)
+	// bilgi yazmadan önce alındı: zamanı bir önceki kaydın anıdır.
+	uyari := strings.TrimSpace(kanitsizDuzeltme(satir) + "\n" + yeniDosyalar(".", bilgi.ModTime()))
 	if makine {
 		v := veri{"son_is": son}
 		if uyari != "" {
