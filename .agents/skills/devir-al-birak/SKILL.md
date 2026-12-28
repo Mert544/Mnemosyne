@@ -24,7 +24,7 @@ Yeni görevde yeri de ver: `./mnemosyne --gorev "görev" --yer "ekran ya da par�
 Nerede geçerli, ne zamana dek, emir mi fikir mi, neden söylendi, eski sözle çakışıyor mu? Emin değilsen dar yaz. İki söz çakışırsa yenisi geçer; yalnız gerçekten bağdaşmıyorlarsa sor. Aynı konuda ders varsa yeni ders açma, sayacını artır. Hata türleri `hafiza_sistemi/DERSLER.md` başında.
 
 ## Bırakırken
-Günlük'e tek satır yaz. `ajan`: devralırken kullandığın ad. `yapilan`: ne değişti. `kalan`: sıradaki adım, denenmeyen ya da geçmeyen şey. Ad, sohbet alıntısı, yol ve gizli bilgi yazma. İsteğe bağlı: `karar` (karar verildi, henüz yapılmadı), `kanit` (nasıl denendi; yazılmazsa devralan yapıldı saymaz), `yer` (değişiklik yalnız nerede geçerli). Denemediğin işe `kanit` yazma.
+Günlük'e tek satır yaz. `ajan`: devralırken kullandığın ad. `yapilan`: ne değişti. `kalan`: sıradaki adım, denenmeyen ya da geçmeyen şey. Ad, sohbet alıntısı, yol ve gizli bilgi yazma. İsteğe bağlı: `karar` (karar verildi, henüz yapılmadı), `kanit` (nasıl denendi; yazılmazsa devralan yapıldı saymaz), `yer` (değişiklik yalnız nerede geçerli), `uygulanan` (yapılmış karar), `belirti` (düzeltilen sorunu kullanıcı nasıl anlattı; sonradan o sözle aranır). Denemediğin işe `kanit` yazma.
 
 ```sh
 printf '%s\n' '{"ajan":"ADIN","yapilan":"...","kalan":"...","dersler":["D-014"]}' | ./mnemosyne --birak KOD --json

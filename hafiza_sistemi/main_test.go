@@ -31,8 +31,9 @@ func TestSecenekler(t *testing.T) {
 func TestBirakDersKoduSiniri(t *testing.T) {
 	uzun := strings.Repeat("a", 240)
 	girdi := `{"ajan":"A","yapilan":"` + uzun + `","kalan":"k","dersler":["D-001"]}`
-	if _, err := birakSatiri(strings.NewReader(girdi)); err == nil || !strings.Contains(err.Error(), "240") {
-		t.Errorf("Ders kodlarıyla 240 aşımı reddedilmedi • %v", err)
+	if _, err := birakSatiri(strings.NewReader(girdi)); err != nil {
+		// Ekler yazanın 240 harfinden düşmez.
+		t.Errorf("240 harflik özet ders koduyla reddedildi • %v", err)
 	}
 	kisa := strings.Repeat("b", 220)
 	girdi2 := `{"ajan":"A","yapilan":"` + kisa + `","kalan":"k","dersler":["D-001"]}`

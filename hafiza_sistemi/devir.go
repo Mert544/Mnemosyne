@@ -95,14 +95,14 @@ func birakSatiri(in io.Reader, ozetler ...*[]string) (string, error) {
 	if err != nil || len(b) > sinir || !utf8.Valid(b) {
 		return "", errors.New("Devir girdisi en çok 8192 baytlık UTF-8 metni olmalı.")
 	}
-	bozuk := errors.New("Tek JSON nesnesinde ajan, yapilan ve kalan gerekli. Yalnız dersler, yer, karar, kanit, tutmayan ve dosyalar isteğe bağlı.")
+	bozuk := errors.New("Tek JSON nesnesinde ajan, yapilan ve kalan gerekli. Yalnız dersler, yer, karar, uygulanan, kanit, belirti, tutmayan ve dosyalar isteğe bağlı.")
 	d := json.NewDecoder(bytes.NewReader(b))
 	if t, err := d.Token(); err != nil || t != json.Delim('{') {
 		return "", bozuk
 	}
-	sinirlar := map[string]int{"ajan": 40, "yapilan": 240, "kalan": 240, "yer": 40, "karar": 80, "kanit": 80, "tutmayan": 80}
+	sinirlar := map[string]int{"ajan": 40, "yapilan": 240, "kalan": 240, "yer": 40, "karar": 80, "uygulanan": 80, "kanit": 80, "belirti": 160, "tutmayan": 80}
 	alan := map[string]string{}
-	var dersler []string
+	var dersler, tasan []string
 	for d.More() {
 		t, err := d.Token()
 		ad, ok := t.(string)
@@ -129,13 +129,20 @@ func birakSatiri(in io.Reader, ozetler ...*[]string) (string, error) {
 			return "", errors.New("Her alan tek satır olmalı. Dikey çizgi ve denetim karakterleri kullanma.")
 		}
 		s = strings.TrimSpace(s)
-		if s == "" || utf8.RuneCountInString(s) > sinirlar[ad] {
-			return "", errors.New("Ajan ve yer 1–40, karar ve kanıt 1–80, yapılan ve kalan 1–240 karakter olmalı.")
+		if s == "" {
+			return "", fmt.Errorf("%q alanı boş; yazmayacaksan alanı hiç koyma.", ad)
+		}
+		// Taşan alanların hepsi tek hatada söylensin; yoksa not deneme yanılmayla sığdırılıyor.
+		if n := utf8.RuneCountInString(s); n > sinirlar[ad] {
+			tasan = append(tasan, fmt.Sprintf("%s %d harf (sınır %d, %d fazla)", ad, n, sinirlar[ad], n-sinirlar[ad]))
 		}
 		alan[ad] = s
 	}
 	if t, err := d.Token(); err != nil || t != json.Delim('}') || d.Decode(new(any)) != io.EOF || alan["ajan"] == "" || alan["yapilan"] == "" || alan["kalan"] == "" {
 		return "", bozuk
+	}
+	if len(tasan) > 0 {
+		return "", errors.New("Uzun alanları kısalt: " + strings.Join(tasan, "; ") + ".")
 	}
 	metin := alan["yapilan"] + " " + alan["kalan"]
 	ekli := map[string]bool{}
@@ -154,28 +161,24 @@ func birakSatiri(in io.Reader, ozetler ...*[]string) (string, error) {
 	}
 	if len(eksik) > 0 {
 		alan["yapilan"] += " [" + strings.Join(eksik, ", ") + "]"
-		if utf8.RuneCountInString(alan["yapilan"]) > sinirlar["yapilan"] {
-			return "", errors.New("Ders kodları eklenince yapılan iş 240 karakteri aşıyor; özeti kısalt.")
-		}
 	}
 	// Kapsam, henüz yapılmayan karar ve deneme kanıtı yapılan işin yanında durur.
 	for _, ek := range []struct{ ad, once, sonra string }{
 		{"yer", "yalnız ", "; dışında ne değişti, bak"},
 		{"karar", "karar, yapılmadı: ", ""},
+		{"uygulanan", "karar, uygulandı: ", ""},
 		{"kanit", "denendi: ", ""},
 		{"tutmayan", "tutmadı: ", ""},
+		{"belirti", "belirti: ", ""},
 	} {
 		v := alan[ek.ad]
 		if v == "" {
 			continue
 		}
 		if ek.ad != "yer" && strings.ContainsAny(v, "[]") {
-			return "", errors.New("Karar, kanıt ve tutmayan alanında köşeli ayraç kullanma.")
+			return "", errors.New("Karar, uygulanan, kanıt, belirti ve tutmayan alanında köşeli ayraç kullanma.")
 		}
 		alan["yapilan"] += " [" + ek.once + v + ek.sonra + "]"
-		if utf8.RuneCountInString(alan["yapilan"]) > sinirlar["yapilan"] {
-			return "", errors.New("Ekler konunca yapılan iş 240 karakteri aşıyor; özeti kısalt.")
-		}
 	}
 	return fmt.Sprintf("- %s | %s | %s | %s", time.Now().Format(time.DateOnly), alan["ajan"], alan["yapilan"], alan["kalan"]), nil
 }
@@ -306,8 +309,9 @@ type rapor struct {
 var (
 	yerSiniri  = regexp.MustCompile(`\[yalnız ([^;\]]+); dışında`)
 	kararIzi   = regexp.MustCompile(`\[karar, yapılmadı: ([^\]]+)\]`)
+	uygulaIzi  = regexp.MustCompile(`\[karar, uygulandı: ([^\]]+)\]`)
 	tutmadiIzi = regexp.MustCompile(`\[tutmadı: ([^\]]+)\]`)
-	ekIzi      = regexp.MustCompile(` *\[(?:yalnız |karar, yapılmadı: |denendi: |tutmadı: |D-[0-9]{3})[^\]]*\]`)
+	ekIzi      = regexp.MustCompile(` *\[(?:yalnız |karar, yapılmadı: |karar, uygulandı: |denendi: |tutmadı: |belirti: |D-[0-9]{3})[^\]]*\]`)
 	denendiIzi = regexp.MustCompile(`\[denendi: ([^\]]+)\]`)
 )
 
@@ -324,6 +328,14 @@ func durumSatirlari(yapilan string) []string {
 	}
 	if m := kararIzi.FindStringSubmatch(yapilan); m != nil {
 		s = append(s, "Karar verildi, yapılmadı → "+m[1])
+	}
+	// Kanıtsız "uygulandı" sözü yapılmış sayılmasın.
+	if m := uygulaIzi.FindStringSubmatch(yapilan); m != nil {
+		baslik := "Karar uygulandı → "
+		if !denendiIzi.MatchString(yapilan) {
+			baslik = "Karar uygulandı deniyor, kanıtı yok → "
+		}
+		s = append(s, baslik+m[1])
 	}
 	if m := denendiIzi.FindStringSubmatch(yapilan); m != nil {
 		return append(s, "Denendi → "+m[1])

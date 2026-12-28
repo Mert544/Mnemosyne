@@ -84,3 +84,26 @@ func TestDevamNotu(t *testing.T) {
 		t.Fatal(m)
 	}
 }
+
+func TestBirakAlanSinirlari(t *testing.T) {
+	u := strings.Repeat("a", 230)
+	s, err := birakSatiri(strings.NewReader(`{"ajan":"A","yapilan":"` + u + `","kalan":"b","yer":"ödeme","uygulanan":"yuvarlama sona","kanit":"test","belirti":"fiş bir kuruş tutmuyor"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := isiAyir(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := strings.Join(durumSatirlari(p.Yapilan), "\n")
+	if !strings.Contains(d, "Karar uygulandı → yuvarlama sona") || strings.Contains(d, "belirti") {
+		t.Fatalf("durum yanlış: %s", d)
+	}
+	if d := strings.Join(durumSatirlari("x [karar, uygulandı: y]"), "\n"); !strings.Contains(d, "kanıtı yok → y") {
+		t.Fatalf("kanıtsız karar yapılmış göründü: %s", d)
+	}
+	_, err = birakSatiri(strings.NewReader(`{"ajan":"A","yapilan":"` + u + u + `","kalan":"b","karar":"` + u + `"}`))
+	if err == nil || !strings.Contains(err.Error(), "yapilan 460 harf") || !strings.Contains(err.Error(), "karar 230 harf") {
+		t.Fatalf("taşan alanlar birlikte söylenmedi: %v", err)
+	}
+}

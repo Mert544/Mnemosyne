@@ -481,3 +481,16 @@ Eski 12 saklı soruda kaçan 6 kaydın hepsi defterde yazılıydı: sorun sözc�
 | Aynı, 3 söyleyiş birden | 6 | 1 |
 
 İki deneme de geri alındı: kazanç yok, yanlış kayıt artıyor (eski sorularda 6dan 9a çıkmıştı ama yeni sorulara taşınmadı). Kalan tek değişiklik: cevap yoksa "Bu sözcüklerle bulunamadı" denir ve yakın başlıklar gösterilir; 4 kaçağın 1inde başlık işe yarar ipucu verdi.
+
+## Kat 24 · gerçek kullanımdan üç bulgu (2026-12-28; yalnız cümle üretmek için 1 küçük model çağrısı)
+
+- Sınır: kapsam, karar, kanıt ve tutmayan yol "yapılan"ın 240 harfinden düşüyordu. Artık her alanın sınırı kendine ait; taşan alanlar tek hatada adıyla yazılıyor.
+- Uygulanmış karar "yapılmadı" görünüyordu: yeni "uygulanan" alanı; kanıtsızsa "uygulandı deniyor, kanıtı yok".
+- Belirtiyle arama: yeni "belirti" alanı. Uydurma 12 hata kaydında, kayıtları yazmayan bir Haiku ajanının başka sözlerle sorduğu 12 soru:
+
+| | İlk 3te doğru kayıt | Olmayana doğru "bulunamadı" |
+|---|---|---|
+| Yalnız neden yazılı | 0/12 | 12/12 |
+| Neden + belirti | 5/12 | 12/12 |
+
+Sınır: veriler uydurma, iki cümleyi aynı model yazdı (gerçek fark daha büyük olabilir). Yarıdan çoğu yine bulunamıyor. Arama sıralaması değişmedi; eski kayıtlar aynen okunuyor.

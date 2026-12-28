@@ -1,13 +1,21 @@
 {
- "islem": "915ec73b5c99f15bea30d2a0c5ec69009bfc9c8b",
+ "islem": "37b5bfc0a7443adaa5116c12ff49405a9aaad6e3",
  "kirli": {
-  "README.md": "803d2bdbcdda0e53",
-  "hafiza_sistemi/OLCUM.md": "dc2d60ea561e2a2f",
-  "hafiza_sistemi/devir.go": "127fd243a2067a52",
-  "hafiza_sistemi/gecmis.go": "b8a498dfdb523303",
-  "hafiza_sistemi/gecmis_test.go": "69d1886e15fdec96"
+  ".agents/skills/devir-al-birak/SKILL.md": "88db5581ca2f620e",
+  "README.md": "5b46c1083dc0cdcc",
+  "hafiza_sistemi/OLCUM.md": "769801685b1180da",
+  "hafiza_sistemi/devam_test.go": "cb9e87056fbd2b16",
+  "hafiza_sistemi/devir.go": "e3d77c8eff6b14a7",
+  "hafiza_sistemi/main_test.go": "01a94e51ec83bb3d",
+  "hafiza_sistemi/proje.go": "53d016666954fcea"
  },
  "dosyalar": [
+  {
+   "yol": "hafiza_sistemi/devir.go",
+   "ozet": "not yazma/okuma, alan sınırları ve işaretler",
+   "iz": "e3d77c8eff6b14a7",
+   "satir": 797
+  },
   {
    "yol": "hafiza_sistemi/gecmis.go",
    "ozet": "geçmişte arama ve yakın başlıklar",
@@ -19,12 +27,6 @@
    "ozet": "dosya özeti, parmak izi, değişen dosya listesi",
    "iz": "3eba792245c5c703",
    "satir": 208
-  },
-  {
-   "yol": "hafiza_sistemi/devir.go",
-   "ozet": "--birak kaydı ve --devral notu (devralRaporu, kisaIcerik)",
-   "iz": "5cf7b009f414a2b2",
-   "satir": 755
   },
   {
    "yol": "hafiza_sistemi/defter.go",
