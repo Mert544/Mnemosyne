@@ -319,8 +319,8 @@ func (r rapor) kisaIcerik() string {
 	return strings.Join(satir, "\n")
 }
 
-// digerleri seçilmeyen dersleri tek satırlık adıyla listeler: anlamı bilen
-// ajan, sözcük tutmasa da gerekeni açabilsin. Başka yere ait ders girmez.
+// digerleri seçilmeyen dersleri de tam metniyle ekler: küçük sınavda ajan kısa
+// addan hiçbir dersi açmadı. Başka yere ait ders girmez.
 func (f defter) digerleri(gorev, yer string, secilen []ders) string {
 	sozler, yerSozleri := kelimeler(gorev), kelimeler(yer)
 	var s []string
@@ -329,12 +329,13 @@ func (f defter) digerleri(gorev, yer string, secilen []ders) string {
 			len(yerSozleri) > 0 && !d.yerinde(sozler, yerSozleri) {
 			continue
 		}
-		s = append(s, d.No+" "+d.Kural)
+		d.Karar = nil // karar geçmişi yalnız seçilen derste gösterilir
+		s = append(s, d.metin(true))
 	}
 	if len(s) == 0 {
 		return ""
 	}
-	return "\nÖteki dersler (işine uyanı `--bul KOD` ile aç):\n" + strings.Join(s, "\n")
+	return "\nÖteki dersler:\n" + strings.Join(s, "\n")
 }
 
 func (r rapor) kisaNot(surum string) string {

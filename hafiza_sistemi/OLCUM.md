@@ -183,3 +183,16 @@ Bedel: silme dersi ilgisiz işlerde de geliyor (Zarar açık 0/7 → 5/7, saklı
 Üç iş, gereken ders (D-001, D-006, D-014) yalnız kısa listede olacak şekilde seçildi. İki kol, kol başına iki koşu, küçük model, araç yok. Kısa listede ajan ders isterse cevabı yalnız `AÇ D-xxx` olur ve ders metniyle ikinci kez sorulur (açma bedeli budur). En çok 18 çağrı.
 Sayılanlar: gereken dersi açtı mı; kurala uydu mu (aşı ölçütü); çağrıların toplam token'ı (açma çağrısı dahil). Temiz: araç çağrısı sıfır.
 Karar: kısa liste uyumda gerideyse ya da toplam token kazandırmıyorsa her nota bütün dersler tam girer.
+
+Sonuç (12 çağrı; 18'lik sınırdan 6'sı kullanılmadı çünkü hiçbir ajan ders istemedi; araç çağrısı 0):
+
+| Kol | Ders açtı | Kurala uydu | Toplam token |
+|---|---|---|---|
+| Kısa liste | 0/6 | 0/6 | 205.588 |
+| Hepsi tam | (gerek yok) | 3/6 (D-006 2/2, D-001 1/2, D-014 0/2) | 210.397 |
+
+Karar (önceden yazılan kurala göre): kısa liste uyumda geride, her nota bütün dersler tam girer. Fark çağrı başına yaklaşık 800 token (%0,4). Sınır: küçük örnek, tek küçük model; "AÇ" yolu gerçek araç çağrısının benzetimi.
+
+## Gerçek kullanım (laboratuvar puanına katılmaz)
+
+- Kat 5: `--devral` sıradaki işi doğru verdi, yeniden aranan bir şey olmadı. `--kirmizi` yeni testi sınadı. Ayak bağı: not, seçilen derste uzun ve ilgisiz bir "Karar" geçmişi taşıyor (görsel dersi metin işine geldi). Sıradaki katın konusu bu.

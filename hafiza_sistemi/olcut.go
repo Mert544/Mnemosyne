@@ -221,7 +221,7 @@ func olcutKomutu(dosya string, ayrinti bool) (string, error) {
 	s := fmt.Sprintf("Ölçüm • %s • %d soru\nHatırla %d/%d (yüksek iyi)\nDevret %d/%d (yüksek iyi)\nZarar %d/%d yersiz ders (düşük iyi)\nMaliyet: beklenmeyen ders %d, görev başına %d harf ders, çekirdek %d harf (düşük iyi)\nModelli sınav: ölçülmedi",
 		ad, len(sorular), p.Hatirla[0], p.Hatirla[1], p.Devret[0], p.Devret[1], p.Zarar[0], p.Zarar[1], p.Fazla, p.Not, utf8.RuneCountInString(cekirdek))
 	s += "\nNot kurma yolları (gereken ders tam / en az adıyla • görev başına harf • tam gelen yasak):"
-	for i, ad := range []string{"yalnız seçilenler", "seçilenler + silme + kısa liste", "bütün dersler tam"} {
+	for i, ad := range []string{"yalnız seçilenler", "seçilenler + silme + kısa liste", "bütün dersler tam (üründeki yol)"} {
 		y := p.Yollar[i]
 		s += fmt.Sprintf("\n- %s: %d / %d (%d üzerinden) • %d • %d", ad, y.Tam, y.Gorunur, p.Hatirla[1], y.Harf, y.Yasak)
 	}

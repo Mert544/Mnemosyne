@@ -428,3 +428,10 @@ func TestDevirDurumuAyriYazilir(t *testing.T) {
 		t.Fatal("ayraçlı kanıt kabul edildi")
 	}
 }
+
+func TestOtekiDerslerTamMetinle(t *testing.T) {
+	f := defter{liste: []ders{{No: "D-001", Kural: "K.", Kontrol: "Bak.", Kapsam: "her zaman"}}}
+	if s := f.digerleri("iş", "", nil); !strings.Contains(s, "D-001 K. Bak.") {
+		t.Fatal(s)
+	}
+}
