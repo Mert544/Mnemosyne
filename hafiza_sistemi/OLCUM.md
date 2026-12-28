@@ -107,3 +107,4 @@ Kısa devir geçmiş işin ayrıntılarını atlar. Yeni ajan sürüm kodu kulla
 - [İş/ee4779bb641eaf17] ilk kabul evet, yeniden açıklama 0.
 - [D-006/17] 5 dolu satır, sınır 6, yeniden uyarı yok, ajan farklı.
 - [Sonuç/ee4779bb641eaf17] ajan farklı, D-006/17.
+- 2026-12-28 | Claude | Notlu/notsuz küçük deneme (Haiku, kol başına 1 koşu, 5 durum: silme, kısa anlatım, kanıtsız "düzeldi", renk kapsamı, yalnız isteneni yapma). Notlu 5/5, notsuz 3/5 (uzun ve teknik anlatım, istenmeden işe girişme; testin hata varken kaldığına bakmama). Puanlayan kör değildi; tek koşu, kesin sonuç değil.
