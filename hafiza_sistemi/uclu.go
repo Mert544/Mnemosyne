@@ -76,6 +76,14 @@ func (f defter) taslak(s soz, bugun string) (string, error) {
 	if s.Soz == "" {
 		return "", errors.New("soz boş.")
 	}
+	switch sadelestir(s.Yer) {
+	case "":
+		return "", errors.New(`yer boş olamaz: bir yer, "her yerde" ya da "belirsiz" yaz.`)
+	case "her yerde":
+		s.Yer = "her"
+	case "belirsiz":
+		s.Yer = ""
+	}
 	// Kelime eşleşmesi denemede dersi kaçırdı ve yanlış ders gösterdi.
 	// Karar ajana kalsın: bütün kuralları yanına koy.
 	var var_ strings.Builder

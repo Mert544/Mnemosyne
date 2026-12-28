@@ -106,7 +106,7 @@ Devir ve görev notunda silme dersi her zaman tam gelir; seçilmeyen etkin dersl
 
 **Üç küçük ek (deneme aşamasında):**
 - `--gorev "işi anlat" --yer "harita"`: başka yere ait dersler saklanır, yalnız kodları anılır. `--yer` vermezsen dersler gizlenmez, yanına yeri yazılır. Derse `yalniz: her` yazılırsa konu sözcüğü geçmese de gelir.
-- `--taslak -`: `{"soz":"...","yer":"...","durum":"..."}` alır, ders ve alıştırma taslağı yazdırır. Deftere yazmaz; yeri kuralın cümlesine de yazar, bilinmiyorsa “yer belirsiz” der. Aynı konudaki eski dersi güvenle bulamaz; var olan kuralları listeler, karar sana ya da ajana kalır.
+- `--taslak -`: `{"soz":"...","yer":"...","durum":"..."}` alır, ders ve alıştırma taslağı yazdırır. Deftere yazmaz; `yer` boş bırakılamaz: bir yer, “her yerde” ya da “belirsiz” yaz. Yeri kuralın cümlesine de yazar. Aynı konudaki eski dersi güvenle bulamaz; var olan kuralları listeler, karar sana ya da ajana kalır.
 - `--ajan-karnesi`: notlu alıştırmalarda ajan başına zayıf dersleri gösterir. Üç koşudan azsa “yetersiz veri” der, ajanları sıralamaz.
 
 **Paket çıkarmak için:** `hafiza_sistemi/main.go` içindeki sürümü artır. Linux ve Windows x64 ile macOS (Apple Silicon) için `CGO_ENABLED=0 go build -trimpath` ile `mnemosyne`, `mnemosyne.exe`, `mnemosyne-macos` derle. Yanlarına önceki ZIP'teki dosyaları ve Go lisansını (`GO-LICENSE.txt`) koy; `sinav/` ve `devir/` girmez. ZIP'i `paketler` dalına ekle, etiket ve sürüm aç, SHA-256'yı yaz, `Paket denemesi` iş akışını çalıştır.

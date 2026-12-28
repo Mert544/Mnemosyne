@@ -30,7 +30,7 @@ func TestUcKucukParca(t *testing.T) {
 		t.Errorf("yerinde: %v", m)
 	}
 
-	if d, err := f.taslak(soz{Soz: "Yazılar büyük olsun"}, "2026-01-02"); err != nil || !strings.Contains(d, "kural: [yer belirsiz] ") || strings.Contains(d, "yalniz:") {
+	if d, err := f.taslak(soz{Soz: "Yazılar büyük olsun", Yer: "belirsiz"}, "2026-01-02"); err != nil || !strings.Contains(d, "kural: [yer belirsiz] ") || strings.Contains(d, "yalniz:") {
 		t.Error("yersiz söz kabul edildi")
 	}
 	d, err := f.taslak(soz{Soz: "Yazılar büyük olsun", Yer: "Ana menü", Durum: "Yeni düğme ekliyorsun."}, "2026-01-02")
@@ -75,5 +75,16 @@ func TestTazelikYalnizGosterir(t *testing.T) {
 		if !strings.Contains(s, beklenen) {
 			t.Errorf("%q yok:\n%s", beklenen, s)
 		}
+	}
+}
+
+func TestTaslakYerBosGecilemez(t *testing.T) {
+	f := defter{}
+	if _, err := f.taslak(soz{Soz: "Mavi kullanma"}, "2026-01-02"); err == nil || !strings.Contains(err.Error(), "yer boş olamaz") {
+		t.Fatal("boş yer kabul edildi:", err)
+	}
+	d, err := f.taslak(soz{Soz: "Mavi kullanma", Yer: "Her yerde"}, "2026-01-02")
+	if err != nil || !strings.Contains(d, "yalniz: her\n") || strings.Contains(d, "[yalnız") {
+		t.Fatal(err, d)
 	}
 }

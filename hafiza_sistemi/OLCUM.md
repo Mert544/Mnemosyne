@@ -205,3 +205,12 @@ Karar (önceden yazılan kurala göre): kısa liste uyumda geride, her nota büt
 - D-014 için not uzatılmadı. Öneri: sözü söylendiği yerle sakla (`--taslak`, `yalniz`); o zaman yasak başka yerin notuna hiç girmez. Bu yol sınavda verilmedi (söz işin metninde ham duruyordu).
 
 Gerçek kullanım: `--kirmizi` karar testini kanıtladı; uyarı testinde kalma nedeni derleme hatasıydı (işlev yokken derlenmiyor), davranış kanıtı sayılmaz. Ayak bağı: yeni kısalma, eski bir testte sıradaki iş kararla ilgisiz olduğu için kararı düşürdü; test ilgili işe çevrildi.
+
+## Kat 7 · yer (2026-12-28, model koşusu yok)
+
+- `--taslak` artık boş yeri kabul etmiyor: bir yer, “her yerde” ya da “belirsiz” yazılır. “her yerde” eskiden yer adı sanılıp kuralın başına yazılıyordu.
+- `--yer` yokken yeri görev metninden tahmin edip saklamak denendi, alınmadı: gerçek sorularda 4 işte yaklaşık 480 harf kazandırdı, yasaklı ders azaltmadı; elle yazılan karşı örnekte gereken dersi sakladı (söz "sahne" diyor, iş araştırma). Ayrı öneri satırı da eklenmedi: nota harf ekliyor, ölçülen kazancı yok; seçilen derste “Yer belirsiz” uyarısı zaten var.
+- `--yer` verildiğinde başka yerin sözü tam ders listesine zaten girmiyor.
+- Benchmark sonuçları değişmedi.
+
+Gerçek kullanım: karşı örneği atılacak bir testle ölçtüm; paket dizininden defter okunamadığı için ilk koşu boşa gitti.
