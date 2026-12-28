@@ -4,7 +4,7 @@ on:
     inputs:
       surum:
         description: Denenecek sürüm
-        default: v0.3.3.1
+        default: v0.3.3.2
 jobs:
   linux:
     runs-on: ubuntu-latest

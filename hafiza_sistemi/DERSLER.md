@@ -130,11 +130,11 @@ etiket: oturum taşı yapıştır
 kural: Tek yerden çalış. Gereksiz taşıma, oturum ve limit tüketiminden kaçın.
 kontrol: Kopyalatıyor ya da oturum/ajan/sınav açıyorsan: şart mı?
 kapsam: oturum ve projeler arası işler.
-kaynak: kullanıcı düzeltmesi, 2026-12-25; kullanıcı düzeltmesi, 2026-12-25 (çok token tüketimi).
-tekrar: 1
+kaynak: kullanıcı düzeltmesi, 2026-12-25; kullanıcı düzeltmesi, 2026-12-25 (çok token tüketimi); kullanıcı düzeltmesi, 2026-12-28.
+tekrar: 2
 yakaladi: 0
 denk: 0
-son: 2026-12-27
+son: 2026-12-28
 
 ## D-012 | aktif
 etiket: saas metro durak
@@ -142,7 +142,7 @@ kural: SaaS araştırmasına süre koyma; durakları bulguyla bağla.
 kontrol: Her durakta soru, kanıt, bağlantı.
 kapsam: Ajanlara SaaS araştırması.
 yalniz: saas
-kaynak: kullanıcı düzeltmesi, 2026-12-25, "bu araştırmayı bir metro ağı gibi düşün".
+kaynak: kullanıcı düzeltmesi, 2026-12-25.
 tekrar: 0
 yakaladi: 0
 denk: 0
@@ -154,7 +154,7 @@ kural: Ar-Ge'de önce kayıtlı bulguya bak.
 kontrol: Yeni kanıt yoksa aynı deneyi tekrarlama.
 kapsam: Ar-Ge.
 yalniz: araştır arge
-kaynak: 2026-12-26, "Tekrar tekrar aynı şeyleri yapmayalım".
+kaynak: kullanıcı düzeltmesi, 2026-12-26.
 tekrar: 0
 yakaladi: 0
 denk: 0

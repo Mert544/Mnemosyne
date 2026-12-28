@@ -12,6 +12,10 @@ Hedefimiz, bir kez düzeltilen hatanın başka bir ajana geçince de tekrarlanma
 
 Diğer ürün fikirleri beklemede. Yeni bir dala ancak gerçek bir sorunu gösterip bu üç temelden hangisini güçlendirdiğini açıklayabildiğimizde dönelim.
 
+## v0.3.3.2 · Tamirler pakete girdi
+
+`main`'de olup v0.3.3.1 paketinde olmayan 28 Aralık tamirleri (sekiz kod bulgusu, Windows kayıt ve harita yazımı, üçüncü tarama) ve ders kapsamı, hata türleri, devir becerisi güncellemeleri pakete girdi. Yeni özellik eklenmedi. Güncel dosyalardaki özel proje adı ve kullanıcı alıntıları çıkarıldı; eski paketlerde ve git geçmişinde durmaya devam eder.
+
 ## v0.3.3.1 · Main'de hazır olan pakete girdi + bekçi katmanı
 
 **Geliştirme isteği:** v0.3.3.1 için main'de olup pakette olmayanları yayımla; GitHub'da gerçek test projeleri bulup üstünde dene; bekçi/kilit önerisini de yap.
@@ -30,7 +34,7 @@ Diğer ürün fikirleri beklemede. Yeni bir dala ancak gerçek bir sorunu göste
 
 ## Sağlamlaştırma · kod taraması bulguları (main, 28 Aralık 2026)
 
-**Geliştirme isteği:** Limit bitene kadar geliştirmeye devam; gerçek bug ve kenar durumları bulup düzelt.
+**Geliştirme isteği:** Geliştirmeye devam; gerçek bug ve kenar durumları bulup düzelt.
 
 **Ürün kararı:** Yeni özellik eklenmedi; kod taramasının doğruladığı sekiz gerçek sorun düzeltildi. Her biri testle kilitlendi ve değişen ikiliyle denendi. Değişiklikler `main` dalındadır; v0.3.3.1 paketinde yoktur.
 
@@ -49,7 +53,7 @@ Diğer ürün fikirleri beklemede. Yeni bir dala ancak gerçek bir sorunu göste
 
 ## Sağlamlaştırma · otomatik CI, Windows ve ikinci tarama (main, 28 Aralık 2026)
 
-**Geliştirme isteği:** Limit bitene kadar geliştirmeye devam; gerçek bug ve kenar durumları bulup düzelt.
+**Geliştirme isteği:** Geliştirmeye devam; gerçek bug ve kenar durumları bulup düzelt.
 
 **Ürün kararı:** Yeni özellik eklenmedi. `main` push ve PR'larında üç işletim sisteminde Go testlerini çalıştıran CI eklendi; Windows'ta testlerin yakaladığı iki gerçek dosya hatası ve ikinci kod taramasının üç bulgusu düzeltildi. Değişiklikler `main` dalındadır; v0.3.3.1 paketinde yoktur.
 
@@ -66,7 +70,7 @@ Diğer ürün fikirleri beklemede. Yeni bir dala ancak gerçek bir sorunu göste
 
 ## Sağlamlaştırma · üçüncü tarama: öncelik, harita kilidi, süreç ağacı ve onay denetimi (main, 28 Aralık 2026)
 
-**Geliştirme isteği:** Limit bitene kadar geliştirmeye devam; gerçek bug ve kenar durumları bulup düzelt.
+**Geliştirme isteği:** Geliştirmeye devam; gerçek bug ve kenar durumları bulup düzelt.
 
 **Ürün kararı:** Yeni özellik eklenmedi. Üçüncü salt okunur taramada doğrulanan dört sorun düzeltildi ve testlere bağlandı. Değişiklikler `main` dalındadır; v0.3.3.1 paketinde yoktur.
 
@@ -149,7 +153,7 @@ v0.3.2'den sonra main'e eklenenler bu pakete girdi: `--veri` (kalıcı ölçüm 
 
 ### Geliştirme isteği
 
-> Yeni ajan Mac'te programı çalıştıramadı: Go kurulu değildi, hazır paket yalnız Linux ve Windows içindi. Kurulumu sadeleştir. Ölçümler tek seferlik kalmasın; gerçek koşumlardan biriken, tarih ve sürüm etiketli bir veri seti olsun. Pazarlama bu veriyi dürüst etiketle kullansın.
+Özet: Hazır paket macOS'ta çalışmalı, kurulum sadeleşmeli ve ölçümler tarih ile sürüm etiketli bir veri setinde birikmeli.
 
 ### Ürün kararı
 
@@ -159,7 +163,7 @@ Tek paket üç platformu kapsar; macOS'ta (Apple Silicon) program adı `mnemosyn
 
 | Hat | v0.3.2 döneminde yapılan | Kabul ölçütü |
 |---|---|---|
-| Hatırla | İkinci gerçek proje bağlandı: önce Trade_Bot (maliyet endişesiyle bırakıldı, kodu çalıştırılmadı), sonra fatih/color. | Kayıtlar karışmıyor; yanlış proje sonucu reddediliyor. |
+| Hatırla | İkinci gerçek proje bağlandı: önce kişisel bir proje (maliyet endişesiyle bırakıldı, kodu çalıştırılmadı), sonra fatih/color. | Kayıtlar karışmıyor; yanlış proje sonucu reddediliyor. |
 | Devret | macOS ikilisi pakete girdi. Becerilere "teslim sonucunu kaydet" adımı eklendi. İlk yardımsız devir ölçüldü. | Yeni ajan beceriyi kendiliğinden buldu; ilk kabul evet, 0 yeniden açıklama. |
 | Ölç | `--veri` ile kalıcı veri seti ve özet. js-tiktoken ile gerçek token sayımı. Test hattı CI'da. | VERI.jsonl birikiyor; özet medyan veriyor; kayıtlar iç deneme etiketli. |
 
@@ -201,7 +205,7 @@ X2'de gerçek devirler biriksin; VERI.jsonl her gerçek koşumda büyüsün. `--
 
 ### Geliştirme isteği
 
-> Mnemosyne’yi büyük bir projede iş devralan bir ajan için geliştir. Hatırla bölümünde yalnız seçili projenin ilgili derslerini ve geçmiş işlerini bul. Devret bölümünde son işle geçmişten seçilen işin farkını göster. Düzenlemeden önce güncel iş kodunu kontrol et. Ölç bölümünde yanlış projeye kayıt, yeniden açıklama, not boyutu ve bekleme süresini ayrı izle. Her özellik için neyin ters gidebileceğini, nasıl anlayacağını ve hangi örnekte denediğini yaz. Sonucu çalışan bir ağ görünümü, ölçüm ve kısa kullanım adımlarıyla teslim et.
+Özet: Büyük bir projede iş devralan ajan yalnız seçili projenin derslerini ve geçmişini görmeli; yanlış projeye kayıt, yeniden açıklama, not boyutu ve bekleme süresi ayrı izlenmeli.
 
 ### Ürün kararı
 
