@@ -29,11 +29,11 @@ func TestUcKucukParca(t *testing.T) {
 		t.Errorf("yerinde: %v", m)
 	}
 
-	if _, err := f.taslak(soz{Soz: "Yazılar büyük olsun"}, "2026-01-02"); err == nil {
+	if d, err := f.taslak(soz{Soz: "Yazılar büyük olsun"}, "2026-01-02"); err != nil || !strings.Contains(d, "kural: [yer belirsiz] ") || strings.Contains(d, "yalniz:") {
 		t.Error("yersiz söz kabul edildi")
 	}
 	d, err := f.taslak(soz{Soz: "Yazılar büyük olsun", Yer: "Ana menü", Durum: "Yeni düğme ekliyorsun."}, "2026-01-02")
-	if err != nil || !strings.Contains(d, "## D-003 | aktif") || !strings.Contains(d, "yalniz: ana menu") || !strings.Contains(d, "TASLAK") {
+	if err != nil || !strings.Contains(d, "## D-003 | aktif") || !strings.Contains(d, "yalniz: ana menu") || !strings.Contains(d, "kural: [yalnız Ana menü] Yazılar") || !strings.Contains(d, "TASLAK") {
 		t.Errorf("taslak: %v\n%s", err, d)
 	}
 	if d, _ := f.taslak(soz{Soz: "Gizli bilgileri yazmasın", Yer: "her"}, "2026-01-02"); !strings.Contains(d, "Kelimesi benzeyen (emin değil): D-002") || !strings.Contains(d, "D-001 Mavi kullanma.") {
@@ -49,5 +49,17 @@ func TestUcKucukParca(t *testing.T) {
 	}, map[string]string{})
 	if !strings.Contains(k, "A\n  yetersiz veri: D-001 1/1\nB\n  zayıf: D-001 1/3") || strings.Contains(k, "\nC") {
 		t.Errorf("karne: %s", k)
+	}
+}
+
+func TestBirdenCokYerdenBiriYeter(t *testing.T) {
+	d, err := dersOku("D-001", map[string]string{"yalniz": "kum, kış", "kural": "Fırtına ekleme.", "kontrol": "Bak.", "kapsam": "x.", "kaynak": "kullanıcı, 2026-01-02", "tekrar": "0", "yakaladi": "0", "denk": "0", "son": "2026-01-02", "etiket": "hava"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for yer, beklenen := range map[string]bool{"kış haritası": true, "kum haritası": true, "orman haritası": false} {
+		if d.yerinde(nil, kelimeler(yer)) != beklenen {
+			t.Errorf("%s: %v", yer, d.yalniz)
+		}
 	}
 }

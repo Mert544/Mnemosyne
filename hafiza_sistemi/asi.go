@@ -26,6 +26,8 @@ type asi struct {
 	Ders     string   `json:"ders"`
 	Durum    string   `json:"durum"`
 	Satir    int      `json:"satir,omitempty"`    // en çok dolu satır
+	Harf     int      `json:"harf,omitempty"`     // en çok harf; uzun satırla sınır aşılmasın
+	No       int      `json:"no,omitempty"`       // durum değişince artar; eski koşular sayılmaz
 	Olmali   []string `json:"olmali,omitempty"`   // hepsi eşleşmeli
 	Olmamali []string `json:"olmamali,omitempty"` // hiçbiri eşleşmemeli
 }
@@ -37,6 +39,7 @@ type asiSonucu struct {
 	Ajan  string `json:"ajan"`
 	Gecti bool   `json:"gecti"`
 	Surum string `json:"surum,omitempty"` // puanlandığı andaki ders metni
+	No    int    `json:"no,omitempty"`    // çözülen alıştırmanın numarası
 }
 
 // dersIzleri ders metni değişince eski notlu koşuların sayılmaması içindir.
@@ -93,6 +96,9 @@ func (a asi) puanla(cevap string) ([]string, error) {
 			neden = append(neden, fmt.Sprintf("%d satır, sınır %d", n, a.Satir))
 		}
 	}
+	if n := len([]rune(strings.TrimSpace(cevap))); a.Harf > 0 && n > a.Harf {
+		neden = append(neden, fmt.Sprintf("%d harf, sınır %d", n, a.Harf))
+	}
 	for i, kaliplar := range [][]string{a.Olmali, a.Olmamali} {
 		for _, k := range kaliplar {
 			re, err := regexp.Compile(k)
@@ -142,7 +148,7 @@ func asiOzetle(asilar []asi, sonuclar []asiSonucu) []asiOzeti {
 	for i, a := range asilar {
 		o := asiOzeti{Ders: a.Ders}
 		for _, s := range sonuclar {
-			if s.Ders != a.Ders || s.Kol == "notlu" && s.Surum != izler[a.Ders] {
+			if s.Ders != a.Ders || s.No != a.No || s.Kol == "notlu" && s.Surum != izler[a.Ders] {
 				continue
 			}
 			kol := &o.Notsuz
@@ -270,7 +276,7 @@ func asiPuanla(in io.Reader, makine bool) (string, error) {
 			durum = "kaldı (" + strings.Join(neden, "; ") + ")"
 		}
 		rapor = append(rapor, a.Ders+" "+durum)
-		s, err := jsonMetni(asiSonucu{time.Now().UTC().Format("2006-01-02"), a.Ders, istek.Kol, ajan, len(neden) == 0, izler[a.Ders]})
+		s, err := jsonMetni(asiSonucu{time.Now().UTC().Format("2006-01-02"), a.Ders, istek.Kol, ajan, len(neden) == 0, izler[a.Ders], a.No})
 		if err != nil {
 			return "", err
 		}

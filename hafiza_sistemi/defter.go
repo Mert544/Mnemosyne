@@ -154,7 +154,8 @@ func dersOku(no string, a map[string]string) (ders, error) {
 			d.etiketler = append(d.etiketler, kok)
 		}
 	}
-	d.yalniz = strings.Fields(sadelestir(a["yalniz"]))
+	// Birden çok yer boşluk ya da virgülle yazılır; biri uysa yeter.
+	d.yalniz = strings.FieldsFunc(sadelestir(a["yalniz"]), func(r rune) bool { return r == ',' || unicode.IsSpace(r) })
 	// Hata türü adları serbesttir: yeni bir tür için yalnız "ad=sayı" yazılır.
 	d.turler = map[string]int{}
 	for _, cift := range strings.Fields(a["turler"]) {

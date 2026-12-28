@@ -14,9 +14,9 @@ Yeni ajana şu cümle yeterli.
 
 Mevcut kopyada önce `git status` ile yerel çalışmayı kontrol et. Temiz bir `main` dalında `git pull --ff-only origin main` ile güncelle. İki yerde ayrı değişiklikler varsa ikisini de koru. Bitirirken yapılan işi ve sıradaki adımı Günlük’e yaz. Kodla birlikte gönder ve GitHub’da son kaydı doğrula.
 
-## Proje hafızası ve ajan ağı · v0.3.5
+## Proje hafızası ve ajan ağı · v0.3.6
 
-[**Hazır paketi indir · Linux, Windows x64 ve macOS (Apple Silicon)**](https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-v0.3.5.zip) · [Sürüm notları](https://github.com/Mert544/Mnemosyne/releases)
+[**Hazır paketi indir · Linux, Windows x64 ve macOS (Apple Silicon)**](https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-v0.3.6.zip) · [Sürüm notları](https://github.com/Mert544/Mnemosyne/releases)
 
 Paket, v0.3.3.1 yayımlandığı günün kayıtlarını içerir. En son işleri görmek için aşağıdaki güncel takip ekranını kullan.
 
@@ -102,7 +102,7 @@ go build -trimpath -o mnemosyne ./hafiza_sistemi
 
 **Üç küçük ek (deneme aşamasında):**
 - `--gorev "işi anlat" --yer "harita"`: başka yere ait dersler saklanır, yalnız kodları anılır. `--yer` vermezsen dersler gizlenmez, yanına yeri yazılır. Derse `yalniz: her` yazılırsa konu sözcüğü geçmese de gelir.
-- `--taslak -`: `{"soz":"...","yer":"...","durum":"..."}` alır, ders ve alıştırma taslağı yazdırır. Deftere yazmaz; yer boşsa durur. Aynı konudaki eski dersi güvenle bulamaz; var olan kuralları listeler, karar sana ya da ajana kalır.
+- `--taslak -`: `{"soz":"...","yer":"...","durum":"..."}` alır, ders ve alıştırma taslağı yazdırır. Deftere yazmaz; yeri kuralın cümlesine de yazar, bilinmiyorsa “yer belirsiz” der. Aynı konudaki eski dersi güvenle bulamaz; var olan kuralları listeler, karar sana ya da ajana kalır.
 - `--ajan-karnesi`: notlu alıştırmalarda ajan başına zayıf dersleri gösterir. Üç koşudan azsa “yetersiz veri” der, ajanları sıralamaz.
 
 **Paket çıkarmak için:** `hafiza_sistemi/main.go` içindeki sürümü artır. Linux ve Windows x64 ile macOS (Apple Silicon) için `CGO_ENABLED=0 go build -trimpath` ile `mnemosyne`, `mnemosyne.exe`, `mnemosyne-macos` derle. Yanlarına önceki ZIP'teki dosyaları ve Go lisansını (`GO-LICENSE.txt`) koy; `sinav/` ve `devir/` girmez. ZIP'i `paketler` dalına ekle, etiket ve sürüm aç, SHA-256'yı yaz, `Paket denemesi` iş akışını çalıştır.

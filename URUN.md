@@ -12,6 +12,12 @@ Hedefimiz, bir kez düzeltilen hatanın başka bir ajana geçince de tekrarlanma
 
 Diğer ürün fikirleri beklemede. Yeni bir dala ancak gerçek bir sorunu gösterip bu üç temelden hangisini güçlendirdiğini açıklayabildiğimizde dönelim.
 
+## v0.3.6 · Zor alıştırmalar ve yer düşmesin
+
+Kolay dört alıştırma zorlaştırıldı (küçük model, kol başına üç, notsuz → notlu): silmeden sor 0→3, yalnız isteneni yap 2→3, kısa yaz 0→0 (satır sayısı tutuldu, satırlar uzadı), izni yeniden sorma notsuz da 3/3 (model bunu biliyor). Küçük iç denemedir.
+
+Bir oyun projesinin kendi beyanı: söz yeri düşürülerek kısaltılınca 0/3, yer etiketiyle 3/3. Ders taslağı artık yeri kuralın cümlesine yazıyor. Bir ders birden çok yere ait olabilir (`yalniz: kum, kış`).
+
 ## v0.3.5 · Üç küçük parça denendi
 
 Küçük bir modelle, her kol üç koşu. “Menüde mavi olmasın” dersi haritadaki nehirde: yer etiketi yokken 0/3 mavi boyadı, yer bildirilip ders saklanınca 3/3 mavi boyadı, yer bildirilmeyip yalnız “menü için” notu düşülünce 1/3. Her yerde geçerli tarih kuralı etiketliyken 6/6 uygulandı, etiketsiz ve konu sözcüğü geçmeyen işte nota girmediği için 0/3. Sonuç: yeri her seferinde bildirmek gerekiyor; not düşmek yetmiyor. Küçük iç denemedir.

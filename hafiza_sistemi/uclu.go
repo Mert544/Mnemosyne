@@ -76,9 +76,6 @@ func (f defter) taslak(s soz, bugun string) (string, error) {
 	if s.Soz == "" {
 		return "", errors.New("soz boş.")
 	}
-	if s.Yer == "" {
-		return "", errors.New(`yer boş. Söz nerede söylendi? Her yerde geçerliyse "her" yaz; bilmiyorsan kullanıcıya sor.`)
-	}
 	// Kelime eşleşmesi denemede dersi kaçırdı ve yanlış ders gösterdi.
 	// Karar ajana kalsın: bütün kuralları yanına koy.
 	var var_ strings.Builder
@@ -88,6 +85,12 @@ func (f defter) taslak(s soz, bugun string) (string, error) {
 	}
 	if b := f.benzer(s.Soz); len(b) > 0 {
 		var_.WriteString("\nKelimesi benzeyen (emin değil): " + strings.Join(b, ", "))
+	}
+	switch {
+	case s.Yer == "":
+		var_.WriteString("\nYer belirsiz: kullanıcıya sor; bilmeden her yerde uygulama.")
+	case sadelestir(s.Yer) != "her":
+		var_.WriteString("\nBu söz şu yer için: " + s.Yer + ". Eski derse eklerken de yeri düşürme.")
 	}
 	if len(f.liste) >= enCokDers {
 		fmt.Fprintf(&var_, "\n\nDefter dolu (%d ders). Yeni ders için birinin emekli edilmesi gerekir; bunu kullanıcıya sor.", enCokDers)
@@ -101,12 +104,27 @@ func (f defter) taslak(s soz, bugun string) (string, error) {
 		no++
 	}
 	kodu := fmt.Sprintf("D-%03d", no)
-	yer := sadelestir(s.Yer)
+	// Yer, kuralın cümlesinde de dursun: saha denemesinde söz kısaltılırken
+	// yer düşünce kural her yere uygulandı.
+	yalniz, kural, kapsam := "", s.Soz, s.Yer+"."
+	switch {
+	case s.Yer == "":
+		kural, kapsam = "[yer belirsiz] "+s.Soz, "yer belirsiz; kullanıcıya sorulacak."
+	case sadelestir(s.Yer) != "her":
+		kural = "[yalnız " + s.Yer + "] " + s.Soz
+		yalniz = "\nyalniz: " + strings.Join(strings.FieldsFunc(sadelestir(s.Yer), func(r rune) bool { return r == ',' || r == ' ' }), " ")
+	default:
+		yalniz = "\nyalniz: her"
+	}
 	var b strings.Builder
 	b.WriteString(var_.String() + "\n\n")
 	fmt.Fprintf(&b, "TASLAK, deftere yazılmadı. Gözden geçirmeden ekleme; emekli derslerin numarasını yeniden kullanma.\n\n")
-	fmt.Fprintf(&b, "## %s | aktif\netiket: DOLDUR\nyalniz: %s\nkural: %s\nkontrol: DOLDUR\nkapsam: %s.\nkaynak: kullanıcı düzeltmesi, %s.\ntekrar: 0\nyakaladi: 0\ndenk: 0\nson: %s\n",
-		kodu, yer, s.Soz, s.Yer, bugun, bugun)
+	fmt.Fprintf(&b, "## %s | aktif\netiket: DOLDUR%s\nkural: %s\nkontrol: DOLDUR\nkapsam: %s\nkaynak: kullanıcı düzeltmesi, %s.\ntekrar: 0\nyakaladi: 0\ndenk: 0\nson: %s\n",
+		kodu, yalniz, kural, kapsam, bugun, bugun)
+	if strings.Contains(yalniz, " ") && s.Yer != "" {
+		b.WriteString("\nyalniz satırında yalnız ayırt edici sözcükleri bırak; biri uysa ders gösterilir.")
+	}
+	b.WriteString("\nKullanıcının özgün cümlesini yalnız yerel defterde sakla; açık depoya yazma.")
 	if s.Durum != "" {
 		j, err := jsonMetni(asi{Ders: kodu, Durum: s.Durum})
 		if err != nil {
