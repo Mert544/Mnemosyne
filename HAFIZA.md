@@ -116,3 +116,4 @@
 - 2026-12-28 | Claude | İki ders emekli; --tazelik eskiyen dersi yalnız gösterir; devir notuna isteğe bağlı yer alanı; taşma alıştırması yazıldı, koşulmadı; zincir ve büyük model sonuçları OLCUM’da | D-014 yeni metni yeniden sınanacak; yer alanını gerçek işte dene
 - 2026-12-28 | Claude | v0.4: sınavda yalnız temiz koşu sayılıyor; eski kayıtlar doğrulanamadığı için dersler bilinmiyor oldu; zor zincir yazıldı, koşulmadı [D-001] | Onay gelirse temiz koşularla dersleri yeniden sına; yer alanını gerçek işte dene
 - 2026-12-28 | Claude | Modelsiz ölçüm takımı ve ilk iyileştirme katı: açık takımda hatırlama 10/14→14/14, devir 4/7→7/7; sürüm duyurusu geri alındı [D-001] | Modelli temiz sınav için onay bekle; sonraki katı --olcut ile ölç
+- 2026-12-28 | Claude | Temiz sınav küçük modelle koşuldu: silme ve kısa yazı notla 0/3→3/3; sınır dersi 1/3; alanlı devirde karar yapılmış gibi aktarıldı [D-001] | Sıradaki kat: devirde karar ile yapılanı ayır, --olcut ile ölç
