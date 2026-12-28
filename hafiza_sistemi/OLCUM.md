@@ -457,3 +457,15 @@ Sonuç (12 koşu + 1 yoklama = 662 bin token; hepsi Haiku):
 - Neden token değişmiyor: boş bir görevle açılan ajan bile 36 bin token; projeler küçük ve git farkı yeri zaten gösteriyor.
 - Sınırlar: her iş tek koşu; ajanın oku/ara dışında okuyup okumadığı kesin denetlenemez; iki koşu git stash'i doğrudan kullandı; notları ben yazdım. Not hazırlama maliyeti koşu başına birkaç yüz token (tahmin).
 - Aday (yapılmadı): devir çıktısındaki "Öteki dersler" satırları devam işinde kullanılmadı.
+
+## Kat 22 · geçmişte arama (2026-12-28, model koşusu yok)
+
+`--is-ara "soru"` artık en ilgili en çok 3 kaydı kaynağıyla veriyor (sözcük kökü ağırlıklı sıralama; `--sayfa` ile eski iş listesi aynı). Sorular ve ölçü koddan önce yazıldı; saklı sorulara bakılarak ayar yapılmadı.
+
+| Soru kümesi | Eski | Yeni |
+|---|---|---|
+| Geliştirme (10) doğru kayıt ilk 3te | 0 | 10 |
+| Saklı, farklı sözcüklü (12) | 0 | 6 |
+| Kayıtta olmayan (6) "yok" dedi | 6 | 6 |
+
+Yeni cevap ortalama 400–650 harf; aranan iki dosya 78 bin harf. Saklıdaki 6 kaçıranın 5i "Kayıtta yok" dedi (kayıt varken): "yok" cevabı kesin sayılmamalı. Eski komut yalnız sözün aynen geçtiği işi buluyordu. Gerçek ajanla denenmedi.

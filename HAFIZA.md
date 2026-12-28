@@ -136,3 +136,4 @@
 - 2026-12-28 | Claude | 6 hata x 2 kol, 12 Haiku koşusu: ders notunun ölçülebilir faydası görülmedi. [D-001] [denendi: OLCUM.md Kat 18; gizli testler] | Faydayı kişiye özel karar taşıyan devir görevinde sına; yeni koşu için sor.
 - 2026-12-28 | Claude | Ders notu kanıta göre sadeleşti: proje notu 2453 → 1249 harf, görev notu yarıya indi; dar ders yalnız yerinde. [D-007] [denendi: OLCUM.md Kat 19; benchmark 18/18, 9/9] | Kısa metnin model davranışını koruduğu ölçülmedi; sınav için sor.
 - 2026-12-28 | Claude | Devir notuna son iş, dosya özetleri ve değişen dosyalar eklendi. [denendi: go test; 3 projede 257 değişikliğin 257'si yakalandı] | Gerçek ajanla devam sınavı hazır; koşmak için onay sor.
+- 2026-12-28 | Claude | Devam sınavı koşuldu (kanıtlamıyor) ve geçmişe soru sorma komutu eklendi: en ilgili 3 kayıt, kaynağıyla. [D-001] [denendi: OLCUM.md Kat 21-22; go test] [tutmadı: Harf harf arama: soruların hiçbirini bulmadı] | Farklı sözcükle sorulunca yarısı kaçıyor.

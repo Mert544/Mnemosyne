@@ -61,7 +61,7 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 		})
 	}
 	f.StringVar(&a.bagla, "bagla", "", "Mevcut proje klasörüne ayrı bir hafıza ve devir becerisi kur")
-	f.StringVar(&a.isAra, "is-ara", "", "Geçmiş işleri metin, ders veya iş koduyla ara")
+	f.StringVar(&a.isAra, "is-ara", "", "Geçmişte ara (neden yaptık, denedik mi); --sayfa ile iş listesi")
 	tamSayi(&a.sayfa, "sayfa", "İş aramasında sayfa numarası")
 	f.BoolVar(&a.devral, "devral", false, "Son işi, kısa dersleri ve ölçümü tek çağrıda al")
 	f.BoolVar(&a.otomatik, "otomatik", false, "Devral notuna bekleyen teslimleri, ders karnesini ve farklı ajansa devir kartını ekle")
@@ -142,9 +142,11 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 		return a, izin("bagla")
 	case varlar["is-ara"]:
 		if !varlar["sayfa"] {
-			a.sayfa = 1
-		}
-		if err := aramaKontrol(a.isAra, a.sayfa); err != nil {
+			a.sayfa = 0
+			if err := aramaKontrol(a.isAra, 1); err != nil {
+				return a, err
+			}
+		} else if err := aramaKontrol(a.isAra, a.sayfa); err != nil {
 			return a, err
 		}
 		return a, izin("is-ara", "json", "sayfa")

@@ -1,19 +1,21 @@
 {
- "islem": "ac08521356f6f282509c59b974f23eac7c1846a1",
+ "islem": "2ffbbd143fb1deb1e809b7d585ccda2f3d0bb174",
  "kirli": {
-  ".agents/skills/devir-al-birak/SKILL.md": "84f149d6ba660eb1",
-  "README.md": "bd3941938386306b",
-  "hafiza_sistemi/CEKIRDEK.md": "8b3931b791c76ea1",
-  "hafiza_sistemi/DERSLER.md": "89f985e8def28caf",
-  "hafiza_sistemi/devam.go": "3eba792245c5c703",
-  "hafiza_sistemi/devam_test.go": "6da2160ec658e33d",
-  "hafiza_sistemi/devir.go": "5cf7b009f414a2b2",
-  "hafiza_sistemi/ek_test.go": "0de3a0008e8d53a1",
-  "hafiza_sistemi/main_test.go": "6b3324e420d84331",
-  "hafiza_sistemi/proje.go": "ad40f28914a52cb5",
-  "hafiza_sistemi/yeni_dosya.go": "104ba649edc18b22"
+  "README.md": "0961e4d2bb17cd8a",
+  "hafiza_sistemi/OLCUM.md": "4cf80f31f920245d",
+  "hafiza_sistemi/devir.go": "d605783aaac51db7",
+  "hafiza_sistemi/gecmis.go": "30c71962a1099311",
+  "hafiza_sistemi/gecmis_test.go": "3cf7b16477a7dc5c",
+  "hafiza_sistemi/main.go": "cd2137dee1eec920",
+  "hafiza_sistemi/proje.go": "25edc23e84132ef2"
  },
  "dosyalar": [
+  {
+   "yol": "hafiza_sistemi/gecmis.go",
+   "ozet": "geçmişte arama; parçalama, kök puanlama, Kayıtta yok eşiği",
+   "iz": "30c71962a1099311",
+   "satir": 204
+  },
   {
    "yol": "hafiza_sistemi/devam.go",
    "ozet": "dosya özeti, parmak izi, değişen dosya listesi",

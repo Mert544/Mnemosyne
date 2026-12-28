@@ -738,6 +738,28 @@ func (a *isArsivi) ara(q string, sayfa int) (arsivSayfasi, error) {
 }
 
 func isAraKomutu(a ayar) (string, error) {
+	// Sayfa istenmediyse soru gibi aranır: en ilgili üç kayıt, kaynağıyla.
+	if a.sayfa == 0 {
+		parcalar, err := gecmisParcalari()
+		if err != nil {
+			return "", err
+		}
+		bulunan := gecmisAra(parcalar, a.isAra)
+		if a.json {
+			if bulunan == nil {
+				bulunan = []gecmisParcasi{}
+			}
+			return jsonMetni(veri{"cevaplar": bulunan})
+		}
+		if len(bulunan) == 0 {
+			return "Kayıtta yok.", nil
+		}
+		var b strings.Builder
+		for i, p := range bulunan {
+			fmt.Fprintf(&b, "%d. [%s] %s\n", i+1, p.Kaynak, p.Metin)
+		}
+		return strings.TrimRight(b.String(), "\n"), nil
+	}
 	var arsiv isArsivi
 	r, err := arsiv.ara(a.isAra, a.sayfa)
 	if err != nil {
