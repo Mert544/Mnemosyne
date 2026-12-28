@@ -209,7 +209,7 @@ Gerçek kullanım: `--kirmizi` karar testini kanıtladı; uyarı testinde kalma 
 ## Kat 7 · yer (2026-12-28, model koşusu yok)
 
 - `--taslak` artık boş yeri kabul etmiyor: bir yer, “her yerde” ya da “belirsiz” yazılır. “her yerde” eskiden yer adı sanılıp kuralın başına yazılıyordu.
-- `--yer` yokken yeri görev metninden tahmin edip saklamak denendi, alınmadı: gerçek sorularda 4 işte yaklaşık 480 harf kazandırdı, yasaklı ders azaltmadı; elle yazılan karşı örnekte gereken dersi sakladı (söz "sahne" diyor, iş araştırma). Ayrı öneri satırı da eklenmedi: nota harf ekliyor, ölçülen kazancı yok; seçilen derste “Yer belirsiz” uyarısı zaten var.
+- `--yer` yokken yeri görev metninden tahmin edip saklamak denendi, alınmadı: benchmarkın yalnız 2 sorusunda devreye girdi (toplam yaklaşık 260 harf), yanlış saklamadı, yasaklı ders azaltmadı; elle yazılan karşı örnekte gereken dersi sakladı (söz "sahne" diyor, iş araştırma). Ayrı öneri satırı da eklenmedi: nota harf ekliyor, ölçülen kazancı yok; seçilen derste “Yer belirsiz” uyarısı zaten var.
 - `--yer` verildiğinde başka yerin sözü tam ders listesine zaten girmiyor.
 - Benchmark sonuçları değişmedi.
 
