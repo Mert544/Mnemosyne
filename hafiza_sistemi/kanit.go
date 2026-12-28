@@ -74,7 +74,7 @@ func kanitDosyaYaz(icerik string) error {
 	if kapat != nil {
 		return kapat
 	}
-	return os.Rename(ad, kanitYolu)
+	return renameDene(ad, kanitYolu)
 }
 
 func kanitHTML(kayitlar []veriKaydi, gruplar olcumler, e emek) (string, kanitBilgi) {

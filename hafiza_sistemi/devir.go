@@ -415,7 +415,7 @@ func cekirdekYaz(icerik string) error {
 	if kapat != nil {
 		return kapat
 	}
-	return os.Rename(ad, cekirdekYolu)
+	return renameDene(ad, cekirdekYolu)
 }
 
 func (r rapor) normalNot(a ayar) string {

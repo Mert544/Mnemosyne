@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"maps"
 	"os"
 	"os/exec"
@@ -361,46 +360,36 @@ func metro(a ayar) (string, int, error) {
 // Kilidi beklerken dosya değişmişse eski kopyaya yazma.
 func haritaYaz(alan, jsonVerisi string) error {
 	for {
-		f, err := kilitliAc(haritaYolu)
+		f, err := haritaKilitAc()
 		if err != nil {
 			return err
 		}
-		eski, err := f.Stat()
-		if err != nil {
+		b, izin, tazele, err := haritaIcerik(f)
+		if err != nil || tazele {
 			f.Close()
-			return err
-		}
-		simdi, err := os.Lstat(haritaYolu)
-		if err != nil {
-			f.Close()
-			return err
-		}
-		if !simdi.Mode().IsRegular() {
-			f.Close()
-			return errors.New("Harita doğrudan bir dosya olmalı.")
-		}
-		if !os.SameFile(eski, simdi) {
-			f.Close()
+			if err != nil {
+				return err
+			}
 			continue
-		}
-		defer f.Close()
-		b, err := io.ReadAll(f)
-		if err != nil {
-			return err
 		}
 		m, err := temiz(b)
 		if err != nil {
+			f.Close()
 			return err
 		}
 		once, sonra, err := veriAlani(m, alan)
 		if err != nil {
+			f.Close()
 			return err
 		}
 		yeni := once + jsonVerisi + sonra
 		if yeni == m {
+			f.Close()
 			return nil
 		}
-		return haritaDegistir(yeni, simdi.Mode().Perm())
+		err = haritaDegistir(yeni, izin)
+		f.Close()
+		return err
 	}
 }
 
@@ -421,7 +410,7 @@ func haritaDegistir(yeni string, izin os.FileMode) error {
 	if kapat != nil {
 		return kapat
 	}
-	return os.Rename(tmp.Name(), haritaYolu)
+	return renameDene(tmp.Name(), haritaYolu)
 }
 
 // Arayüzde yalnızca paylaşılabilir ders alanları vardır. Günlük metni ayrıca
