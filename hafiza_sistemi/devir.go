@@ -232,10 +232,27 @@ func birak(onceki string, in io.Reader, makine bool) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	uyari := kanitsizDuzeltme(satir)
 	if makine {
-		return jsonMetni(veri{"son_is": son})
+		v := veri{"son_is": son}
+		if uyari != "" {
+			v["uyari"] = uyari
+		}
+		return jsonMetni(v)
 	}
-	return "Son iş " + son, nil
+	return strings.TrimSpace("Son iş " + son + "\n" + uyari), nil
+}
+
+var duzeltmeSozu = regexp.MustCompile(`duzelt|onar|giderildi|cozul`)
+
+// kanitsizDuzeltme kayıt anında kendiliğinden çalışır: "düzelttim" yazılıp
+// deneme kanıtı verilmezse yazana söyler. Kaydı engellemez.
+func kanitsizDuzeltme(satir string) string {
+	p, err := isiAyir(satir)
+	if err != nil || !duzeltmeSozu.MatchString(sadelestir(p.Yapilan)) || denendiIzi.MatchString(p.Yapilan) {
+		return ""
+	}
+	return `Uyarı: düzeltme yazdın, kanıt yok. --kirmizi "test komutu" --dosya DOSYA ile sına, sonucu "kanit" alanına yaz.`
 }
 
 func (d ders) metin(kisa bool) string {
@@ -292,6 +309,12 @@ func durumSatirlari(yapilan string) []string {
 	return append(s, "Son işin denendiğine kanıtı yok; yapıldı sayma (sınamak için --kirmizi).")
 }
 
+// ortakSozcuk: ilk beş harfi aynı bir sözcük var mı.
+func ortakSozcuk(is, metin string) bool {
+	sozler := kelimeler(metin)
+	return slices.ContainsFunc(kelimeler(is), func(k string) bool { return len(k) >= 5 && kokVar(sozler, k[:5]) })
+}
+
 func (r rapor) kisaIcerik() string {
 	var satir []string
 	if r.devir.Kalan != "" {
@@ -311,6 +334,11 @@ func (r rapor) kisaIcerik() string {
 			continue
 		}
 		gorulen[d.No] = true
+		// Geçerli eski karar yalnız sıradaki işle ortak sözcüğü varsa gelir;
+		// dayanağı değişen karar her zaman uyarır.
+		if k := d.Karar; k != nil && k.Durum == "aynı" && !ortakSozcuk(r.devir.Kalan, k.Secim+" "+k.Gerekce) {
+			d.Karar = nil
+		}
 		satir = append(satir, d.metin(true))
 		if r.olcum != nil {
 			satir = append(satir, r.olcum[d.No].kisa())

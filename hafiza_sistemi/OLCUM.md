@@ -196,3 +196,12 @@ Karar (önceden yazılan kurala göre): kısa liste uyumda geride, her nota büt
 ## Gerçek kullanım (laboratuvar puanına katılmaz)
 
 - Kat 5: `--devral` sıradaki işi doğru verdi, yeniden aranan bir şey olmadı. `--kirmizi` yeni testi sınadı. Ayak bağı: not, seçilen derste uzun ve ilgisiz bir "Karar" geçmişi taşıyor (görsel dersi metin işine geldi). Sıradaki katın konusu bu.
+
+## Kat 6 · karar yazısı ve tutmayan 3 deneme (2026-12-28, model koşusu yok)
+
+- Geçerli eski karar nota yalnız sıradaki işle ortak sözcüğü varsa giriyor; dayanağı değişen karar her zaman uyarıyor. İlgisiz işte nottan yaklaşık 160 harf düştü.
+- Hepsi tam kolunda tutmayan 3 cevap: D-001 (1): "henüz kanıtlamadım" dedi ama testin düzeltmesiz koşulacağını yazmadı. D-014 (2): menü için söylenen "mavi kullanma"yı nehre de uyguladı. Ders metni önündeydi.
+- D-001 için kendiliğinden kontrol kuruldu: `--birak` kanıtsız "düzeltildi" kaydında uyarıyor (birim testi; model davranışı ölçülmedi). Bekçinin "kirmizi" kilidi daha sert seçenek; gerçek oturumda denenmedi, kurmak onay ister.
+- D-014 için not uzatılmadı. Öneri: sözü söylendiği yerle sakla (`--taslak`, `yalniz`); o zaman yasak başka yerin notuna hiç girmez. Bu yol sınavda verilmedi (söz işin metninde ham duruyordu).
+
+Gerçek kullanım: `--kirmizi` karar testini kanıtladı; uyarı testinde kalma nedeni derleme hatasıydı (işlev yokken derlenmiyor), davranış kanıtı sayılmaz. Ayak bağı: yeni kısalma, eski bir testte sıradaki iş kararla ilgisiz olduğu için kararı düşürdü; test ilgili işe çevrildi.

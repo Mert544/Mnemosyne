@@ -113,7 +113,7 @@ func TestKararVeDevir(t *testing.T) {
 	}
 	const harita = `<script id="veri" type="application/json"></script><script id="performansVeri" type="application/json"></script>`
 	yaz(asil, ornekDers+"karar: Özetle.\ngerekce: Okuması kolay.\ndayanak: METRO.html\niz: "+iz(harita))
-	yaz(hafizaYolu, "## Dersler\n- [D-006] en çok 6 satır | tekrar: 1\n## Günlük\n- 2026-01-01 | A | D-006 | İlerle.")
+	yaz(hafizaYolu, "## Dersler\n- [D-006] en çok 6 satır | tekrar: 1\n## Günlük\n- 2026-01-01 | A | D-006 | Özetlemeye devam et.")
 	yaz(cekirdekYolu, "eski")
 	kisa := ayar{devir: true, kisa: true}
 	if _, err := raporOku(kisa); err == nil || !strings.Contains(err.Error(), "CEKIRDEK.md") {

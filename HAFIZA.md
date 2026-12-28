@@ -120,3 +120,4 @@
 - 2026-12-28 | Claude | Devirde karar, yapılan ve denenen ayrıldı; yeni sorularda devir açık 8/15→15/15, saklı 4/10→10/10 [D-001] [denendi: go test geçti; --olcut iki takım] | Hatırlamadaki yeni kaçırmalar; modelli zincirle davranış ölçülmedi
 - 2026-12-28 | Claude | Silme dersi her notta tam, öteki dersler kısa adla; gereken ders notta açık 18/18, saklı 9/9; ilgisiz işte silme dersi de geliyor [D-001] [denendi: go test geçti; --olcut iki takım] | Ajanın kısa addan dersi açtığı modelli koşuyla ölçülmedi
 - 2026-12-28 | Claude | Küçük sınavda ajan kısa listeden ders açmadı (0/6); her nota bütün dersler tam giriyor [D-001] [denendi: go test geçti; --kirmizi kanıtladı] | Seçilen dersteki uzun Karar geçmişi notu şişiriyor
+- 2026-12-28 | Claude | İlgisiz eski karar nota girmiyor; kanıtsız düzeltme kaydı uyarı veriyor [D-001] [denendi: go test geçti] | D-014 için söz yeriyle saklanmalı; model davranışı ölçülmedi

@@ -435,3 +435,33 @@ func TestOtekiDerslerTamMetinle(t *testing.T) {
 		t.Fatal(s)
 	}
 }
+
+func TestKisaNotIlgisizKarariTasimaz(t *testing.T) {
+	d := ders{No: "D-002", Kural: "K.", Kapsam: "her zaman", Karar: &karar{Secim: "Dokunma alanını birleştir.", Durum: "aynı"}}
+	not := func(is_ string) string {
+		r := rapor{devir: is{Kalan: is_, Dersler: []ders{d}}}
+		return r.kisaIcerik()
+	}
+	if s := not("Sunucu neden yavaş"); strings.Contains(s, "birleştir") {
+		t.Fatal(s)
+	}
+	if s := not("Dokunmayı dene"); !strings.Contains(s, "birleştir") {
+		t.Fatal("ilgili karar düştü:", s)
+	}
+	d.Karar.Durum = "değişti"
+	if s := not("Sunucu neden yavaş"); !strings.Contains(s, "yeniden incele") {
+		t.Fatal("değişen karar uyarısı kayboldu:", s)
+	}
+}
+
+func TestKanitsizDuzeltmeUyarilir(t *testing.T) {
+	for satir, uyari := range map[string]bool{
+		"- 2026-01-01 | A | Hata düzeltildi | k":                     true,
+		"- 2026-01-01 | A | Hata düzeltildi [denendi: test 3/3] | k": false,
+		"- 2026-01-01 | A | Plan çıkarıldı | k":                      false,
+	} {
+		if (kanitsizDuzeltme(satir) != "") != uyari {
+			t.Error(satir)
+		}
+	}
+}
