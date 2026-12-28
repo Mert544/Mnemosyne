@@ -161,3 +161,9 @@ Takıma yeni sorular eklendi ve düzeltmeden önce ölçüldü.
 | Saklı (14 soru) | 6/9 → 6/9 | 4/10 → 10/10 | 0/3 |
 
 Maliyet: devralma notuna en çok iki satır eklenir; "ders harfi/görev" ölçüsü bunu görmez. Model davranışının değiştiği ölçülmedi. Hatırla'daki yeni kaçırmalar sıradaki katın işi.
+
+## Kat 3 · hatırlama (2026-12-28): geri alındı
+
+Denenen genel yol: hiçbir etiket tutmazsa ders metnindeki sözcüklere bak (ilk beş harf). Sonuç iki takımda da aynı: açık 15/18, saklı 6/9, beklenmeyen ders 3 ve 4, not uzunluğu 170 ve 182 harf. Kazanç olmadığı için kod geri alındı.
+
+Neden: açık takımda kaçan üç soru dersle ortak sözcük taşımıyor (eş anlamlı anlatım). Harf benzerliği bunu yakalayamaz. Ölçüme "beklenmeyen ders" sayısı eklendi.

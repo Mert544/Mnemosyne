@@ -34,6 +34,7 @@ type olcutPuani struct {
 	Devret  [2]int // ulaşan, gönderilen
 	Zarar   [2]int // yersiz gelen, yasak sayısı
 	Not     int    // görev başına ortalama ders metni, harf
+	Fazla   int    // beklenmeyen ama gelen ders sayısı
 	Kacan   []string
 }
 
@@ -51,6 +52,9 @@ func olc(f defter, sorular []olcutSorusu) (olcutPuani, error) {
 			var gelen []string
 			for _, d := range secilen {
 				gelen = append(gelen, d.No)
+				if !slices.Contains(q.Beklenen, d.No) {
+					p.Fazla++
+				}
 				harf += utf8.RuneCountInString(d.metin(true))
 			}
 			for _, no := range q.Beklenen {
@@ -157,8 +161,8 @@ func olcutKomutu(dosya string, ayrinti bool) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	s := fmt.Sprintf("Ölçüm • %s • %d soru\nHatırla %d/%d (yüksek iyi)\nDevret %d/%d (yüksek iyi)\nZarar %d/%d yersiz ders (düşük iyi)\nMaliyet: görev başına %d harf ders, çekirdek %d harf (düşük iyi)\nModelli sınav: ölçülmedi",
-		ad, len(sorular), p.Hatirla[0], p.Hatirla[1], p.Devret[0], p.Devret[1], p.Zarar[0], p.Zarar[1], p.Not, utf8.RuneCountInString(cekirdek))
+	s := fmt.Sprintf("Ölçüm • %s • %d soru\nHatırla %d/%d (yüksek iyi)\nDevret %d/%d (yüksek iyi)\nZarar %d/%d yersiz ders (düşük iyi)\nMaliyet: beklenmeyen ders %d, görev başına %d harf ders, çekirdek %d harf (düşük iyi)\nModelli sınav: ölçülmedi",
+		ad, len(sorular), p.Hatirla[0], p.Hatirla[1], p.Devret[0], p.Devret[1], p.Zarar[0], p.Zarar[1], p.Fazla, p.Not, utf8.RuneCountInString(cekirdek))
 	if ayrinti && len(p.Kacan) > 0 {
 		s += "\n" + strings.Join(p.Kacan, "\n")
 	}
