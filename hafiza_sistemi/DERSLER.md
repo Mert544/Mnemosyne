@@ -128,10 +128,10 @@ son: 2026-12-24
 ## D-011 | aktif
 etiket: oturum taşı yapıştır
 kural: Tek yerden çalış. Gereksiz taşıma, oturum ve limit tüketiminden kaçın.
-kontrol: Kopyalatıyor ya da oturum/ajan/sınav açıyorsan: şart mı?
+kontrol: Kopya, düğme, yeni oturum/ajan/sınav: şart mı?
 kapsam: oturum ve projeler arası işler.
-kaynak: kullanıcı düzeltmesi, 2026-12-25; kullanıcı düzeltmesi, 2026-12-25 (çok token tüketimi); kullanıcı düzeltmesi, 2026-12-28.
-tekrar: 2
+kaynak: kullanıcı düzeltmesi, 2026-12-25; kullanıcı düzeltmesi, 2026-12-25 (çok token tüketimi); kullanıcı düzeltmesi, 2026-12-28; kullanıcı düzeltmesi, 2026-12-28 (elle düğmeye bastırma; kendiliğinden çalışsın).
+tekrar: 3
 yakaladi: 0
 denk: 0
 son: 2026-12-28

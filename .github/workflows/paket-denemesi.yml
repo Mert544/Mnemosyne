@@ -1,23 +1,55 @@
 name: Paket denemesi
+# Bu dosyanın aynısı `paketler` dalında da durur: paket gönderilince deneme kendiliğinden başlar.
 on:
+  push:
+    branches: [paketler]
+    paths: ['Mnemosyne-v*.zip', '.github/workflows/paket-denemesi.yml']
   workflow_dispatch:
     inputs:
       surum:
-        description: Denenecek sürüm
-        default: v0.3.5
+        description: Denenecek sürüm (boşsa en yenisi)
+        required: false
+        default: ''
 jobs:
+  bul:
+    runs-on: ubuntu-latest
+    outputs:
+      surum: ${{ steps.sec.outputs.surum }}
+      sha: ${{ steps.sec.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || 'paketler' }}
+          fetch-depth: 0
+      - name: Denenecek paketi seç
+        id: sec
+        env:
+          ISTENEN: ${{ inputs.surum }}
+          ONCE: ${{ github.event.before }}
+        run: |
+          sirala() { sed -n 's/^Mnemosyne-\(v[0-9.]*\)\.zip$/\1/p' | sort -V | tail -1; }
+          surum="$ISTENEN"
+          if [ -z "$surum" ] && [ -n "$ONCE" ]; then
+            surum=$(git diff --name-only --diff-filter=AM "$ONCE" HEAD 2>/dev/null | sirala)
+          fi
+          if [ -z "$surum" ]; then surum=$(ls | sirala); fi
+          test -f "Mnemosyne-$surum.zip"
+          echo "Denenen paket: $surum"
+          echo "surum=$surum" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   linux:
+    needs: bul
     runs-on: ubuntu-latest
     steps:
       - name: Paketi indir
         run: |
-          curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 -o paket.zip "https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-${{ inputs.surum }}.zip"
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 -o paket.zip "https://raw.githubusercontent.com/Mert544/Mnemosyne/${{ needs.bul.outputs.sha }}/Mnemosyne-${{ needs.bul.outputs.surum }}.zip"
           unzip -q paket.zip -d paket
       - name: Linux ikilisini dene
         working-directory: paket
         run: |
           chmod +x mnemosyne
-          ./mnemosyne --versiyon
+          test "$(./mnemosyne --versiyon)" = "Mnemosyne ${{ needs.bul.outputs.surum }}"
           ./mnemosyne --devral
           ./mnemosyne --hafiza
           ./mnemosyne --pano > pano.log 2>&1 &
@@ -62,16 +94,17 @@ jobs:
           ./mnemosyne --ajan-karnesi
           ./mnemosyne --gorev "harita boya" --yer harita
   windows:
+    needs: bul
     runs-on: windows-latest
     steps:
       - name: Paketi indir
         run: |
-          Invoke-WebRequest -MaximumRetryCount 5 -Uri "https://raw.githubusercontent.com/Mert544/Mnemosyne/paketler/Mnemosyne-${{ inputs.surum }}.zip" -OutFile paket.zip
+          Invoke-WebRequest -MaximumRetryCount 5 -Uri "https://raw.githubusercontent.com/Mert544/Mnemosyne/${{ needs.bul.outputs.sha }}/Mnemosyne-${{ needs.bul.outputs.surum }}.zip" -OutFile paket.zip
           Expand-Archive paket.zip -DestinationPath paket
       - name: Windows ikilisini dene
         working-directory: paket
         run: |
-          .\mnemosyne.exe --versiyon
+          if ((.\mnemosyne.exe --versiyon) -ne "Mnemosyne ${{ needs.bul.outputs.surum }}") { Write-Error "yanlis surum"; exit 1 }
           .\mnemosyne.exe --devral
           .\mnemosyne.exe --hafiza
       - name: Windows okur devir özellikleri

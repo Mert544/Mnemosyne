@@ -200,7 +200,7 @@ Tek paket üç platformu kapsar; macOS'ta (Apple Silicon) program adı `mnemosyn
 | İş | Komut |
 |---|---|
 | macOS'ta çalıştır | `./mnemosyne-macos --devral` |
-| Test hattını çalıştır | `gh workflow run "Paket denemesi" -f surum=v0.3.2` |
+| Test hattını çalıştır | Paket `paketler` dalına gönderilince kendiliğinden başlar |
 | İkinci projeyi bağla (bir kez) | `./mnemosyne --bagla KLASÖR` |
 | Bağlı projede devral | `./mnemosyne --kok KLASÖR --devral` |
 | İş bitir, sonucu kaydet | `./mnemosyne --kok KLASÖR --birak KOD --json`, ardından `--sonuc - --json` |

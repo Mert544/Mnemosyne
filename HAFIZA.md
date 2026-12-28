@@ -11,7 +11,7 @@
 - [D-008] Silmeden önce sor. Kontrol: silinecekleri listele, onay cümlemi aynen alıntıla.
 - [D-009] Yazılım bilmiyorum; çocuğa anlatır gibi anlat. Kontrol: terim yerine günlük benzetme.
 - [D-010] Arızayı nedenini bulmadan kapatma. Kontrol: nedenini ya da ne denediğini yaz.
-- [D-011] Bana gereksiz taşıma işi verme, gereksiz yeni oturum açma, limit harcatma. Kontrol: oturum, ajan ya da sınav açmadan önce şart mı diye bak. | tekrar: 2
+- [D-011] Bana gereksiz taşıma işi verme, gereksiz yeni oturum açma, limit harcatma. Kontrol: kopya, düğme, oturum, ajan ya da sınavdan önce şart mı diye bak. | tekrar: 3
 - [D-012] Ajanlara SaaS araştırmasına süre koyma. Kontrol: Her durakta soruyu, kanıtı ve bağlı durakları göster.
 - [D-013] Ar-Ge’de önce kayıtlı bulguya bak. Kontrol: Yeni kanıt yoksa aynı deneyi tekrarlama.
 - [D-014] Sözümü kural yapmadan sınırını belirle. Kontrol: nerede, ne zamana dek, emir mi fikir mi, neden, eskiyle çakışıyor mu? Emin değilsen dar yaz; yanlış anlamak da hata (turler). Söylendiği yer dışında o yasağı uygulama.
@@ -111,3 +111,4 @@
 - 2026-12-28 | Claude | v0.3.4: hata aşısı, --kirmizi ve isteğe bağlı sıkı kilit pakete girdi. Aşıda notlu ve notsuz fark çıkmadı (kol başına 3). [D-001, D-014] | Paket denemesini tetikle. Sıkı kilidi gerçek oturumda dene. Yer etiketinde genel kuralın gizlenmesini çöz.
 - 2026-12-28 | Claude | Yer etiketi (--yer), ders taslağı (--taslak) ve ajan karnesi (--ajan-karnesi) ilk halleriyle eklendi; birim denemeleri geçti. [D-014] | Üçünü gerçek işte dene; sonra pakete al. Dört kolay alıştırmayı zorlaştır, önce notsuz kolun kaldığını gör.
 - 2026-12-28 | Claude | v0.3.5: yer etiketi denemede işe yaradı (yer bildirilince). Ders taslağı benzer dersi güvenle bulamadığı için artık kuralları listeliyor. [D-014] | Paket denemesini tetikle. Yerin her seferinde bildirilmesini kendiliğinden sağla. Kolay alıştırmaları zorlaştır.
+- 2026-12-28 | Claude | Paket denemesi artık paket gönderilince kendiliğinden başlıyor ve sürümü kendisi buluyor. [D-011] | İş akışı dosyası main ve paketler dalında aynı kalmalı.
