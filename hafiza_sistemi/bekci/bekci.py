@@ -5,7 +5,8 @@
   PreToolUse : silme, boşaltma ve geri alma komutlarını DURDURUR (D-008).
                "ask" değil "deny": auto izin kipinde "ask" sorulmadan geçebiliyor.
   UserPromptSubmit : kullanıcı "onay <kod>" yazarsa o komuta bir kerelik izin açar.
-Kurulum ve sınırlar: OKU.md
+Kurulum: python3 bekci.py --kur KLASOR [--silme]   Kaldırma: python3 bekci.py --sok KLASOR
+--kur yalnız "bitti" kilidini takar; --silme silme kilidini de ekler. Sınırlar: OKU.md
 """
 import hashlib
 import json
@@ -158,7 +159,7 @@ def silme_kontrolu(olay):
 IDDIA = re.compile(r"\b(?:bitti|bitirdim|düzeldi|düzelttim|çalışıyor|tamamlandı|tamamladım|hazır|halloldu|çözüldü|done|fixed|works)\b", re.IGNORECASE)
 ACIK = re.compile(r"test bekliyor|denemedim|denenmedi|koşmadım|koşulmadı|test etmedim|çalıştırmadım|bakmadım", re.IGNORECASE)
 DENEME = re.compile(
-    _AYRAC + _SARMA + YOL + r"(?:pytest|jest|vitest"
+    _AYRAC + _SARMA + r"(?:npx\s+(?:--?\S+\s+)*)?" + YOL + r"(?:pytest|jest|vitest"
     r"|(?:python[\d.]*|py|node)(?:\.exe)?\s+(?:-(?![ce]\s)\S+\s+)*(?:-m\s+(?:pytest|unittest)\b|\S+\.(?:py|js|mjs)\b)"
     r"|(?:npm|pnpm|yarn)\s+(?:run\s+)?(?:test|build|start|check)\b"
     r"|(?:cargo|go|dotnet)\s+(?:test|run|build)\b|make\b)", re.IGNORECASE)
@@ -341,7 +342,54 @@ def bitis_kontrolu(olay, zaman_asimi=120):
          "reason": f"Bekçi: '{komut}' geçmedi. Düzelt ya da neden düzelmediğini açıkça yaz.\n{cikti}"})
 
 
+def _bizim(kayit):
+    return "bekci.py" in json.dumps(kayit)
+
+
+def kur(klasor, silme=False, sok=False):
+    """Kilidi projeye takar ya da söker; öteki ayarlara ve kancalara dokunmaz."""
+    kok = pathlib.Path(klasor)
+    if not kok.is_dir():
+        return f"HATA klasör yok: {klasor}"
+    ayar, hedef = kok / ".claude" / "settings.json", kok / ".claude" / "hooks" / "bekci.py"
+    try:
+        veri = json.loads(ayar.read_text(encoding="utf-8-sig")) if ayar.is_file() else {}
+        kancalar = veri.setdefault("hooks", {})
+        for olay_adi in list(kancalar):
+            kancalar[olay_adi] = [k for k in kancalar[olay_adi] if not _bizim(k)]
+            if not kancalar[olay_adi]:
+                del kancalar[olay_adi]
+    except (ValueError, AttributeError, TypeError):
+        return f"HATA {ayar} okunamadı; dokunulmadı."
+    if sok:
+        if not kancalar:
+            del veri["hooks"]
+        hedef.unlink(missing_ok=True)
+    else:
+        kanca = {"type": "command", "command": "python" if os.name == "nt" else "python3",
+                 "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/bekci.py"]}
+        kancalar.setdefault("Stop", []).append({"hooks": [{**kanca, "timeout": 150}]})
+        if silme:
+            kancalar.setdefault("PreToolUse", []).append(
+                {"matcher": "Bash|PowerShell|Write|Edit|NotebookEdit", "hooks": [kanca]})
+            kancalar.setdefault("UserPromptSubmit", []).append({"hooks": [kanca]})
+        hedef.parent.mkdir(parents=True, exist_ok=True)
+        hedef.write_bytes(pathlib.Path(__file__).read_bytes())
+    ayar.parent.mkdir(parents=True, exist_ok=True)
+    ayar.write_text(json.dumps(veri, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if sok:
+        return "Bekçi söküldü. Açık oturumu yeniden başlat."
+    return f"Bekçi takıldı ({'bitti + silme' if silme else 'yalnız bitti'} kilidi). Oturumu yeniden başlat."
+
+
 def main():
+    if len(sys.argv) > 1:
+        secenek, *geri = sys.argv[1:]
+        if secenek not in ("--kur", "--sok") or not geri or geri[1:] not in ([], ["--silme"]):
+            sys.exit("Kullanım: bekci.py --kur KLASOR [--silme] | --sok KLASOR")
+        sonuc = kur(geri[0], silme=geri[1:] == ["--silme"], sok=secenek == "--sok")
+        print(sonuc)
+        sys.exit(sonuc.startswith("HATA"))
     olay = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace"))
     ad = olay.get("hook_event_name")
     if ad == "PreToolUse":

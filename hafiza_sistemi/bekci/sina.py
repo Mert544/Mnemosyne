@@ -227,5 +227,38 @@ with tempfile.TemporaryDirectory() as d:
     bekle("bitiş kontrolü zaman aşımını bildirir",
           karar.get("decision") == "block" and "0.4 saniyede bitmedi" in karar.get("reason", ""))
 
+with tempfile.TemporaryDirectory() as d:
+    # Takma ve sökme: iki kilit ayrı, var olan ayar korunur.
+    kok = pathlib.Path(d)
+    ayar = kok / ".claude" / "settings.json"
+    ayar.parent.mkdir()
+    eski = {"model": "x", "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "benim"}]}]}}
+    ayar.write_text(json.dumps(eski), encoding="utf-8")
+    def komut(*a):
+        return subprocess.run([sys.executable, "-B", str(BEKCI), *a], capture_output=True, text=True)
+    oku = lambda: json.loads(ayar.read_text(encoding="utf-8"))
+    komut("--kur", d)
+    bekle("takma: yalnız bitti kilidi", set(oku()["hooks"]) == {"Stop"} and len(oku()["hooks"]["Stop"]) == 2)
+    bekle("takma: kopya yerinde", (kok / ".claude" / "hooks" / "bekci.py").read_bytes() == BEKCI.read_bytes())
+    kayit = kok / "kayit.jsonl"
+    kayit.write_text("\n".join(json.dumps(x) for x in [{"type": "user", "message": {"content": "yap"}},
+        {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t", "name": "Edit", "input": {"file_path": "a.js"}}]}}]), encoding="utf-8")
+    dur = {"hook_event_name": "Stop", "transcript_path": str(kayit), "last_assistant_message": "Bitti."}
+    bekle("silme kilidi takılı değilken bitti kilidi çalışır", cagir(dur, kok).get("decision") == "block")
+    komut("--kur", d, "--silme")
+    komut("--kur", d, "--silme")
+    bekle("takma: silme eklenir, tekrar takma çoğaltmaz",
+          set(oku()["hooks"]) == {"Stop", "PreToolUse", "UserPromptSubmit"} and len(oku()["hooks"]["Stop"]) == 2)
+    komut("--kur", d)
+    bekle("takma: silme kilidi tek komutla kapanır", set(oku()["hooks"]) == {"Stop"})
+    komut("--sok", d)
+    bekle("sökme: eski ayar aynen kalır", oku() == eski and not (kok / ".claude" / "hooks" / "bekci.py").exists())
+    ayar.write_text("{bozuk", encoding="utf-8")
+    bekle("bozuk ayara dokunmaz", komut("--kur", d).returncode == 1 and ayar.read_text(encoding="utf-8") == "{bozuk")
+
+for ad, k in [("npx jest", "npx jest sepet"), ("npx vitest", "npx --yes vitest run a.test.ts"), ("node --test", "node --test sepet.test.js")]:
+    bekle(f"deneme sayılır: {ad}", bool(bekci.DENEME.search(k)))
+bekle("npx başka araç deneme sayılmaz", not bekci.DENEME.search("npx prettier -w a.js"))
+
 print(f"{sayi - len(hata)}/{sayi} geçti" + ("".join(f"\n- {h}" for h in hata)))
 sys.exit(1 if hata else 0)

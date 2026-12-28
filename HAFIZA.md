@@ -122,3 +122,4 @@
 - 2026-12-28 | Claude | Küçük sınavda ajan kısa listeden ders açmadı (0/6); her nota bütün dersler tam giriyor [D-001] [denendi: go test geçti; --kirmizi kanıtladı] | Seçilen dersteki uzun Karar geçmişi notu şişiriyor
 - 2026-12-28 | Claude | İlgisiz eski karar nota girmiyor; kanıtsız düzeltme kaydı uyarı veriyor [D-001] [denendi: go test geçti] | D-014 için söz yeriyle saklanmalı; model davranışı ölçülmedi
 - 2026-12-28 | Claude | Yeni söz yersiz kaydedilemiyor; yeri metinden tahmin edip saklama denendi, alınmadı [D-014] [denendi: go test geçti] | Sözü yeriyle saklamanın model davranışına etkisi ölçülmedi
+- 2026-12-28 | Claude | Bekçi iki kilidi ayrı takıp tek adımda söküyor; npx testleri sayılıyor [D-001] [denendi: sina.py 143/143] | Komutla yapılan dosya değişikliğini kanıt kontrolü görmüyor

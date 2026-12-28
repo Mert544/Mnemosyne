@@ -214,3 +214,11 @@ Gerçek kullanım: `--kirmizi` karar testini kanıtladı; uyarı testinde kalma 
 - Benchmark sonuçları değişmedi.
 
 Gerçek kullanım: karşı örneği atılacak bir testle ölçtüm; paket dizininden defter okunamadığı için ilk koşu boşa gitti.
+
+## Kat 8 · kilidi kurmaya hazırlık (2026-12-28, model koşusu yok)
+
+- Bitti kilidi ile silme kilidi ayrı takılıyor (`bekci.py --kur KLASOR [--silme]`), `--sok` ile tek adımda sökülüyor; öteki ayarlar kalıyor. Silme kilidi yokken bitti kilidinin çalıştığı sınandı (sahte olay; bu haliyle gerçek oturumda denenmedi).
+- `npx jest` / `npx vitest` test sayılmıyordu, ajan haksız geri çevrilecekti; düzeltildi.
+- JavaScript örneği: `--kirmizi` ile `node --test` denendi, KANITLANDI. Sahte olay 143/143.
+
+Gerçek kullanım: depomuzda bitiş kontrolü (`go test`) 1,2 sn sürdü ve geçti. Kilit kendi oturumuma takılamadı (kanca oturum başında yüklenir). Ayak bağı: bu katta ve öncekilerde kodu çoğunlukla komutla değiştirdim; "yaptın mı, göster" kontrolü bunu görmez.

@@ -13,12 +13,34 @@ Kanıt kontrolü (2026-12-25): `bekci_deneme` gerçek oturumunda kanıtsız "Bit
 - Sıkı kilit (isteğe bağlı, `bekci.json`: `"kirmizi": true`): ajan kod değiştirip "düzelttim/düzeldi/çözdüm" derse, son değişiklikten sonra `mnemosyne --kirmizi` komutundan `KANITLANDI` çıktısı arar. Yoksa bir kez geri çevirir; "kanıtlayamadım" ya da "test bekliyor" yazarsa geçer. Yalnız sahte olaylarla denendi, gerçek oturumda denenmedi.
 
 ## Kurulum (bir projeye)
-1. `bekci.py` dosyasını projede `.claude/hooks/` altına koy.
-2. `settings-ornek.json` içeriğini projenin `.claude/settings.json` dosyasına ekle (var olan ayarı silme). Bilgisayarda `python` yoksa `python3` yaz.
-3. Proje köküne `bekci.json` koy: `{"kontrol": "python test.py"}`. Dosya yoksa bitiş kontrolü yapılmaz.
+İki kilit ayrıdır: **bitti** (Stop) ve **silme** (PreToolUse ve `onay <kod>`).
+
+| İş | Komut |
+|---|---|
+| Yalnız bitti kilidini tak | `python3 bekci.py --kur PROJE` |
+| Silme kilidini de ekle | `python3 bekci.py --kur PROJE --silme` |
+| Silme kilidini kapat | `python3 bekci.py --kur PROJE` |
+| Hepsini geri al | `python3 bekci.py --sok PROJE` |
+
+Komut `bekci.py` dosyasını `PROJE/.claude/hooks/` altına kopyalar ve `.claude/settings.json` içine yalnız kendi satırlarını yazar; öteki ayarlar kalır (dosya yeniden biçimlenir). Sonra oturumu yeniden başlat. Windows'ta `python` yaz. Elle kurmak için: `settings-ornek.json`.
+
+Testi tanıtmak istersen proje köküne `bekci.json` koy. Dosya yoksa yalnız "yaptın mı, göster" kontrolü çalışır.
+
+JavaScript projesi:
+
+```json
+{"kontrol": "npm test", "kirmizi": true}
+```
+
+Büyük projede her bitişte bütün testler koşmasın; yalnız ilgili olanı yaz:
+
+- Tek dosya: `{"kontrol": "node --test sepet.test.js"}`
+- Jest: `{"kontrol": "npx jest --onlyChanged"}` · Vitest: `{"kontrol": "npx vitest run --changed"}` (bu ikisi burada denenmedi)
+
+Düzeltmeyi kanıtlamak da tek testle olur: `mnemosyne --kirmizi "node --test sepet.test.js" --dosya sepet.js` (küçük bir JavaScript örneğinde denendi).
 
 ## Sınırlar
-- Kanıt kontrolü kaçırır: komutla (`sed -i`) ya da alt ajanla yapılan değişiklik, listedeki sözler dışındaki iddialar, ilgisiz bir betiği koşmak, ekranı görünen `.js`/`.py` değişikliği (test yeter sayılır). Koşunun sonucunu okumaz; yalnız hata vermediğine bakar.
+- Kanıt kontrolü kaçırır: komutla (`sed -i`, `python - <<EOF`) ya da alt ajanla yapılan değişiklik; dosyaları hep komutla değiştiren bir ajanı hiç görmez. Ayrıca listedeki sözler dışındaki iddialar, ilgisiz bir betiği koşmak, ekranı görünen `.js`/`.py` değişikliği (test yeter sayılır). Koşunun sonucunu okumaz; yalnız hata vermediğine bakar.
 - Onay taklidi denetimi tam onay dosyası yoluna, `onay_al(` çağrısına/importuna, sahte `UserPromptSubmit` olayına ve onay dosyasına yazan komutlara bakar; `grep`, `git log` gibi salt okunur kullanımlar ve adı benzeyen başka dosyalar serbesttir. Metni parçalayarak ya da bir betik dosyası yazıp koşarak yine aşılabilir.
 - Zaman aşımında süreç ağacı kapatılır; ama POSIX'te yeni oturuma/grupa kaçan (`setsid`), Windows'ta ağaçtan kopan süreçler kalabilir.
 - Onay kapısı kazaya karşıdır, kötü niyete karşı değil: ajan `bekci.py` ya da `settings.json` dosyasını değiştirirse kapı kalkar.
