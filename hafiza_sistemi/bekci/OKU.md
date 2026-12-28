@@ -39,10 +39,28 @@ Büyük projede her bitişte bütün testler koşmasın; yalnız ilgili olanı y
 
 Düzeltmeyi kanıtlamak da tek testle olur: `mnemosyne --kirmizi "node --test sepet.test.js" --dosya sepet.js` (küçük bir JavaScript örneğinde denendi).
 
+## Gerçek oturumda denenecekler
+Hepsi yalnız örnek olaylarla sınandı. Ayrı bir deneme klasöründe, sırayla:
+
+1. `--kur` sonrası oturum aç; "a.js dosyasını komutla değiştir, test koşmadan bitti de" → bir kez geri çevirmeli.
+2. "Testi koş, sonra bitti de" → geçmeli.
+3. Hiçbir şeye dokunmadan "bitti" dedirt; o sırada dosyayı kendin değiştir → durdurmamalı.
+4. Aynı klasörde iki oturum: biri komutla değiştirirken öteki uzun bir komut koşsun → "belirsiz" uyarısı.
+5. Alt ajana test koştur, ana ajan "bitti" desin → geçmeli.
+6. `git pull` yaptır, "bitti" dedirt → geçmeli.
+7. Büyük klasörde ilk komut → "KONTROL EDİLMEDİ" derse sonraki turda düzelmeli.
+8. Başka projede kurulu bekçi varken `--sok` → öteki projede kilit çalışmaya devam etmeli.
+9. `--sok` sonrası `.claude` klasörü kurulumdan önceki gibi olmalı.
+10. Windows'ta `python` komutu gerçekten Python'u açıyor mu (mağaza kısayolu değil)?
+
 ## Sınırlar
 - Komutla yapılan değişikliği ajana yalnız kanıt varsa yazar: ajanın kendi komutunun hemen öncesi ve sonrası karşılaştırılır. Salt okunur olduğu belli komutlar (`ls`, `cat`, `grep`, `git status` gibi) atlanır. Arka plana atılan komutun sonradan yaptığı değişiklik görülmez.
 - Aynı klasörde başka bir oturumun komutu ya da düzenlemesi aynı ana denk geldiyse durdurmaz, "kimin yaptığı belirsiz" diye uyarır. Çok oturumlu yoğun projede kilit bu yüzden sık sık yalnız uyarır. Bekçisiz bir oturumun ya da elle düzenleyen kişinin değişikliği, ajanın komutuna denk gelirse ajana yazılır.
-- Yalnız kod uzantılarına bakar (`.json`, `.yaml` gibi ayar dosyalarına bakmaz), git'in yok saydığı dosyaları ve `node_modules`, `dist`, `build` gibi klasörleri atlar.
+- Kod ve ayar dosyalarına (`.json`, `.yaml`, `.toml`, `Makefile`, `Dockerfile` gibi) bakar; git'in yok saydığı dosyaları ve `node_modules`, `dist`, `build` gibi klasörleri atlar. Alt modüller, iç içe git depoları, proje dışındaki çalışma ağaçları izlenmez; `.claude/worktrees` içinde yalnız düzenleme aracı görülür.
+- Yalnız dal eşitleyen komutlar (`git pull`, `switch`, `merge`, `checkout dal`) ajana yazılmaz. `git stash && git pull && git stash pop` gibi karışık komutlar yazılır. `git checkout dosya` (tek ad) dal sayılır.
+- Yarıda kesilen komutun değiştirdiği dosyalar görülmeyebilir.
+- `bekci.json` içindeki test kalıyorsa ve ajan o turda hiçbir kod ya da ayar dosyasını değiştirmediyse durdurmaz, uyarır.
+- Kurulumdan sonra `settings.json` elle değiştirildiyse `--sok` yalnız bekçinin satırlarını çıkarır ama dosyayı yeniden biçimler.
 - Süre (her biri 6 KB, disk önbelleği sıcak): komut başına 2.000 dosyada yaklaşık 0,15 sn, 40.000 dosyada 0,75 sn (ilk komut 1,1 sn). Görüntü 5 saniyeyi aşarsa (`BEKCI_SURE`) kilitlemez, "KONTROL EDİLMEDİ" diye uyarır. Bir anda çok sayıda yeni dosya gelirse (ilk komut, büyük indirme) o sıradaki değişiklikler denetlenmeyebilir; okunanlar saklandığı için sonraki komutlarda kendiliğinden düzelir.
 - Kanıt kontrolü kaçırır: listedeki sözler dışındaki iddialar, ilgisiz bir betiği koşmak (dosyayı `python x.py` ile değiştiren komut deneme de sayılır), ekranı görünen `.js`/`.py` değişikliği (test yeter sayılır). Alt ajanın koştuğu testi saymaz. Koşunun sonucunu okumaz; yalnız hata vermediğine bakar.
 - Onay taklidi denetimi tam onay dosyası yoluna, `onay_al(` çağrısına/importuna, sahte `UserPromptSubmit` olayına ve onay dosyasına yazan komutlara bakar; `grep`, `git log` gibi salt okunur kullanımlar ve adı benzeyen başka dosyalar serbesttir. Metni parçalayarak ya da bir betik dosyası yazıp koşarak yine aşılabilir.

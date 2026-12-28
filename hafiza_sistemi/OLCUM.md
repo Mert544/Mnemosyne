@@ -262,3 +262,11 @@ Gerçek kullanım: yeni sürümle kendi değişikliğini kanıtladı; test doğr
 - Sahte olay 191/191.
 
 Gerçek kullanım: hata bağımsız bir Windows denemesinde bulundu; kendi testlerim bunu görmemişti, çünkü ortam değişkeni hep doğru projeyi gösteriyordu.
+
+## Kat 13 · bekçi için tek toplu tur (2026-12-28, sınav koşusu yok)
+
+- Önce bozulabilecek durumlar tek listede çıkarıldı ve testi yazıldı; kalanlar birlikte düzeltildi. Sonra bir Sonnet alt ajanı bozmaya çalıştı: 7 kusur daha buldu, hepsinin testi yazılıp düzeltildi. Sahte olay 191 → 232, hepsi geçiyor.
+- Düzelenler: elle kurulan sökülemiyordu; dal eşitleme ve dokunmayan ajan haksız durduruluyordu; alt ajanın testi sayılmıyordu; proje dışı karalama dosyası sayılıyordu; Türkçe yazamayan konsolda çöküyordu.
+- Gerçek Claude Code oturumunda denenmedi. Deneme listesi ve bilinen sınırlar OKU.md'de.
+
+Gerçek kullanım: parça parça düzeltmede her turda yeni kusur dışarıdan gelmişti; listeyi önce yazmak ve ikinci bir göze baktırmak aynı turda yakaladı. İkinci göz, benim ilk toplu düzeltmemin açtığı kaçakları da buldu.
