@@ -89,18 +89,18 @@ func (f defter) devirSatiri(s string) (is, error) {
 
 // Alan adları tam eşleşmelidir. Aynı anahtarı iki kez yazıp ilk değeri
 // ezmeye izin verme. Hatalarda kullanıcının metnini gösterme.
-func birakSatiri(in io.Reader) (string, error) {
+func birakSatiri(in io.Reader, ozetler ...*[]string) (string, error) {
 	const sinir = 8192
 	b, err := io.ReadAll(io.LimitReader(in, sinir+1))
 	if err != nil || len(b) > sinir || !utf8.Valid(b) {
 		return "", errors.New("Devir girdisi en çok 8192 baytlık UTF-8 metni olmalı.")
 	}
-	bozuk := errors.New("Tek JSON nesnesinde ajan, yapilan ve kalan gerekli. Yalnız dersler, yer, karar ve kanit isteğe bağlı.")
+	bozuk := errors.New("Tek JSON nesnesinde ajan, yapilan ve kalan gerekli. Yalnız dersler, yer, karar, kanit, tutmayan ve dosyalar isteğe bağlı.")
 	d := json.NewDecoder(bytes.NewReader(b))
 	if t, err := d.Token(); err != nil || t != json.Delim('{') {
 		return "", bozuk
 	}
-	sinirlar := map[string]int{"ajan": 40, "yapilan": 240, "kalan": 240, "yer": 40, "karar": 80, "kanit": 80}
+	sinirlar := map[string]int{"ajan": 40, "yapilan": 240, "kalan": 240, "yer": 40, "karar": 80, "kanit": 80, "tutmayan": 80}
 	alan := map[string]string{}
 	var dersler []string
 	for d.More() {
@@ -112,6 +112,12 @@ func birakSatiri(in io.Reader) (string, error) {
 		if ad == "dersler" {
 			if dersler != nil || d.Decode(&dersler) != nil || dersler == nil || len(dersler) > 15 {
 				return "", errors.New("Dersler en çok 15 etkin kod içeren tek liste olmalı.")
+			}
+			continue
+		}
+		if ad == "dosyalar" && len(ozetler) == 1 {
+			if *ozetler[0] != nil || d.Decode(ozetler[0]) != nil || *ozetler[0] == nil {
+				return "", bozuk
 			}
 			continue
 		}
@@ -157,13 +163,14 @@ func birakSatiri(in io.Reader) (string, error) {
 		{"yer", "yalnız ", "; dışında ne değişti, bak"},
 		{"karar", "karar, yapılmadı: ", ""},
 		{"kanit", "denendi: ", ""},
+		{"tutmayan", "tutmadı: ", ""},
 	} {
 		v := alan[ek.ad]
 		if v == "" {
 			continue
 		}
 		if ek.ad != "yer" && strings.ContainsAny(v, "[]") {
-			return "", errors.New("Karar ve kanıtta köşeli ayraç kullanma.")
+			return "", errors.New("Karar, kanıt ve tutmayan alanında köşeli ayraç kullanma.")
 		}
 		alan["yapilan"] += " [" + ek.once + v + ek.sonra + "]"
 		if utf8.RuneCountInString(alan["yapilan"]) > sinirlar["yapilan"] {
@@ -179,7 +186,12 @@ func birak(onceki string, in io.Reader, makine bool) (string, error) {
 	if !surumKodu.MatchString(onceki) {
 		return "", errors.New("Önce --emek ile son iş kodunu al.")
 	}
-	satir, err := birakSatiri(in)
+	var dosyalar []string
+	satir, err := birakSatiri(in, &dosyalar)
+	if err != nil {
+		return "", err
+	}
+	ozetler, err := ozetleriAyir(dosyalar)
 	if err != nil {
 		return "", err
 	}
@@ -234,6 +246,9 @@ func birak(onceki string, in io.Reader, makine bool) (string, error) {
 	}
 	// bilgi yazmadan önce alındı: zamanı bir önceki kaydın anıdır.
 	uyari := strings.TrimSpace(kanitsizDuzeltme(satir) + "\n" + yeniDosyalar(".", bilgi.ModTime()))
+	if err := dosyaNotuYaz(ozetler); err != nil {
+		uyari = strings.TrimSpace(uyari + "\nUyarı: dosya notu yazılamadı; devralan dosyaları yeniden okusun.")
+	}
 	if makine {
 		v := veri{"son_is": son}
 		if uyari != "" {
@@ -291,6 +306,8 @@ type rapor struct {
 var (
 	yerSiniri  = regexp.MustCompile(`\[yalnız ([^;\]]+); dışında`)
 	kararIzi   = regexp.MustCompile(`\[karar, yapılmadı: ([^\]]+)\]`)
+	tutmadiIzi = regexp.MustCompile(`\[tutmadı: ([^\]]+)\]`)
+	ekIzi      = regexp.MustCompile(` *\[(?:yalnız |karar, yapılmadı: |denendi: |tutmadı: |D-[0-9]{3})[^\]]*\]`)
 	denendiIzi = regexp.MustCompile(`\[denendi: ([^\]]+)\]`)
 )
 
@@ -300,7 +317,11 @@ func durumSatirlari(yapilan string) []string {
 	if yapilan == "" {
 		return nil
 	}
-	var s []string
+	// Ne yapıldığı bilinmeden "sıradaki" iş yeniden araştırılıyordu.
+	s := []string{"Son iş → " + ekIzi.ReplaceAllString(yapilan, "")}
+	if m := tutmadiIzi.FindStringSubmatch(yapilan); m != nil {
+		s = append(s, "Tutmadı, yeniden deneme → "+m[1])
+	}
 	if m := kararIzi.FindStringSubmatch(yapilan); m != nil {
 		s = append(s, "Karar verildi, yapılmadı → "+m[1])
 	}
@@ -604,6 +625,9 @@ func devralRaporu() (rapor, string, []string, error) {
 	}
 	if slices.Contains(kodlar, "D-001") {
 		uyari += "\nKanıt: test yazdıysan `--kirmizi \"test komutu\" --dosya DOSYA` ile düzeltme yokken kaldığını göster."
+	}
+	if m := devamNotu(); m != "" {
+		not += "\n" + m
 	}
 	return r, not + uyari + r.kaynak.digerleri(r.devir.Kalan, "", r.devir.Dersler), kodlar, nil
 }

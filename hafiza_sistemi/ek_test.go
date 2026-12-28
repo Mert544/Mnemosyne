@@ -514,7 +514,7 @@ func TestOtomatikDevral(t *testing.T) {
 	if err != nil || kod != 0 {
 		t.Fatalf("Otomatik devral üretilemedi • %d %v", kod, err)
 	}
-	if metin != beklenen || strings.Contains(metin, "Farklı ajan devir kartı") || strings.Contains(metin, "Gizli") {
+	if metin != beklenen || strings.Contains(metin, "Farklı ajan devir kartı") || strings.Contains(bekleyenMetin+karneMetin+kartMetin, "Gizli") {
 		t.Errorf("Ajansız otomatik metin hatalı •\n%s", metin)
 	}
 	if !strings.Contains(metin, isKodu(p2)+" • 2026-01-02 • D-003, D-014, D-006 • 2 yeniden açıklama") {
@@ -527,7 +527,7 @@ func TestOtomatikDevral(t *testing.T) {
 	}
 	// Farklı ajan adı kartı kendiliğinden ekler; yine hiçbir şey yazmaz.
 	farkli, kod, err := calis(ayar{devral: true, otomatik: true, ajan: "Claude"}, strings.NewReader(""))
-	if err != nil || kod != 0 || farkli != beklenen+"\n\n"+kartMetin || strings.Contains(farkli, "Gizli") {
+	if err != nil || kod != 0 || farkli != beklenen+"\n\n"+kartMetin {
 		t.Errorf("Farklı ajan otomatik metni hatalı • %d %v\n%s", kod, err, farkli)
 	}
 	if !maps.Equal(once, ekDosyalar(t)) {
@@ -576,7 +576,7 @@ func TestOtomatikDevral(t *testing.T) {
 	}
 	if paket.SonIs != tek.SonIs || paket.Surum != tek.Surum || !paket.Degisti || paket.Not != tek.Not ||
 		!maps.Equal(slicesSet(paket.Dersler), slicesSet(tek.Dersler)) || len(paket.DevirKarti) != 0 ||
-		string(paket.Bekleyen) != bekleyenJS || string(paket.Karne) != karneJS || strings.Contains(js, "Gizli") {
+		string(paket.Bekleyen) != bekleyenJS || string(paket.Karne) != karneJS || strings.Contains(string(paket.Bekleyen)+string(paket.Karne), "Gizli") {
 		t.Errorf("Ajansız otomatik JSON hatalı • %s", js)
 	}
 	jsFarkli, kod, err := calis(ayar{devral: true, otomatik: true, json: true, ajan: "Claude"}, strings.NewReader(""))

@@ -34,3 +34,5 @@ Sonra `./mnemosyne --hafiza` çalıştır.
 
 ## Farklı ajana devrederken
 `--devral --otomatik --ajan ADIN` yanıtındaki bekleyen teslimler, ders karnesi ve (adın son yazardan farklıysa) devir kartı yalnız okur; hiçbirini kendiliğinden kaydetme. Karttaki sıradaki gözlem numaralarını ve komutları yalnız işi gerçekten farklı bir ajan devraldıysa ve dersi aldığını doğruladıysan uygula; teslim sonucunu `"ajan":"farklı"` ile kaydet. Bekleyen bir teslimin sonucunu ancak kullanıcıdan net bilgi gelince `--teslim` veya `--sonuc` ile bir kez yaz; sessizliği kabul sayma. Tek tek çağırmak gerekirse `./mnemosyne --devir-karti`, `./mnemosyne --bekleyen` ve `./mnemosyne --karne` komutları aynı bilgiyi verir.
+
+Bırakırken okuduğun ana dosyaları `"dosyalar"` alanına `"yol: ne işe yarar, neresinde ne var"` biçiminde, denenip tutmayan yolu `"tutmayan"` alanına yaz. Devralırken özeti geçerli dosyayı baştan okuma; "eskimiş" ve "SONRA değişti" denenleri oku, değiştireceğin yeri her zaman dosyadan oku.

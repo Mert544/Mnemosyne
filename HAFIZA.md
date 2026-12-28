@@ -2,14 +2,14 @@
 
 ## Dersler (en çok 15 ders, toplam 2500 karakter)
 - [D-003] İzin verilen ya da karara bağlanan işi yeniden sorma. Kontrol: Silme ve geri alınamaz adım yine sorulur. | tekrar: 3 | denk: 20
-- [D-007] Yalnız isteneni yap; gereksiz dosya açma. Kontrol: Yeni dosyalara bak, istenmeyeni geri al. | tekrar: 2
+- [D-007] Yalnız isteneni yap; gereksiz dosya açma. Kontrol: Yeni dosyalara bak, istenmeyeni geri al. | tekrar: 3
 - [D-002] Görsel işte resme bakmadan "bitti" deme. Kontrol: Yakından, uzaktan ve dar ekranda bak. | tekrar: 1
 - [D-001] Denemeden "düzeldi" deme. Kontrol: Koşmadıysan "test bekliyor" yaz; testi düzeltmesiz de koş.
 - [D-004] Test ettiğin dosya, değiştirdiğin dosya olsun. Kontrol: testin hangi dosyayı yüklediğini yaz.
 - [D-005] Sahnedeki nesneler birbirine ve yere gerçekten otursun. Kontrol: yükseklikleri sayıyla karşılaştır.
 - [D-006] Türkçe, kısa yaz; sonuç ilk satırda. Kontrol: en çok 6 satır, 600 harf; ayrıntı istenirse sınır yok.
 - [D-008] Silmeden önce sor. Kontrol: Listele, onay cümlesini alıntıla.
-- [D-009] Kullanıcı yazılım bilmiyor; çocuğa anlatır gibi anlat. Kontrol: Terim kullanma; ona kazancını yaz. | tekrar: 1
+- [D-009] Kullanıcı yazılım bilmiyor; çocuğa anlatır gibi anlat. Kontrol: Terim kullanma; projeye kazancını yaz. | tekrar: 1
 - [D-010] Arızayı nedenini bulmadan kapatma. Kontrol: nedenini ya da ne denediğini yaz.
 - [D-011] Kullanıcıya iş çıkarma; gereksiz oturum açıp limit harcatma. Kontrol: Ona düşen adım 0 mı? | tekrar: 3
 - [D-013] Ar-Ge’de önce kayıtlı bulguya bak. Kontrol: Yeni kanıt yoksa aynı deneyi tekrarlama.
@@ -135,3 +135,4 @@
 - 2026-12-28 | Claude | Açık kaynak 3 projede 24 gerçek hata ile bekçi ve --kirmizi denendi; kusurlar tek turda düzeltildi. [D-016, D-001] [denendi: OLCUM.md Kat 17; go test, sina 240, metro 15] | Sözcük listesi ayrı örneklerde 9/24; modelli notlu-notsuz karşılaştırma onay bekliyor.
 - 2026-12-28 | Claude | 6 hata x 2 kol, 12 Haiku koşusu: ders notunun ölçülebilir faydası görülmedi. [D-001] [denendi: OLCUM.md Kat 18; gizli testler] | Faydayı kişiye özel karar taşıyan devir görevinde sına; yeni koşu için sor.
 - 2026-12-28 | Claude | Ders notu kanıta göre sadeleşti: proje notu 2453 → 1249 harf, görev notu yarıya indi; dar ders yalnız yerinde. [D-007] [denendi: OLCUM.md Kat 19; benchmark 18/18, 9/9] | Kısa metnin model davranışını koruduğu ölçülmedi; sınav için sor.
+- 2026-12-28 | Claude | Devir notuna son iş, dosya özetleri ve değişen dosyalar eklendi. [denendi: go test; 3 projede 257 değişikliğin 257'si yakalandı] | Gerçek ajanla devam sınavı hazır; koşmak için onay sor.

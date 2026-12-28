@@ -87,11 +87,11 @@ etiket: kapsam hedef odak gereksiz sadece
 kural: Yalnız isteneni yap; gereksiz dosya açma.
 kontrol: Yeni dosyalara bak, istenmeyeni geri al.
 kapsam: her zaman
-kaynak: kullanıcı düzeltmesi, 2026-12-24; kullanıcı düzeltmesi, 2026-12-25; kullanıcı düzeltmesi, 2026-12-25 (proje yerine araca odaklanma).
-tekrar: 2
+kaynak: kullanıcı düzeltmesi, 2026-12-24; kullanıcı düzeltmesi, 2026-12-25; kullanıcı düzeltmesi, 2026-12-25 (proje yerine araca odaklanma). kullanıcı düzeltmesi, 2026-12-28.
+tekrar: 3
 yakaladi: 0
 denk: 0
-son: 2026-12-27
+son: 2026-12-28
 
 ## D-008 | aktif
 etiket: sil kaldır temizle sıfırla boşalt
@@ -108,7 +108,7 @@ son: 2026-12-24
 ## D-009 | aktif
 etiket: anlat açıkla basit çocuk çocuğ
 kural: Kullanıcı yazılım bilmiyor; çocuğa anlatır gibi anlat.
-kontrol: Terim kullanma; ona kazancını yaz.
+kontrol: Terim kullanma; projeye kazancını yaz.
 kapsam: her zaman
 kaynak: kullanıcı düzeltmesi, 2026-12-24; kullanıcı düzeltmesi, 2026-12-28.
 tekrar: 1

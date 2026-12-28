@@ -37,7 +37,7 @@ func yeniDosyalar(dizin string, sonra time.Time) string {
 		for _, ad := range strings.Split(string(b), "\x00") {
 			ad = strings.TrimLeft(ad, "\n")
 			// Mnemosyne'nin --bagla ile kendi koyduğu beceri dosyası ajanın işi değildir.
-			if ad == "" || ad == hafizaYolu || strings.HasSuffix(ad, ".agents/skills/mnemosyne/SKILL.md") || slices.Contains(adlar, ad) {
+			if ad == "" || defterDosyasi(ad) || slices.Contains(adlar, ad) {
 				continue
 			}
 			// Kullanıcının eskiden bıraktığı dosya sorulmaz.

@@ -401,3 +401,32 @@ Kat 18'de genel ders notu fayda göstermedi ve %9 pahalıydı. Her derse kanıt�
 | Gelmemesi gereken ders (açık / saklı) | 7 / 3 | 5 / 2 |
 
 Sınır: kısa metnin model davranışını koruduğu ölçülmedi; D-001, D-006, D-008 temiz sınavda eski uzun metinle fark yaratmıştı.
+
+## Kat 20 · kaldığı yerden devam (2026-12-28, model koşusu yok)
+
+Ölçü artık projenin kazancı: ajan projeyi hatırlasın, kaldığı yerden sürsün, aynı dosyayı baştan okumasın.
+
+Önce olan: sıradaki adım, denendi, karar, ders. Olmayan: ne yapıldı (kısa notta yoktu), tutmayan yol, hangi dosyada ne var, son nottan sonra ne değişti, yarıda kalan oturum.
+
+Eklenen (en küçük hali): `--birak` isteğe bağlı "dosyalar" ve "tutmayan" alır, dosya parmak izini saklar; `--devral` son işi, geçerli özetleri, eskiyenleri ve nota girmemiş değişiklikleri söyler.
+
+| Ölçü | pflag | humanize | dayjs |
+|---|---|---|---|
+| Kod dosyası / toplam harf | 43 / 209 bin | 6 / 49 bin | 47 / 74 bin |
+| Özetlenen 6 dosyanın harfi | 74 bin | 49 bin | 38 bin |
+| Eski not → yeni not (harf) | 631 → 1396 | 631 → 1465 | 631 → 1473 |
+| Özetleri yazma bedeli (harf) | 504 | 563 | 575 |
+| Rastgele değiştirilen dosya: yakalanan | 87/87 | 84/84 | 86/86 |
+| Yanlış "değişti" ya da yanlış "güncel" | 0 | 0 | 0 |
+
+Program süresi: --birak 0,2 sn, --devral 0,1 sn. Kendi depomuzda: yeni not 2212 harf; özetlenen 6 dosya 111 bin harf; "HAFIZA.md ile başla" yolu 32 bin harf.
+
+Okunmayan harf bir üst sınırdır: ajan normalde de her dosyayı baştan sona okumaz. Ajanın özete gerçekten güvenip okumayı kıstığı ÖLÇÜLMEDİ. Özetler denemede örnek cümleydi; kalitesi sınanmadı. Git yoksayılan dosyalar görülmez.
+
+Gerçek kullanım: bu katın sonunda Mnemosyne kendi deposuna 6 dosya özetiyle yazıldı.
+
+### Hazır, koşulmadı: gerçek ajanla devam sınavı
+- 6 yarım bırakılmış iş (test yazılmış, düzeltme yarım), iki kol: bugünkü eski not / yeni not. Aynı model (Haiku), sıra karışık, 12 koşu.
+- Ölçü: açılan dosya sayısı ve okunan harf (dosya açma kaydıyla), toplam token, ilk yaptığı adım doğru mu, iş bitti mi (gizli test).
+- Karar: okunan harf 6 işin en az 5'inde azalmıyorsa ve toplam token düşmüyorsa fayda "kanıtlanmadı".
+- Tahmini maliyet: Kat 18 ortalaması koşu başına 55 bin; toplam 600-800 bin token. Küçük işte fark görünmeyebilir; büyük projede okuma daha çoktur.
