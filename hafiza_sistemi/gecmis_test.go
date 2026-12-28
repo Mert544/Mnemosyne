@@ -14,6 +14,9 @@ func TestGecmisAra(t *testing.T) {
 	if s := gecmisAra(p, "Kubernetes dağıtımı nasıl yapılıyor"); len(s) != 0 {
 		t.Fatalf("olmayan kayıt uyduruldu: %+v", s)
 	}
+	if y := yakinBasliklar(p, "Go sürümü"); len(y) != 1 || !strings.HasPrefix(y[0], "[OLCUM.md:7]") {
+		t.Fatalf("yakın başlık yanlış: %q", y)
+	}
 	if k := kisalt(strings.Repeat("dolgu ", 80)+"aranan söz", []string{"arana"}); !strings.Contains(k, "aranan") {
 		t.Fatalf("ilgili yer kesildi: %s", k)
 	}

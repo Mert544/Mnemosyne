@@ -137,6 +137,32 @@ func kisalt(m string, aranan []string) string {
 	return s
 }
 
+// yakinBasliklar cevap bulunamadığında soruyla tek sözcük bile paylaşan kayıtların başını verir.
+func yakinBasliklar(parcalar []gecmisParcasi, soru string) []string {
+	aranan := kokler(soru)
+	ortak := func(m string) int {
+		var gorulen []string
+		for _, k := range kokler(m) {
+			if slices.Contains(aranan, k) && !slices.Contains(gorulen, k) {
+				gorulen = append(gorulen, k)
+			}
+		}
+		return len(gorulen)
+	}
+	sirali := slices.Clone(parcalar)
+	slices.Reverse(sirali) // eşitlikte yeni kayıt önce
+	slices.SortStableFunc(sirali, func(a, b gecmisParcasi) int { return ortak(b.Metin) - ortak(a.Metin) })
+	var s []string
+	for _, p := range sirali[:min(len(sirali), 3)] {
+		if ortak(p.Metin) == 0 {
+			break
+		}
+		m := []rune(p.Metin)
+		s = append(s, "["+p.Kaynak+"] "+string(m[:min(len(m), 60)]))
+	}
+	return s
+}
+
 // gecmisAra en ilgili en çok üç parçayı verir; soru yeterince karşılanmıyorsa boş döner.
 func gecmisAra(parcalar []gecmisParcasi, soru string) []gecmisParcasi {
 	aranan := slices.Compact(slices.Sorted(slices.Values(kokler(soru))))

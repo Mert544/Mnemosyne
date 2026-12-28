@@ -749,10 +749,18 @@ func isAraKomutu(a ayar) (string, error) {
 			if bulunan == nil {
 				bulunan = []gecmisParcasi{}
 			}
-			return jsonMetni(veri{"cevaplar": bulunan})
+			sonuc := veri{"cevaplar": bulunan}
+			if len(bulunan) == 0 {
+				sonuc["yakin"] = yakinBasliklar(parcalar, a.isAra)
+			}
+			return jsonMetni(sonuc)
 		}
 		if len(bulunan) == 0 {
-			return "Kayıtta yok.", nil
+			s := "Bu sözcüklerle bulunamadı (kayıt yok demek değil). Denenen: " + a.isAra
+			if y := yakinBasliklar(parcalar, a.isAra); len(y) > 0 {
+				s += "\nYakın başlıklar (cevap sayma):\n- " + strings.Join(y, "\n- ")
+			}
+			return s + "\nBaşka sözcüklerle bir kez daha sor.", nil
 		}
 		var b strings.Builder
 		for i, p := range bulunan {

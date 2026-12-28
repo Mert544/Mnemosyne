@@ -1,20 +1,18 @@
 {
- "islem": "2ffbbd143fb1deb1e809b7d585ccda2f3d0bb174",
+ "islem": "915ec73b5c99f15bea30d2a0c5ec69009bfc9c8b",
  "kirli": {
-  "README.md": "0961e4d2bb17cd8a",
-  "hafiza_sistemi/OLCUM.md": "4cf80f31f920245d",
-  "hafiza_sistemi/devir.go": "d605783aaac51db7",
-  "hafiza_sistemi/gecmis.go": "30c71962a1099311",
-  "hafiza_sistemi/gecmis_test.go": "3cf7b16477a7dc5c",
-  "hafiza_sistemi/main.go": "cd2137dee1eec920",
-  "hafiza_sistemi/proje.go": "25edc23e84132ef2"
+  "README.md": "803d2bdbcdda0e53",
+  "hafiza_sistemi/OLCUM.md": "dc2d60ea561e2a2f",
+  "hafiza_sistemi/devir.go": "127fd243a2067a52",
+  "hafiza_sistemi/gecmis.go": "b8a498dfdb523303",
+  "hafiza_sistemi/gecmis_test.go": "69d1886e15fdec96"
  },
  "dosyalar": [
   {
    "yol": "hafiza_sistemi/gecmis.go",
-   "ozet": "geçmişte arama; parçalama, kök puanlama, Kayıtta yok eşiği",
-   "iz": "30c71962a1099311",
-   "satir": 204
+   "ozet": "geçmişte arama ve yakın başlıklar",
+   "iz": "b8a498dfdb523303",
+   "satir": 230
   },
   {
    "yol": "hafiza_sistemi/devam.go",

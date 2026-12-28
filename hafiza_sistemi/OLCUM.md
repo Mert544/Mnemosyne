@@ -469,3 +469,15 @@ Sonuç (12 koşu + 1 yoklama = 662 bin token; hepsi Haiku):
 | Kayıtta olmayan (6) "yok" dedi | 6 | 6 |
 
 Yeni cevap ortalama 400–650 harf; aranan iki dosya 78 bin harf. Saklıdaki 6 kaçıranın 5i "Kayıtta yok" dedi (kayıt varken): "yok" cevabı kesin sayılmamalı. Eski komut yalnız sözün aynen geçtiği işi buluyordu. Gerçek ajanla denenmedi.
+
+## Kat 23 · aramanın kaçırdıkları (2026-12-28; yalnız söyleyiş üretmek için 1 küçük model çağrısı)
+
+Eski 12 saklı soruda kaçan 6 kaydın hepsi defterde yazılıydı: sorun sözcük farkı, "neden" eksikliği değil. Denenenler koddan önce yazılan 12 yeni saklı + 6 olmayan soruyla ölçüldü; söyleyişleri soruları görüp kayıtları görmeyen bir Haiku ajanı üretti.
+
+| | Bulunan (12) | Olmayana doğru "yok" (6) |
+|---|---|---|
+| Önceki sıralama | 5 | 6 |
+| Kısa kök + gevşek eşik, tek soru | 6 | 5 |
+| Aynı, 3 söyleyiş birden | 6 | 1 |
+
+İki deneme de geri alındı: kazanç yok, yanlış kayıt artıyor (eski sorularda 6dan 9a çıkmıştı ama yeni sorulara taşınmadı). Kalan tek değişiklik: cevap yoksa "Bu sözcüklerle bulunamadı" denir ve yakın başlıklar gösterilir; 4 kaçağın 1inde başlık işe yarar ipucu verdi.
