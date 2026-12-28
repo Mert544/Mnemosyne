@@ -393,5 +393,37 @@ with tempfile.TemporaryDirectory() as d:
         subprocess.run([sys.executable, "-B", str(BEKCI), a, d], capture_output=True)
     bekle("kullanıcının aynı adlı dosyasına dokunmaz", hedef.is_file() and hedef.read_text() == "# kullanıcının kendi dosyası")
 
+with tempfile.TemporaryDirectory() as d:
+    # Söküm yalnız verilen projenin notlarını siler; ortam başka projeyi gösterse de.
+    a_kok, b_kok = yeni_proje(False), yeni_proje(False)
+    b = Oturum(b_kok, "komsu")
+    b.komut("sed -i s/1/2/ a.js", lambda: (b_kok / "a.js").write_text("2\n"))
+    ortam = {**os.environ, "CLAUDE_PROJECT_DIR": str(b_kok)}
+    for sec in ("--kur", "--sok"):
+        subprocess.run([sys.executable, "-B", str(BEKCI), sec, str(a_kok)], capture_output=True, check=True, env=ortam)
+    bekle("söküm komşu projenin notlarını silmez", b.dur().get("decision") == "block")
+
+with tempfile.TemporaryDirectory() as d:
+    # Süre yetmese de okunanlar saklanır; sonraki denemeler kaldığı yerden sürer.
+    kok = pathlib.Path(d)
+    for i in range(12):
+        (kok / f"{i}.js").write_text("x")
+    asil, eski_sure = bekci._ozet, os.environ.get("BEKCI_SURE")
+    bekci._ozet = lambda y: (time.sleep(0.05), asil(y))[1]
+    os.environ["BEKCI_SURE"] = "0.2"
+    try:
+        onbellek, tur = {}, 0
+        for tur in range(1, 8):
+            okunan = {}
+            if bekci.goruntu(kok, onbellek, okunan) is not None:
+                break
+            onbellek = {**onbellek, **okunan}
+    finally:
+        bekci._ozet = asil
+        os.environ.pop("BEKCI_SURE")
+        if eski_sure is not None:
+            os.environ["BEKCI_SURE"] = eski_sure
+    bekle("yarım kalan okuma sonraki seferde tamamlanır", 1 < tur < 7)
+
 print(f"{sayi - len(hata)}/{sayi} geçti" + ("".join(f"\n- {h}" for h in hata)))
 sys.exit(1 if hata else 0)

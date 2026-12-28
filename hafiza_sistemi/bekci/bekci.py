@@ -221,10 +221,10 @@ def _ozet(yol):
         return hashlib.sha1(f.read()).hexdigest()
 
 
-def goruntu(kok, eski=None):
+def goruntu(kok, eski=None, okunan=None):
     """{yol: [boy, zaman, özet]}. Boyu ve zamanı aynı kalan dosya yeniden okunmaz.
-    Süre aşılırsa None."""
-    son, sonuc = _bitis_ani(), {}
+    Süre aşılırsa None; o ana dek okunanlar `okunan` sözlüğünde kalır."""
+    son, sonuc = _bitis_ani(), {} if okunan is None else okunan
     try:
         for ad in _kod_dosyalari(kok, son):
             if time.monotonic() > son:
@@ -266,9 +266,9 @@ def _kisa(metin):
     return hashlib.sha1(str(metin).encode("utf-8", "replace")).hexdigest()[:16]
 
 
-def _durum_klasoru(olay):
-    """Geçici dosyalar proje dışında durur."""
-    return pathlib.Path(tempfile.gettempdir()) / f"bekci-{_kisa(proje(olay).resolve())}"
+def _durum_klasoru(kok):
+    """Geçici dosyalar proje dışında durur; her projenin klasörü ayrıdır."""
+    return pathlib.Path(tempfile.gettempdir()) / f"bekci-{_kisa(pathlib.Path(kok).resolve())}"
 
 
 def _ekle(yol, kayit):
@@ -300,9 +300,13 @@ def _baskasi_calisti(klasor, oturum, bas, son):
     return any(p.get("bas", son) <= son and p.get("son", p.get("bas", 0) + 7200) >= bas for p in pencereler.values())
 
 
+def _sakla(yol, goruntuler):
+    yol.write_text(json.dumps(goruntuler), encoding="utf-8")
+
+
 def izle(olay):
     ad, oturum = olay.get("hook_event_name"), _kisa(olay.get("session_id", ""))
-    klasor = _durum_klasoru(olay)
+    klasor = _durum_klasoru(proje(olay))
     klasor.mkdir(parents=True, exist_ok=True)
     defter, onbellek = klasor / f"{oturum}.jsonl", klasor / f"{oturum}.onbellek"
     if ad == "UserPromptSubmit":
@@ -322,9 +326,11 @@ def izle(olay):
             eski = json.loads(onbellek.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             eski = None
-        g = goruntu(proje(olay), eski)
+        okunan = {}
+        g = goruntu(proje(olay), eski, okunan)
         if g is None:
             _ekle(defter, {"sure": True})
+            _sakla(onbellek, {**(eski or {}), **okunan})
         once_yolu.write_text(json.dumps([simdi, g]), encoding="utf-8")
         return
     _ekle(klasor / "nabiz.jsonl", {"s": oturum, "i": kimlik, "o": "son", "t": simdi})
@@ -337,11 +343,13 @@ def izle(olay):
         return
     if once is None:
         return
-    sonra = goruntu(proje(olay), once)
+    okunan = {}
+    sonra = goruntu(proje(olay), once, okunan)
     if sonra is None:
         _ekle(defter, {"sure": True})
+        _sakla(onbellek, {**once, **okunan})  # sonraki komut kaldığı yerden sürsün
         return
-    onbellek.write_text(json.dumps(sonra), encoding="utf-8")
+    _sakla(onbellek, sonra)
     belirsiz = None
     for yol in once.keys() | sonra.keys():
         a, b = once.get(yol), sonra.get(yol)
@@ -357,7 +365,7 @@ def komutla_degisen(olay):
     (yollar, son değişiklik anı, uyarı)."""
     kok = proje(olay)
     ilk, kesin, belirsiz, an, sure = {}, set(), set(), 0.0, False
-    for k in _satirlar(_durum_klasoru(olay) / f"{_kisa(olay.get('session_id', ''))}.jsonl"):
+    for k in _satirlar(_durum_klasoru(kok) / f"{_kisa(olay.get('session_id', ''))}.jsonl"):
         if k.get("sure"):
             sure = True
             continue
@@ -624,7 +632,7 @@ def kur(klasor, silme=False, sok=False):
         for ad, p in (("hooks", claude / "hooks"), (".claude", claude)):
             if ad in kayit["klasorler"] and p.is_dir() and not any(p.iterdir()):
                 p.rmdir()
-        durum = _durum_klasoru({"cwd": str(kok)})
+        durum = _durum_klasoru(kok)  # ortamdaki CLAUDE_PROJECT_DIR başka projeyi gösterebilir
         for p in durum.glob("*"):
             p.unlink(missing_ok=True)
         if durum.is_dir():

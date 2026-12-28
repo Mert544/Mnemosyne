@@ -254,3 +254,11 @@ Gerçek kullanımda `--kirmizi` bir kez test derlenemediği halde KANITLANDI dem
 - Örnekleri ben seçtim; ne sıklıkla karşılaşılacağını göstermez.
 
 Gerçek kullanım: yeni sürümle kendi değişikliğini kanıtladı; test doğru nedenle (beklenen sonuç) kaldı.
+
+## Kat 12 · söküm komşu notlarını siliyordu (2026-12-28, model koşusu yok)
+
+- `--sok`, ortamdaki `CLAUDE_PROJECT_DIR` başka projeyi gösteriyorsa o projenin geçici notlarını siliyordu. Önce testle gösterildi, sonra yalnız adı verilen projenin klasörü silinecek şekilde düzeltildi.
+- Süre yetmeyince okunanlar atılıyordu; her komut baştan başlayıp hep "kontrol edemedim" diyebilirdi. Artık saklanıyor (yapay yavaşlatmayla sınandı). İlk seferdeki kaçak OKU.md'de bilinen sınır.
+- Sahte olay 191/191.
+
+Gerçek kullanım: hata bağımsız bir Windows denemesinde bulundu; kendi testlerim bunu görmemişti, çünkü ortam değişkeni hep doğru projeyi gösteriyordu.
