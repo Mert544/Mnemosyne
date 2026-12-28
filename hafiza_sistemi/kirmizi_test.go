@@ -47,6 +47,11 @@ func TestKirmiziKanit(t *testing.T) {
 	if b, _ := os.ReadFile(yol); string(b) != "dogru iki deger\n" {
 		t.Error("asıl dosya değişti")
 	}
+	// Test koşamadan kalıyorsa bu kanıt değildir.
+	yuklenemez := ara + "iki h.txt || (echo FAIL x [build failed] && exit 1)"
+	if s, tamam, err := kirmiziKanit(d, yuklenemez, "h.txt"); err != nil || tamam || !strings.HasPrefix(s, "KANIT SAYILMAZ") || strings.Contains(s, "KANITLANDI") {
+		t.Errorf("koşamayan test: %q %v %v", s, tamam, err)
+	}
 	if s, _, _ := kirmiziKanit(d, ara+"iki h.txt", "h.txt"); !strings.Contains(s, "Önceki kanıt") {
 		t.Errorf("önbellek kullanılmadı: %q", s)
 	}
@@ -60,5 +65,32 @@ func TestKirmiziKanit(t *testing.T) {
 		if _, _, err := kirmiziKanit(d, ara+"iki h.txt", kotu); err == nil {
 			t.Errorf("%q kabul edildi", kotu)
 		}
+	}
+}
+
+func TestKirmiziEskiPythonDerlemesi(t *testing.T) {
+	if _, err := exec.LookPath("python3"); err != nil {
+		t.Skip("python3 yok")
+	}
+	d, onbellek := t.TempDir(), t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", onbellek)
+	t.Setenv("HOME", onbellek)
+	yaz := func(ad, s string) {
+		if err := os.WriteFile(filepath.Join(d, ad), []byte(s), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	yaz("s.py", "def f(): return 1\n")
+	yaz("t.py", "from s import f\nassert f() == 2\n")
+	for _, arg := range [][]string{{"init", "-q"}, {"add", "."}, {"-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "ilk"}} {
+		c := exec.Command("git", arg...)
+		c.Dir = d
+		if b, err := c.CombinedOutput(); err != nil {
+			t.Fatalf("git: %s", b)
+		}
+	}
+	yaz("s.py", "def f(): return 2\n") // aynı boy
+	if s, _, err := kirmiziKanit(d, "python3 t.py", "s.py"); err != nil || !strings.HasPrefix(s, "KANITLANDI") {
+		t.Errorf("%q %v", s, err)
 	}
 }

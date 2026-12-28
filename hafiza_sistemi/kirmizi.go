@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"time"
@@ -23,10 +24,20 @@ var kirmiziSuresi = 2 * time.Minute
 
 var errSure = errors.New("süre aşıldı")
 
+// Test koşucusunun "teste hiç geçemedim" deyişleri (Go, Python, Node, Jest, Rust).
+// Böyle bir kalış, testin hatayı yakaladığını göstermez.
+// Kalıplar satır başına bağlı: kalan bir testin mesajında aynı söz geçerse sayılmasın.
+var kosamadi = regexp.MustCompile(`(?m)^FAIL\s.*\[(build|setup) failed\]` +
+	`|^(ImportError: cannot import name|ModuleNotFoundError: No module named)` +
+	`|^!+ Interrupted: \d+ errors? during collection` +
+	`|^[# ]*(Error( \[ERR_MODULE_NOT_FOUND\])?: Cannot find (module|package)|SyntaxError: .*does not provide an export named)` +
+	`|^ *● Test suite failed to run|^error: could not compile`)
+
 // Aynı dosyalar, komut ve düzeltme için verilmiş kanıt yeniden koşulmaz.
 func kirmiziOnbellek(kopya, komut, dosyalar string, liste ...[]byte) (string, error) {
 	h := sha256.New()
-	fmt.Fprintf(h, "%q %q", komut, dosyalar)
+	// Baştaki sayı karar kuralı değişince eski kanıtları geçersiz kılar.
+	fmt.Fprintf(h, "2 %q %q", komut, dosyalar)
 	for _, b := range liste {
 		fmt.Fprintf(h, "%d:%s", len(b), b)
 	}
@@ -63,6 +74,10 @@ func kopyala(kaynak, hedef string) error {
 		goreli, err := filepath.Rel(kaynak, yol)
 		if err != nil {
 			return err
+		}
+		// Eski derlenmiş Python dosyası, geri alınan kaynağın yerine koşmasın.
+		if d.IsDir() && d.Name() == "__pycache__" {
+			return filepath.SkipDir
 		}
 		if d.Name() == ".git" {
 			if d.IsDir() {
@@ -110,6 +125,8 @@ func kos(dizin, komut string) (bool, string, error) {
 		c = exec.CommandContext(ctx, "cmd", "/C", komut)
 	}
 	c.Dir = dizin
+	// Aynı saniyede aynı boyda geri alınan .py dosyasında Python eski derlemeyi koşuyordu.
+	c.Env = append(os.Environ(), "PYTHONDONTWRITEBYTECODE=1")
 	c.WaitDelay = time.Second
 	b, err := c.CombinedOutput()
 	if ctx.Err() != nil {
@@ -123,7 +140,12 @@ func kos(dizin, komut string) (bool, string, error) {
 	if len(satirlar) > 5 {
 		satirlar = satirlar[len(satirlar)-5:]
 	}
-	return err == nil, strings.Join(satirlar, "\n"), nil
+	son := strings.Join(satirlar, "\n")
+	// Belirti son beş satırın üstünde kalabilir; onu da sona ekle.
+	if m := kosamadi.FindString(string(b)); m != "" && !strings.Contains(son, m) {
+		son = m + "\n" + son
+	}
+	return err == nil, son, nil
 }
 
 // kirmiziKanit: düzeltmeyle geçmeli, düzeltme dosyaları son kayda dönünce kalmalı.
@@ -223,6 +245,9 @@ func kirmiziKanit(dizin, komut, dosyalar string) (sonuc string, tamam bool, hata
 	}
 	if gecti {
 		return "BOŞ TEST: düzeltme olmadan da geçiyor. “Düzeldi” deme.", false, nil
+	}
+	if kosamadi.MatchString(cikti) {
+		return "KANIT SAYILMAZ: düzeltme olmadan test hiç koşamadı (derlenmedi ya da yüklenemedi). Yeni eklenen adı değil davranışı sına. Düzelttiğin şey derleme ya da yükleme hatasının kendisiyse bunu açıkça yaz.\n" + cikti, false, nil
 	}
 	sonuc = fmt.Sprintf("KANITLANDI: düzeltmeyle geçiyor, düzeltme olmadan kalıyor (%.1f sn). Kalma nedeninin aradığın hata olduğuna bak:\n%s", time.Since(basla).Seconds(), cikti)
 	if sakliHata == nil && os.MkdirAll(filepath.Dir(sakli), 0o700) == nil {

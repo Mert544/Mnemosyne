@@ -125,3 +125,4 @@
 - 2026-12-28 | Claude | Bekçi iki kilidi ayrı takıp tek adımda söküyor; npx testleri sayılıyor [D-001] [denendi: sina.py 143/143] | Komutla yapılan dosya değişikliğini kanıt kontrolü görmüyor
 - 2026-12-28 | Claude | Bekçi komutla yapılan kod değişikliğini de görüyor [D-001] [denendi: sina.py 163/163] | Gerçek Claude Code oturumunda denenmedi
 - 2026-12-28 | Claude | Bekçi değişikliği yalnız kendi komutundan yazıyor; sökme artık bırakmıyor [D-001] [denendi: sina.py 189/189] | Gerçek Claude Code oturumunda denenmedi
+- 2026-12-28 | Claude | Kanıt komutu test koşamadığında artık kanıtlandı demiyor; Python eski derleme hatası giderildi [D-001] [denendi: --kirmizi KANITLANDI] | JavaScript olmayan işlev çağrısı ayırt edilemiyor

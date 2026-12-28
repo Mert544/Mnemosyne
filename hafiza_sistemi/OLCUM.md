@@ -239,3 +239,18 @@ Gerçek kullanım: bu katın kendi değişikliğini bir kopyaya komutla uygulay�
 - Bedeli: komut başına 2.000 dosyada ~0,15 sn, 40.000 dosyada ~0,75 sn; yoğun çok oturumlu projede kilit sık sık yalnız uyarır.
 
 Gerçek kullanım: kendi testlerim "dosyayı değiştiren betik aynı zamanda deneme sayılıyor" kaçağını gösterdi. Gerçek Claude Code oturumunda denenmedi.
+
+## Kat 11 · yalancı "kanıtlandı" (2026-12-28, model koşusu yok)
+
+Gerçek kullanımda `--kirmizi` bir kez test derlenemediği halde KANITLANDI demişti. 11 küçük örnek proje (Go, Python, Node):
+
+| | önce | sonra |
+|---|---|---|
+| Test hiç koşamadığı halde "KANITLANDI" | 6/6 | 1/6 |
+| Gerçek kanıtın haksız geri çevrilmesi | 1/5 | 0/5 |
+
+- Haksız geri çevirme ayrı bir hataydı: aynı saniyede aynı boyda geri alınan `.py` dosyasında Python eski derlemeyi koşup "BOŞ TEST" diyordu.
+- Kalan 1: JavaScript'te henüz olmayan işlevi çağırmak; gerçek bir çökmeden ayırt edilemiyor.
+- Örnekleri ben seçtim; ne sıklıkla karşılaşılacağını göstermez.
+
+Gerçek kullanım: yeni sürümle kendi değişikliğini kanıtladı; test doğru nedenle (beklenen sonuç) kaldı.
