@@ -308,3 +308,4 @@ Kaynak: ders defteri ve sohbet kayıtları. Oyundan gelen "doğrulanmadı" sözl
 - D-007 sayacındaki 2'nin biri başka bir ajanın aktarımı, sözü burada görülmedi. D-002 sayacındaki 1 oyun raporuna dayanıyor; burada sayılmadı.
 - Dersten sonraki tekrarların hepsinde ders metni hafızadaydı. D-003: soyut "izin kapsıyorsa sorma" kuralı yetmedi; neye izin verildiği tek tek yazıldıktan sonra kayıtlı tekrar yok (3 gün, kanıt zayıf). D-011: tekrarların bir kısmı uygulamanın kendi onay kartları; ajan bunları kaldıramaz.
 - Ortak neden için yeni kod alınmadı: kazancı model koşusu olmadan ölçülemiyor. İzin listesi zaten proje hafızasında.
+- Aynı sayım 2027-01-04 günü ya da sonraki ilk günlük bakımda yinelenecek; karşılaştırma bu tabloyla. O güne dek her yeni düzeltme tarihi ve kaynağıyla deftere yazılır.
