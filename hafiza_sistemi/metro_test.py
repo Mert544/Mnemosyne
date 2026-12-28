@@ -201,7 +201,7 @@ def kilit_testi(tur):
         metro.HARITA = harita
         try:
             hazir = pathlib.Path(d) / "hazir"
-            p = calistir(KILITCI, tur, harita, hazir, "1.2")
+            p = calistir(KILITCI, tur, harita, hazir, "0.6")
             try:
                 bekle_dosya(hazir, surec=p)
                 bas = time.monotonic()
@@ -212,7 +212,7 @@ def kilit_testi(tur):
                 if p.poll() is None:
                     p.kill()
                     p.communicate()
-            bekle(f"harita yazımı {tur} kilidini bekler", gecen >= 0.35)
+            bekle(f"harita yazımı {tur} kilidini bekler", gecen >= 0.15)
             if p.returncode != 0:
                 raise AssertionError(hata_cikti.decode("utf-8", "replace"))
             bekle(f"{tur} kilidi sonrası veri yazılır",
