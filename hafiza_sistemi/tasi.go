@@ -13,6 +13,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 )
 
 // tasimaMetni son kayıtlardan, plan notlarından ve dosya özetlerinden tek sayfa kurar.
@@ -36,7 +37,7 @@ func tasimaMetni() (string, error) {
 		if err != nil {
 			continue
 		}
-		kim := p.Tarih + " " + p.Ajan
+		kim := p.Tarih + " " + p.Ajan + eskiImi(p.Tarih, time.Now())
 		if m := kararIzi.FindStringSubmatch(p.Yapilan); m != nil && len(kararlar) < 8 {
 			kararlar = append(kararlar, "- "+m[1]+" (karar, henüz yapılmadı; "+kim+")")
 		}
@@ -63,7 +64,7 @@ Bu sayfa tek başına yeter; bir program kurman ya da komut bilmen gerekmez. Sen
   (Answer in the user's language; fill the block in that language but keep the field names.)
 
 `)
-	fmt.Fprintf(&b, "## Sırada\n%s\n\n## En son yapılan (%s, %s)\n%s\n", son.Kalan, son.Tarih, son.Ajan, ekIzi.ReplaceAllString(son.Yapilan, ""))
+	fmt.Fprintf(&b, "## Sırada\n%s\n\n## En son yapılan (%s, %s%s)\n%s\n", son.Kalan, son.Tarih, son.Ajan, eskiImi(son.Tarih, time.Now()), ekIzi.ReplaceAllString(son.Yapilan, ""))
 	if m := denendiIzi.FindStringSubmatch(son.Yapilan); m != nil {
 		b.WriteString("Nasıl denendi: " + m[1] + "\n")
 	} else {
@@ -80,9 +81,9 @@ Bu sayfa tek başına yeter; bir program kurman ya da komut bilmen gerekmez. Sen
 	if m := serbestIzi.FindStringSubmatch(son.Yapilan); m != nil {
 		b.WriteString("Önceki yazanın notu: " + m[1] + "\n")
 	}
-	bolumYaz("Bitti, yeniden yapma", bitti)
 	bolumYaz("Kararlar (yeni önce)", kararlar)
 	bolumYaz("Tutmayan yollar", tutmayan)
+	bolumYaz("Bitti, yeniden yapma", bitti)
 	if plan, err := bolum(h, "## Plan"); err == nil {
 		var s []string
 		for _, satir := range strings.Split(plan, "\n") {
@@ -111,12 +112,21 @@ Bu sayfa tek başına yeter; bir program kurman ya da komut bilmen gerekmez. Sen
 		`{"kod":"` + isKodu(satirlar[len(satirlar)-1]) + `", "ajan":"", "yapilan":"", "kalan":"", "karar":"", "uygulanan":"", "kanit":"", "tutmayan":"", "not":""}` +
 		"\n```\n\"karar\" ve \"uygulanan\" alanına nedenini de yaz. \"not\": başka alana sığmayan ama sonrakinin bilmesi gereken şey. \"kod\"u değiştirme.\n" +
 		"Sınırlar (harf): yapilan ve kalan 240; karar ve uygulanan 160; kanit ve tutmayan 80; not 400; ajan 40. Köşeli ayraç ve dikey çizgi kullanma.\n")
-	b.WriteString("Kullanıcıya not: yanıtı cevap.txt olarak kaydedip `mnemosyne --al cevap.txt` çalıştır.\n")
+	b.WriteString("Kullanıcıya not: yanıtı cevap.txt olarak kaydedip `mnemosyne --al cevap.txt` çalıştır ya da defter.html sayfasına yapıştır.\n")
 	sayfa, gizlenen := gizle(b.String())
 	if gizlenen > 0 {
 		sayfa += fmt.Sprintf("UYARI: %d yerde şifre, anahtar ya da e-postaya benzeyen bilgi gizlendi. Göndermeden önce sayfaya yine de göz at.\n", gizlenen)
 	}
 	return sayfa, nil
+}
+
+// eskiImi otuz günden eski kaydı görünür işaretler; sessizce eskiyen not yanlış yönlendiriyor.
+func eskiImi(tarih string, simdi time.Time) string {
+	t, err := time.ParseInLocation(time.DateOnly, tarih, simdi.Location())
+	if err != nil || simdi.Sub(t) <= 30*24*time.Hour {
+		return ""
+	}
+	return ", ESKİ: doğrula"
 }
 
 // uygulandi kanıtsız bir "uygulandı" sözünü olduğu gibi aktarmaz.

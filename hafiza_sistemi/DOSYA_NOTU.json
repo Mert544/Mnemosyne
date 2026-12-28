@@ -1,14 +1,10 @@
 {
- "islem": "3e93b2759b8f8fd57b24ca508ab543e4ff77f80d",
+ "islem": "f3a50c4a5bce55ca8b7d33bcbb76df2f93803063",
  "kirli": {
-  "README.md": "a13fa0522749292c",
-  "hafiza_sistemi/devam_test.go": "7f154532884783f2",
-  "hafiza_sistemi/devir.go": "021a1b7b74ad886b",
-  "hafiza_sistemi/gecmis.go": "c75793ae8b22938d",
-  "hafiza_sistemi/gecmis_test.go": "40fe99162c68902c",
-  "hafiza_sistemi/gizli.go": "1ea57074c290f34b",
-  "hafiza_sistemi/proje.go": "1b1279e7b7f9c92a",
-  "hafiza_sistemi/tasi.go": "6596477d38bf7667"
+  "README.md": "61e141f042ee365e",
+  "defter.html": "6b93c7df3cf1142c",
+  "hafiza_sistemi/defter_web_test.go": "98ed8dce702aa198",
+  "hafiza_sistemi/tasi.go": "e6ab274eb36089b9"
  },
  "dosyalar": [
   {

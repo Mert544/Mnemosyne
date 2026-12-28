@@ -4,6 +4,10 @@ Yapay zekâya bir şeyi bir kez düzeltince onu ikinci kez düzelttirmemek için
 
 **İşe başlamadan önce HAFIZA.md'yi oku, bitince Günlük'e tek satır yaz.**
 
+## Komutsuz taşıma: defter.html
+
+`defter.html` dosyasını indirip tarayıcıda aç. `HAFIZA.md` seç ya da yeni defter başlat. "Defteri kopyala" ile sayfayı al, ChatGPT, Gemini ya da Claude'a yapıştır. Gelen cevabı kutuya yapıştır, ne ekleneceğini gör, onayla. Defter yalnız senin tarayıcında durur; ara sıra indirip yedekle. Gerçek bir ChatGPT ya da Gemini sohbetiyle henüz denenmedi.
+
 ## Başka bir ortamda devam et
 
 [Güncel proje ve hafıza · main](https://github.com/Mert544/Mnemosyne/tree/main) · [Son hâli ZIP olarak indir](https://github.com/Mert544/Mnemosyne/archive/refs/heads/main.zip) · [Son iş ve sıradaki adım](https://github.com/Mert544/Mnemosyne/blob/main/HAFIZA.md)

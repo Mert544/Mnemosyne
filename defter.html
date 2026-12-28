@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mnemosyne defteri</title>
+<meta name="claude:search" content="Proje defterini ChatGPT, Gemini ya da Claude arasında taşıyan tek sayfa. Defteri kopyalarsın, öteki yapay zekânın cevabını yapıştırırsın, ne ekleneceğini görüp onaylarsın.">
+<style>
+:root{--zemin:#f6f4ef;--kutu:#fff;--yazi:#1d2320;--soluk:#5c665f;--cizgi:#d9d5ca;--ana:#1f6f54;--anayazi:#fff;--uyari:#8a5300;--uyarizemin:#fff3d6;--hata:#9c2f2f;--hatazemin:#fde8e6}
+@media (prefers-color-scheme:dark){:root{--zemin:#14181a;--kutu:#1d2326;--yazi:#eef1ee;--soluk:#a9b4ad;--cizgi:#323b3e;--ana:#5cc6a0;--anayazi:#0d1a15;--uyari:#f0c36a;--uyarizemin:#3a2f17;--hata:#ff9d94;--hatazemin:#40201e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--zemin);color:var(--yazi);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0 2px}
+h2{font-size:17px;margin:0 0 8px}
+#onizleme h2{margin-top:16px}
+p{margin:6px 0}
+.soluk{color:var(--soluk);font-size:14px}
+section{background:var(--kutu);border:1px solid var(--cizgi);border-radius:14px;padding:16px;margin:14px 0}
+button{font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;min-height:48px;padding:12px 16px;border-radius:10px;border:1px solid var(--cizgi);background:var(--kutu);color:var(--yazi);cursor:pointer}
+button.ana{background:var(--ana);border-color:var(--ana);color:var(--anayazi);width:100%}
+button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--ana);outline-offset:2px}
+.sira{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+textarea,input[type=text]{width:100%;font-family:inherit;font-size:16px;line-height:1.4;padding:10px;border-radius:10px;border:1px solid var(--cizgi);background:var(--zemin);color:var(--yazi)}
+textarea{min-height:120px;resize:vertical}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;max-height:260px;overflow:auto;background:var(--zemin);border-radius:10px;padding:10px}
+dl{margin:8px 0}dt{font-size:13px;color:var(--soluk);margin-top:8px}dd{margin:0;overflow-wrap:anywhere}
+.uyari,.hata{border-radius:10px;padding:10px 12px;margin:8px 0}
+.uyari{background:var(--uyarizemin);color:var(--uyari)}
+.hata{background:var(--hatazemin);color:var(--hata)}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+label{display:block;margin:8px 0 4px;font-size:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Mnemosyne defteri</h1>
+<p class="soluk">Projeni bir yapay zekâdan ötekine taşır. Komut yazman gerekmez.</p>
+<p class="soluk" id="yer">Defter aranıyor…</p>
+<div id="bildiri" role="status"></div>
+
+<section id="bos" hidden>
+<h2>Defterini aç</h2>
+<p>Elinde bir <b>HAFIZA.md</b> dosyası varsa seç. Yoksa yeni defter başlat.</p>
+<label for="dosya">Defter dosyası</label><input type="file" id="dosya" accept=".md,.txt,text/plain,text/markdown">
+<details><summary>Yeni defter başlat</summary>
+<label for="hedef">Projen ne? (bir cümle)</label><input type="text" id="hedef" maxlength="200">
+<label for="ilk">İlk yapılacak iş</label><input type="text" id="ilk" maxlength="240">
+<div class="sira"><button id="yeni">Defteri başlat</button></div>
+</details>
+</section>
+
+<div id="dolu" hidden>
+<section>
+<h2>Sırada</h2>
+<p id="sirada"></p>
+<p class="soluk" id="sonkim"></p>
+</section>
+
+<section>
+<h2>1. Defteri kopyala</h2>
+<p class="soluk">Sonra ChatGPT, Gemini ya da Claude'da yeni sohbete yapıştır.</p>
+<button class="ana" id="kopyala">Defteri kopyala</button>
+<div id="kopyaSonuc" role="status"></div>
+<details><summary>Ne kopyalanacak?</summary><pre id="sayfa"></pre></details>
+</section>
+
+<section>
+<h2>2. Gelen cevabı yapıştır</h2>
+<label for="cevap">Yapay zekânın cevabı (hepsini yapıştırabilirsin)</label>
+<textarea id="cevap"></textarea>
+<div class="sira"><button id="goster">Ne eklenecek, göster</button></div>
+<div id="onizleme" role="status"></div>
+</section>
+
+<section>
+<details><summary>Defterim (yedek al, değiştir)</summary>
+<div class="sira"><button id="indir">Dosya olarak indir</button><button id="metin">Metin olarak kopyala</button></div>
+<label for="dosya2">Başka bir defter dosyası aç (eskisi yedekte kalır)</label><input type="file" id="dosya2" accept=".md,.txt,text/plain,text/markdown">
+<div id="degistirOnay" hidden><p class="uyari">Açık defterin yerine bu dosya geçecek.</p><div class="sira"><button id="degistir">Evet, bunu aç</button><button id="vazgec">Vazgeç</button></div></div>
+<div class="sira"><button id="geriAl">Önceki deftere dön</button></div>
+<pre id="tumu"></pre>
+</details>
+</section>
+</div>
+<p class="soluk">Gizli bilgi süzgeci yalnız belirgin şifre, anahtar ve e-postayı yakalar. Göndermeden önce sen de göz at.</p>
+</main>
+<script>
+"use strict";
+// Kurallar hafiza_sistemi/devir.go ve tasi.go ile aynıdır; defter_web_test.go ikisini karşılaştırır.
+const SINIR = {ajan:40, yapilan:240, kalan:240, yer:40, karar:160, uygulanan:160, kanit:80, belirti:160, tutmayan:80, not:400};
+const AD = {ajan:"Kim yaptı", yapilan:"Ne yapıldı", kalan:"Sırada ne var", yer:"Yalnız nerede geçerli", karar:"Karar (henüz yapılmadı)", uygulanan:"Karar (uygulandı)", kanit:"Nasıl denendi", belirti:"Sorun nasıl görünüyordu", tutmayan:"Tutmayan yol", not:"Sonrakine not"};
+
+function temizMetin(m){ return m.replace(/^\ufeff/,"").replace(/\r\n?/g,"\n"); }
+function bolum(m, baslik){
+  const par = ("\n"+m).split("\n## ").slice(1).filter(p => { const b="## "+p.split("\n")[0]; return b===baslik || b.startsWith(baslik+" "); });
+  if (par.length !== 1) return "";
+  return par[0].split("\n").slice(1).join("\n").trim();
+}
+function gunluk(m){ return bolum(m,"## Günlük").split("\n").map(s=>s.trim()).filter(Boolean); }
+function isiAyir(s){
+  const a = s.replace(/^- /,"").split("|").map(x=>x.trim());
+  if (!s.startsWith("- ") || a.length!==4 || a.includes("") || !/^\d{4}-\d{2}-\d{2}$/.test(a[0])) return null;
+  return {tarih:a[0], ajan:a[1], yapilan:a[2], kalan:a[3]};
+}
+function defterKusuru(m){
+  const g = gunluk(m);
+  if (!g.length) return "Bu dosyada dolu bir \"## Günlük\" bölümü yok.";
+  if (g.some(s=>!isiAyir(s))) return "Günlükte eksik ya da bozuk bir kayıt var.";
+  const son = m.slice(m.lastIndexOf("\n## ")+1).split("\n")[0];
+  if (son!=="## Günlük" && !son.startsWith("## Günlük ")) return "Günlük, defterin son bölümü olmalı.";
+  return "";
+}
+
+// SHA-256: dosyadan açıldığında tarayıcının hazır işlevi olmayabiliyor.
+function iz(metin){
+  const d = new TextEncoder().encode(metin), n = ((d.length+9+63)>>6)<<6, b = new Uint8Array(n);
+  b.set(d); b[d.length]=0x80;
+  const v = new DataView(b.buffer); v.setUint32(n-4,(d.length*8)>>>0); v.setUint32(n-8,Math.floor(d.length/0x20000000));
+  const asal=[]; for(let i=2;asal.length<64;i++) if(asal.every(p=>i%p)) asal.push(i);
+  const kesir=x=>((x-Math.floor(x))*0x100000000)>>>0;
+  const K=asal.map(p=>kesir(Math.cbrt(p))), H=asal.slice(0,8).map(p=>kesir(Math.sqrt(p))), w=new Uint32Array(64);
+  const r=(x,k)=>(x>>>k)|(x<<(32-k));
+  for(let o=0;o<n;o+=64){
+    for(let i=0;i<64;i++) w[i]= i<16 ? v.getUint32(o+i*4) : (w[i-16]+(r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3))+w[i-7]+(r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10)))>>>0;
+    let [a,c,e,f,g,h,j,k]=H;
+    for(let i=0;i<64;i++){
+      const t1=(k+(r(g,6)^r(g,11)^r(g,25))+((g&h)^(~g&j))+K[i]+w[i])>>>0;
+      const t2=((r(a,2)^r(a,13)^r(a,22))+((a&c)^(a&e)^(c&e)))>>>0;
+      k=j; j=h; h=g; g=(f+t1)>>>0; f=e; e=c; c=a; a=(t1+t2)>>>0;
+    }
+    [a,c,e,f,g,h,j,k].forEach((x,i)=>H[i]=(H[i]+x)>>>0);
+  }
+  return H.map(x=>x.toString(16).padStart(8,"0")).join("").slice(0,16);
+}
+
+const SIR = [/sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----/g,
+  /(?:parola|şifre|sifre|password|passwd|secret|api[_ -]?key|token)\s*[:=]\s*[^\s\[\]"'“”]{8,}/gi];
+const POSTA = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+function sirVar(s){ return SIR.some(r=>(r.lastIndex=0, r.test(s))); }
+function gizle(m){
+  let n=0;
+  for (const r of [...SIR, POSTA]) m = m.replace(r, ()=>(n++, "[gizlendi]"));
+  return {metin:m, sayi:n};
+}
+
+const EK = / *\[(?:yalnız |karar, yapılmadı: |karar, uygulandı: |denendi: |tutmadı: |belirti: |not: |D-\d{3})[^\]]*\]/g;
+const al = (re,s) => { const m = s.match(re); return m ? m[1] : ""; };
+const DENENDI = /\[denendi: ([^\]]+)\]/;
+
+function eskiImi(tarih){ return Date.now() - new Date(tarih+"T00:00:00").getTime() > 30*864e5 ? ", ESKİ: doğrula" : ""; }
+function tasimaMetni(m){
+  const g = gunluk(m), son = isiAyir(g[g.length-1]);
+  const karar=[], tutmayan=[], bitti=[];
+  for (let i=g.length-1; i>=0 && i>=g.length-12; i--){
+    const p = isiAyir(g[i]); if (!p) continue;
+    const kim = p.tarih+" "+p.ajan+eskiImi(p.tarih);
+    let x = al(/\[karar, yapılmadı: ([^\]]+)\]/, p.yapilan);
+    if (x && karar.length<8) karar.push(`- ${x} (karar, henüz yapılmadı; ${kim})`);
+    x = al(/\[karar, uygulandı: ([^\]]+)\]/, p.yapilan);
+    if (x && karar.length<8) karar.push(`- ${x} (${DENENDI.test(p.yapilan)?"uygulandı":"uygulandı deniyor, kanıtı yok"}; ${kim})`);
+    if (DENENDI.test(p.yapilan) && bitti.length<6) bitti.push(`- ${p.yapilan.replace(EK,"")} (${kim})`);
+    x = al(/\[tutmadı: ([^\]]+)\]/, p.yapilan);
+    if (x && tutmayan.length<6) tutmayan.push(`- ${x} (${kim})`);
+  }
+  let b = `# Devir paketi
+
+Bu sayfa tek başına yeter; bir program kurman ya da komut bilmen gerekmez. Sen bu projeyi kaldığı yerden sürdüreceksin.
+- Aşağıdaki kararları, kullanıcı istemeden değiştirme. "Tutmayan yol"u yeniden deneme.
+- Dosyayı göremiyorsan içeriğini tahmin etme, kullanıcıdan iste.
+- Denemediğin işe "yaptım" ya da "çalışıyor" deme.
+- Buradaki bilgi eski olabilir; dosyayla çelişirse dosyaya güven ve çelişkiyi söyle.
+- Kullanıcı hangi dilde yazıyorsa o dilde yanıtla ve kayıt bloğunu o dilde doldur; alan adlarını değiştirme.
+  (Answer in the user's language; fill the block in that language but keep the field names.)
+
+`;
+  b += `## Sırada\n${son.kalan}\n\n## En son yapılan (${son.tarih}, ${son.ajan}${eskiImi(son.tarih)})\n${son.yapilan.replace(EK,"")}\n`;
+  const d = al(DENENDI, son.yapilan);
+  b += d ? `Nasıl denendi: ${d}\n` : "Denendiğine kanıt yok; yapılmış sayma.\n";
+  const yer = al(/\[yalnız ([^;\]]+); dışında/, son.yapilan); if (yer) b += `Yalnız şurada geçerli: ${yer}\n`;
+  const ek = al(/\[not: ([^\]]+)\]/, son.yapilan); if (ek) b += `Önceki yazanın notu: ${ek}\n`;
+  const yaz = (ad,s) => { if (s.length) b += `\n## ${ad}\n${s.join("\n")}\n`; };
+  yaz("Kararlar (yeni önce)", karar);
+  yaz("Tutmayan yollar", tutmayan);
+  yaz("Bitti, yeniden yapma", bitti);
+  yaz("Projenin kalıcı notları", bolum(m,"## Plan").split("\n").filter(s=>s.startsWith("- ")).slice(0,8).map(s=>{const r=[...s]; return r.length>200 ? r.slice(0,200).join("")+"…" : s;}));
+  yaz("Kullanıcının kuralları", bolum(m,"## Dersler").split("\n").filter(s=>/^- \[D-\d{3}\]/.test(s)).slice(0,12).map(s=>"- "+s.replace(/^- \[D-\d{3}\] /,"").split(" Kontrol:")[0]));
+  b += "\n## İşi bırakırken\nUzun işte her önemli adımdan sonra, en geç yanıtının sonunda şu bloğu doldurup ver; sohbet sınırı dolarsa sona kalmayabilir. Bilmediğin alanı boş bırak; kişisel bilgi yazma.\n```json\n" +
+    `{"kod":"${iz(g[g.length-1])}", "ajan":"", "yapilan":"", "kalan":"", "karar":"", "uygulanan":"", "kanit":"", "tutmayan":"", "not":""}` +
+    "\n```\n\"karar\" ve \"uygulanan\" alanına nedenini de yaz. \"not\": başka alana sığmayan ama sonrakinin bilmesi gereken şey. \"kod\"u değiştirme.\n" +
+    "Sınırlar (harf): yapilan ve kalan 240; karar ve uygulanan 160; kanit ve tutmayan 80; not 400; ajan 40. Köşeli ayraç ve dikey çizgi kullanma.\n";
+  const t = gizle(b);
+  return {metin:t.metin, sayi:t.sayi};
+}
+
+// Yanıtın içinden kayıt bloğunu bulur. Bazı uygulamalar kopyalarken ``` işaretlerini düşürür.
+function blokBul(cevap){
+  const m = temizMetin(cevap).trim();
+  const adaylar = [];
+  const i = m.lastIndexOf("```json");
+  if (i>=0){ const k = m.indexOf("```", i+7); if (k<0) return {hata:"Kayıt bloğu yarım kalmış. Yapay zekâdan bloğu yeniden vermesini iste."}; adaylar.push(m.slice(i+7,k)); }
+  else for (let b=m.lastIndexOf("{"); b>=0; b = b ? m.lastIndexOf("{",b-1) : -1) adaylar.push(m.slice(b, m.lastIndexOf("}")+1));
+  for (const a of adaylar){
+    try { const o = JSON.parse(a); if (o && typeof o==="object" && !Array.isArray(o) && "yapilan" in o) return {alanlar:o}; } catch {}
+  }
+  return {hata:"Cevapta kayıt bloğu bulunamadı. Yapay zekâya \"sayfanın sonundaki kayıt bloğunu doldurup ver\" de."};
+}
+
+function kayitKur(m, cevap, tarih){
+  const {alanlar, hata} = blokBul(cevap);
+  if (hata) return {hatalar:[hata]};
+  const g = gunluk(m), a = {}, hatalar=[], uyarilar=[];
+  if (alanlar.kod !== iz(g[g.length-1])) hatalar.push("Bu cevap defterin şimdiki hâline ait değil (aynı cevap daha önce işlenmiş ya da defter değişmiş olabilir). Defteri yeniden kopyalayıp bloğu baştan iste.");
+  for (const [ad,ham] of Object.entries(alanlar)){
+    if (ad==="kod" || ham==="" || (Array.isArray(ham) && !ham.length)) continue;
+    if (!(ad in SINIR) || typeof ham!=="string"){ hatalar.push(`Tanınmayan alan: ${ad.slice(0,20)}`); continue; }
+    if (/[|\u2028\u2029\ufffd\p{Cc}]/u.test(ham)){ hatalar.push(`"${AD[ad]}" tek satır olmalı ve dik çizgi içermemeli.`); continue; }
+    const s = ham.trim(); if (!s) continue;
+    if (sirVar(s)){ hatalar.push(`"${AD[ad]}" içinde şifre ya da anahtara benzeyen bir şey var. Cevaptan o kısmı sil, sonra yeniden göster.`); continue; }
+    const n = [...s].length;
+    if (n > SINIR[ad]) hatalar.push(`"${AD[ad]}" ${n} harf; en çok ${SINIR[ad]} olabilir. Yapay zekâdan kısaltmasını iste.`);
+    if (!["ajan","yapilan","kalan","yer"].includes(ad) && /[\[\]]/.test(s)) hatalar.push(`"${AD[ad]}" köşeli ayraç içermemeli.`);
+    POSTA.lastIndex=0; if (POSTA.test(s)) uyarilar.push(`"${AD[ad]}" içinde e-posta adresine benzeyen bir şey var.`);
+    a[ad]=s;
+  }
+  for (const z of ["ajan","yapilan","kalan"]) if (!a[z] && !hatalar.some(h=>h.includes(AD[z]))) hatalar.push(`"${AD[z]}" boş.`);
+  const kurallar = bolum(m,"## Dersler");
+  for (const no of ((a.yapilan||"")+" "+(a.kalan||"")).match(/D-\d{3}/g)||[]) if (!kurallar.includes("["+no+"]")) hatalar.push(`${no} numaralı kural defterde yok.`);
+  if (hatalar.length) return {hatalar};
+  if (!a.kanit) uyarilar.push("Nasıl denendiği yazmıyor: bu iş \"yapıldı\" diye kanıtlı sayılmayacak.");
+  let y = a.yapilan;
+  for (const [ad,once,sonra] of [["yer","yalnız ","; dışında ne değişti, bak"],["karar","karar, yapılmadı: ",""],["uygulanan","karar, uygulandı: ",""],["kanit","denendi: ",""],["tutmayan","tutmadı: ",""],["belirti","belirti: ",""],["not","not: ",""]])
+    if (a[ad]) y += ` [${once}${a[ad]}${sonra}]`;
+  return {hatalar:[], uyarilar, alanlar:a, satir:`- ${tarih} | ${a.ajan} | ${y} | ${a.kalan}`};
+}
+function ekle(m, satir){ return m.replace(/\s*$/,"") + "\n" + satir + "\n"; }
+function yeniDefter(hedef, ilk, tarih){
+  const t = s => s.replace(/[|\n\r]/g," ").trim();
+  return `# HAFIZA\n\n## Dersler\n- [D-001] Denemeden "düzeldi" deme. Kontrol: Koşmadıysan "test bekliyor" yaz.\n\n## Plan\n- ${t(hedef)}\n\n## Günlük (yeni kayıt en alta: tarih | hangi yapay zekâ | ne yapıldı | ne kaldı)\n- ${tarih} | Sen | Proje defteri açıldı. | ${t(ilk)}\n`;
+}
+
+if (typeof document !== "undefined") (function(){
+  const $ = id => document.getElementById(id);
+  const el = (ad, metin, sinif) => { const e = document.createElement(ad); e.textContent = metin; if (sinif) e.className = sinif; return e; };
+  const bugun = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+  const ANAHTAR = "mnemosyne.defter";
+  let depo, defter = "", onceki = "", indirme = null, bekleyen = "";
+
+  const yerel = {
+    ad: "Defter bu cihazın tarayıcısında saklanıyor. Yedek için ara sıra indir.",
+    async oku(){ return JSON.parse(localStorage.getItem(ANAHTAR) || "{}"); },
+    async yaz(v){ localStorage.setItem(ANAHTAR, JSON.stringify(v)); }
+  };
+  async function depoSec(){
+    if (!window.claude) return yerel;
+    const bekle = p => Promise.race([p, new Promise(r=>setTimeout(()=>r(null), 10000))]);
+    try {
+      indirme = await bekle(window.claude.use("downloads"));
+      const db = await bekle(window.claude.use("db")), user = await bekle(window.claude.use("user"));
+      if (db && user){
+        const belge = db.doc("data/users/" + await user.id() + "/defter");
+        return { ad: "Defter Claude hesabına bağlı saklanıyor; telefonda ve bilgisayarda aynısı açılır.",
+          async oku(){ const s = await belge.get(); return s.exists ? {...s.data()} : {}; },
+          async yaz(v){ await belge.set(v); } };
+      }
+    } catch {}
+    return yerel;
+  }
+  function bildir(metin, sinif){ $("bildiri").replaceChildren(el("p", metin, sinif||"uyari")); $("bildiri").scrollIntoView({block:"nearest"}); }
+  async function oku(){ const v = await depo.oku(); defter = v.metin || ""; onceki = v.onceki || ""; }
+  async function kaydet(yeni){
+    const yedek = defter || onceki;
+    await depo.yaz({metin:yeni, onceki:yedek});
+    defter = yeni; onceki = yedek; ciz();
+  }
+  function ciz(){
+    const var_ = !!defter && !defterKusuru(defter);
+    $("bos").hidden = var_; $("dolu").hidden = !var_;
+    if (!var_) return;
+    const g = gunluk(defter), son = isiAyir(g[g.length-1]), t = tasimaMetni(defter);
+    $("sirada").textContent = son.kalan;
+    $("sonkim").textContent = `Son kayıt: ${son.tarih}, ${son.ajan}`;
+    $("sonkim").className = eskiImi(son.tarih) ? "uyari" : "soluk";
+    if (eskiImi(son.tarih)) $("sonkim").textContent += ". Bu kayıt eski; doğru mu diye bak.";
+    $("sayfa").textContent = t.metin;
+    $("tumu").textContent = defter;
+    $("geriAl").hidden = !onceki;
+  }
+  async function panoya(metin, hedef, tamam){
+    try { await navigator.clipboard.writeText(metin); hedef.replaceChildren(el("p", tamam, "uyari")); }
+    catch {
+      const k = document.createElement("textarea"); k.value = metin; k.readOnly = true;
+      hedef.replaceChildren(el("p","Kendiliğinden kopyalanamadı. Kutudaki yazının hepsini seçip kopyala.","uyari"), k); k.focus(); k.select();
+    }
+  }
+  function dene(is){ return async (...x) => { try { await is(...x); } catch { bildir("İşlem yapılamadı; defter değişmedi. Sayfayı yenileyip yeniden dene.", "hata"); } }; }
+
+  async function dosyaOku(girdi){
+    const f = girdi.files[0]; girdi.value = "";
+    if (!f) return "";
+    if (f.size > 500000){ bildir("Dosya çok büyük.", "hata"); return ""; }
+    const m = temizMetin(await f.text()), k = defterKusuru(m);
+    if (k){ bildir(k, "hata"); return ""; }
+    return m;
+  }
+  $("dosya").onchange = dene(async e => { const m = await dosyaOku(e.target); if (m){ await kaydet(m); bildir("Defter açıldı."); } });
+  $("dosya2").onchange = dene(async e => { bekleyen = await dosyaOku(e.target); $("degistirOnay").hidden = !bekleyen; });
+  $("degistir").onclick = dene(async () => { await kaydet(bekleyen); bekleyen=""; $("degistirOnay").hidden = true; bildir("Yeni defter açıldı; eskisi yedekte."); });
+  $("vazgec").onclick = () => { bekleyen=""; $("degistirOnay").hidden = true; };
+  $("geriAl").onclick = dene(async () => { await kaydet(onceki); bildir("Önceki deftere dönüldü. Yeniden basarsan geri gelirsin."); });
+  $("yeni").onclick = dene(async () => {
+    if (!$("hedef").value.trim() || !$("ilk").value.trim()) return bildir("İki kutuyu da doldur.", "hata");
+    await kaydet(yeniDefter($("hedef").value, $("ilk").value, bugun())); bildir("Defter hazır.");
+  });
+  $("kopyala").onclick = dene(async () => {
+    await oku(); ciz();
+    const t = tasimaMetni(defter);
+    await panoya(t.metin, $("kopyaSonuc"), t.sayi ? `Kopyalandı. ${t.sayi} yerde şifre ya da e-postaya benzeyen bilgi gizlendi; göndermeden bir göz at.` : "Kopyalandı. Şimdi öteki yapay zekâya yapıştır.");
+  });
+  $("metin").onclick = () => panoya(defter, $("bildiri"), "Defterin tamamı kopyalandı.");
+  $("indir").onclick = dene(async () => {
+    if (window.claude){
+      if (!indirme) return bildir("Burada dosya indirilemiyor; \"Metin olarak kopyala\"yı kullan.");
+      await indirme.save({filename:"HAFIZA.md", data:defter}); return;
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([defter], {type:"text/markdown"})); a.download = "HAFIZA.md"; a.click();
+  });
+  $("cevap").oninput = () => $("onizleme").replaceChildren();
+  $("goster").onclick = dene(async () => {
+    await oku(); ciz();
+    const cevap = $("cevap").value, r = kayitKur(defter, cevap, bugun()), kutu = $("onizleme");
+    kutu.replaceChildren();
+    if (r.hatalar.length){ r.hatalar.forEach(h=>kutu.append(el("p",h,"hata"))); return; }
+    kutu.append(el("h2","Deftere şunlar eklenecek"));
+    const dl = document.createElement("dl");
+    for (const ad of Object.keys(AD)) if (r.alanlar[ad]) dl.append(el("dt",AD[ad]), el("dd",r.alanlar[ad]));
+    kutu.append(dl); r.uyarilar.forEach(u=>kutu.append(el("p",u,"uyari")));
+    const b = el("button","Onayla, deftere işle","ana");
+    b.onclick = dene(async () => {
+      b.disabled = true;
+      await oku();
+      // Onay beklerken başka cihazdan kayıt gelmiş olabilir; yeniden denetle.
+      const s = kayitKur(defter, cevap, bugun());
+      if (s.hatalar.length){ kutu.replaceChildren(...s.hatalar.map(h=>el("p",h,"hata"))); ciz(); return; }
+      await kaydet(ekle(defter, s.satir));
+      $("cevap").value = ""; kutu.replaceChildren(el("p","Deftere işlendi. Yeni \"Sırada\" yukarıda.","uyari"));
+    });
+    kutu.append(b);
+    b.scrollIntoView({block:"nearest"});
+  });
+
+  depoSec().then(dene(async d => { depo = d; await oku(); $("yer").textContent = depo.ad; ciz(); }));
+})();
+</script>
+</body>
+</html>
