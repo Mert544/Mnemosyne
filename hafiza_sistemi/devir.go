@@ -91,8 +91,15 @@ func (f defter) devirSatiri(s string) (is, error) {
 // ezmeye izin verme. Hatalarda kullanıcının metnini gösterme.
 func birakSatiri(in io.Reader, ozetler ...*[]string) (string, error) {
 	const sinir = 8192
-	b, err := io.ReadAll(io.LimitReader(in, sinir+1))
-	if err != nil || len(b) > sinir || !utf8.Valid(b) {
+	// Yapıştırılan yapay zekâ yanıtı uzun olabilir; sınır ayıklanan bloğa uygulanır.
+	b, err := io.ReadAll(io.LimitReader(in, 16*sinir+1))
+	if err != nil || len(b) > 16*sinir || !utf8.Valid(b) {
+		return "", errors.New("Devir girdisi en çok 8192 baytlık UTF-8 metni olmalı.")
+	}
+	if b, err = yapistirilanBlok(b); err != nil {
+		return "", err
+	}
+	if len(b) > sinir {
 		return "", errors.New("Devir girdisi en çok 8192 baytlık UTF-8 metni olmalı.")
 	}
 	bozuk := errors.New("Tek JSON nesnesinde ajan, yapilan ve kalan gerekli. Yalnız dersler, yer, karar, uygulanan, kanit, belirti, tutmayan ve dosyalar isteğe bağlı.")

@@ -1,15 +1,19 @@
 {
- "islem": "37b5bfc0a7443adaa5116c12ff49405a9aaad6e3",
+ "islem": "49ac5ce24dc9e7513eedfdd36b2301aae302aa73",
  "kirli": {
-  ".agents/skills/devir-al-birak/SKILL.md": "88db5581ca2f620e",
-  "README.md": "5b46c1083dc0cdcc",
-  "hafiza_sistemi/OLCUM.md": "769801685b1180da",
-  "hafiza_sistemi/devam_test.go": "cb9e87056fbd2b16",
-  "hafiza_sistemi/devir.go": "e3d77c8eff6b14a7",
-  "hafiza_sistemi/main_test.go": "01a94e51ec83bb3d",
-  "hafiza_sistemi/proje.go": "53d016666954fcea"
+  "README.md": "f1daa2e4b7e94bc4",
+  "hafiza_sistemi/devam_test.go": "7fcd9f72af25cb6c",
+  "hafiza_sistemi/devir.go": "e0dda3c16747be9d",
+  "hafiza_sistemi/main.go": "a8b0a876f6e82bc4",
+  "hafiza_sistemi/tasi.go": "a0aaae42d18f6b27"
  },
  "dosyalar": [
+  {
+   "yol": "hafiza_sistemi/tasi.go",
+   "ozet": "taşınabilir devir sayfası ve yanıttaki bloğu ayıklama",
+   "iz": "a0aaae42d18f6b27",
+   "satir": 150
+  },
   {
    "yol": "hafiza_sistemi/devir.go",
    "ozet": "not yazma/okuma, alan sınırları ve işaretler",

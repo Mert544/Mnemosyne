@@ -25,6 +25,7 @@ const programSurumu = "v0.4"
 
 type ayar struct {
 	bagla, isAra                                                                               string
+	tasi                                                                                       bool
 	sayfa                                                                                      int
 	pano, devral, otomatik                                                                     bool
 	sonuc                                                                                      string
@@ -63,6 +64,7 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 	f.StringVar(&a.bagla, "bagla", "", "Mevcut proje klasörüne ayrı bir hafıza ve devir becerisi kur")
 	f.StringVar(&a.isAra, "is-ara", "", "Geçmişte ara (neden yaptık, denedik mi); --sayfa ile iş listesi")
 	tamSayi(&a.sayfa, "sayfa", "İş aramasında sayfa numarası")
+	f.BoolVar(&a.tasi, "tasi", false, "--devral ile: programı bilmeyen bir yapay zekâya verilecek tek sayfa")
 	f.BoolVar(&a.devral, "devral", false, "Son işi, kısa dersleri ve ölçümü tek çağrıda al")
 	f.BoolVar(&a.otomatik, "otomatik", false, "Devral notuna bekleyen teslimleri, ders karnesini ve farklı ajansa devir kartını ekle")
 	f.BoolVar(&a.pano, "pano", false, "Yerel takip ve sonuç kaydı ekranını başlat")
@@ -150,6 +152,8 @@ func secenekler(args []string, cikti io.Writer) (ayar, error) {
 			return a, err
 		}
 		return a, izin("is-ara", "json", "sayfa")
+	case a.devral && a.tasi:
+		return a, izin("devral", "tasi")
 	case a.devral:
 		if a.otomatik {
 			if varlar["surum"] {
@@ -360,6 +364,8 @@ func calis(a ayar, in io.Reader) (string, int, error) {
 		return "Mnemosyne " + programSurumu, 0, nil
 	} else if a.isAra != "" {
 		s, err = isAraKomutu(a)
+	} else if a.devral && a.tasi {
+		s, err = tasimaMetni()
 	} else if a.devral {
 		if a.otomatik {
 			s, err = devralOtomatik(a)

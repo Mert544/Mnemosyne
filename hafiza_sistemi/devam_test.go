@@ -107,3 +107,16 @@ func TestBirakAlanSinirlari(t *testing.T) {
 		t.Fatalf("taşan alanlar birlikte söylenmedi: %v", err)
 	}
 }
+
+func TestYapistirilanBlok(t *testing.T) {
+	yanit := "Bitti.\nÖrnek: ```json\n{}\n```\nKaydım:\n```json\n{\"ajan\":\"B\",\"yapilan\":\"x\",\"kalan\":\"y\",\"karar\":\"\"}\n```\n"
+	s, err := birakSatiri(strings.NewReader(yanit))
+	if err != nil || !strings.HasSuffix(s, "| B | x | y") {
+		t.Fatalf("blok okunmadı: %q %v", s, err)
+	}
+	for _, kotu := range []string{"blok yok", "```json\n{\"ajan\":\"B\"}\n```", "```json\n{\"ajan\":"} {
+		if _, err := birakSatiri(strings.NewReader(kotu)); err == nil {
+			t.Fatalf("kabul edildi: %q", kotu)
+		}
+	}
+}
